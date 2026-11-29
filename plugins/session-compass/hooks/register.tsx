@@ -4,6 +4,7 @@ import type { Artifact, SessionRecord } from '../types'
 import { bandView, formatBand, fullLines, goalKey, hintLabel, tally } from './band'
 import { capture } from './capture'
 import { PANE_ID, paneView, type Tab } from './pane'
+import { addPromptRow, endTurn, statusReply } from './timeline'
 import { GIT_TIMEOUT_MS, INDEX, PREFIX, isPartialRecord, isRecord, recordKey } from './io'
 import {
   LIMITS, addArtifact, applyStatus, basename, capArtifacts, mergeStored, newRecord, orderIndex, sortByActive, touch, withFirstPrompt,
@@ -24,7 +25,11 @@ export const STATUS_TOOL_DESCRIPTION =
   'Record what this session is building (goal), where it stands (step), and what comes next. ' +
   'Call it when the goal is first clear and whenever the phase changes ' +
   '(spec, plan, implement, review, PR, done), not every turn. ' +
-  'A field left out keeps its value; an empty string clears it. ' +
+  'plan: the 3 to 7 major steps of the whole job, in order, in the user\'s words (not your task list); ' +
+  'send it once agreed and again only when it changes. at: the number of the plan step in progress ' +
+  '(plan length + 1 when all are done). waiting: what the user must do next; send [] once answered. ' +
+  'Send this call along with your other tool calls, not as a turn of its own. ' +
+  'A field left out keeps its value; an empty string or list clears it. ' +
   'For the main session only: a subagent call is refused.'
 const STATUS_TOOL = {
   name: 'compass_status',
@@ -35,14 +40,25 @@ const STATUS_TOOL = {
       goal: { type: 'string', description: 'What this session is building (up to 80 chars)' },
       step: { type: 'string', description: 'Where it stands now (up to 60 chars)' },
       next: { type: 'string', description: 'What comes next (up to 60 chars)' },
+      plan: {
+        type: 'array', items: { type: 'string' }, maxItems: 7,
+        description: 'The major steps of the whole job, in order (3 to 7, each up to 48 chars, all different)',
+      },
+      at: { type: 'integer', minimum: 1, description: 'Plan step in progress, from 1; plan length + 1 means all done' },
+      waiting: {
+        type: 'array', items: { type: 'string' }, maxItems: 3,
+        description: 'What needs the user (up to 3 items of 60 chars); [] once answered',
+      },
     },
     additionalProperties: false,
   },
   isDeferred: false,
 }
+export const STATUS_TOOL_PROPERTIES = Object.keys(STATUS_TOOL.inputSchema.properties)
 const REMINDER = {
   id: 'session-compass:reminder',
-  text: 'Keep the session compass current with the compass_status tool when the goal or phase changes.',
+  text: 'Keep the session compass current with the compass_status tool when the goal or phase changes: ' +
+    'send plan once the steps are agreed, move at as you advance, and list in waiting what the user must do.',
   scope: 'session',
 } as const
 const CAPTURED = new Set(['Artifact', 'SendUserFile', 'Write', 'Bash'])
@@ -164,10 +180,15 @@ export async function readTestBoard($: EngineInterface): Promise<unknown[] | und
   }
 }
 
-// The model supplies the input; anything that is not a string counts as left out.
-function onlyStrings(input: Record<string, unknown>): StatusInput {
-  const pick = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
-  return { goal: pick(input.goal), step: pick(input.step), next: pick(input.next) }
+// The model supplies the input; a field of the wrong type counts as left out.
+function parseStatus(input: Record<string, unknown>): StatusInput {
+  const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
+  const list = (v: unknown): string[] | undefined =>
+    Array.isArray(v) && v.every(item => typeof item === 'string') ? (v as string[]) : undefined
+  return {
+    goal: text(input.goal), step: text(input.step), next: text(input.next),
+    plan: list(input.plan), at: typeof input.at === 'number' ? input.at : undefined, waiting: list(input.waiting),
+  }
 }
 
 // Loads the stored record for `id` (a resume lands on one that may hold a goal
@@ -293,14 +314,14 @@ export const register: Register = on => {
     // or a peer/notification/plugin prompt changes nothing.
     const isPerson = e.origin === undefined || e.origin.kind === 'composer' || e.origin.kind === 'bridge'
     if (ran.drop === undefined && e.turnId === undefined && isPerson) {
-      await touchRecord($, state, (r, now) => touch(withFirstPrompt(r, e.text), now))
+      await touchRecord($, state, (r, now) => touch(addPromptRow(withFirstPrompt(r, e.text), e.text, now), now))
     }
     return ran
   }).catch(($, e, next) => next(e))
 
   on('turn.complete', async ($, e, next) => {
     // A subagent's turn (agentId set) is not the main loop's.
-    if (e.agentId === undefined) await touchRecord($, state, touch)
+    if (e.agentId === undefined) await touchRecord($, state, (r, now) => touch(endTurn(r), now))
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -373,8 +394,8 @@ export const register: Register = on => {
   on('tool.call', { tool: STATUS_TOOL_ID }, async ($, e) => {
     // A subagent's status would overwrite the main session's goal, step and next.
     if (e.agentId !== undefined) return { deny: 'session-compass: compass_status is for the main session only' }
-    const input = onlyStrings(e as unknown as Record<string, unknown>)
-    const outcome: { deny?: string } = {}
+    const input = parseStatus(e as unknown as Record<string, unknown>)
+    const outcome: { deny?: string; reply?: string } = {}
     const done = await queue(state, 'status', async () => {
       await ensureRecord($, state)
       const now = await $.clock.now()
@@ -395,6 +416,7 @@ export const register: Register = on => {
       else if (error !== undefined) outcome.deny = error
       else {
         await saveRecord($, state, written)
+        outcome.reply = statusReply(written)
         // A new goal brings a hidden band back for good, even if the old text returns later.
         if (written.goal !== before && (await read($, hidden)) !== null) await update($, hidden, () => null)
       }
@@ -402,7 +424,7 @@ export const register: Register = on => {
     if (!done) return { deny: 'session-compass: status not saved, try again' }
     // A registered tool's result is read like an MCP tool's: a string or content
     // blocks. An object here fails the host's shape check and the status is lost.
-    return outcome.deny === undefined ? { result: 'ok' } : { deny: outcome.deny }
+    return outcome.deny === undefined ? { result: outcome.reply ?? 'ok' } : { deny: outcome.deny }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'session compass is busy; try again' }))
 
   on('tool.call', async ($, e, next) => {
