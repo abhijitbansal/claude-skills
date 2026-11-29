@@ -155,7 +155,8 @@ test('the pane shows goal, step and next in full even at a narrow width', async 
     props: { ...PANE_PROPS, bodyColumns: 30 } as never,
   })
   expect(await ui.find({ text: `Goal: ${GOAL}` })).toBeDefined()
-  expect(await ui.find({ text: `Now: ${STEP} · Next: ${NEXT}` })).toBeDefined()
+  expect(await ui.find({ text: `▸ ${STEP}` })).toBeDefined()
+  expect(await ui.find({ text: `○ ${NEXT}` })).toBeDefined()
 })
 
 test('a split band shows the short hint even where the long one would fit', async ($, on) => {

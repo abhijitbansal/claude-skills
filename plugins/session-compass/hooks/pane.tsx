@@ -2,6 +2,8 @@ import type { EngineInterface } from 'claude-code'
 import type { Artifact, SessionRecord } from '../types'
 import type { Tally } from './band'
 import { ago, basename, truncate } from './record'
+import { timelineView } from './timeline-view'
+import { statusBehind } from './timeline'
 
 // Pure view builder: no `$` here (the host does not follow it out of register.tsx).
 // The tab atom, command.run, ui.render hook and every `$` call live there.
@@ -17,8 +19,9 @@ export type PaneData = {
   tests: Tally | undefined
   now: number
   columns: number
+  isEarlierOpen: boolean
 }
-export type PaneActions = { onTab: (tab: Tab) => void; onCopy: (text: string) => void }
+export type PaneActions = { onTab: (tab: Tab) => void; onCopy: (text: string) => void; onToggleEarlier: () => void }
 
 const KINDS = ['artifact', 'file', 'doc', 'commit', 'push', 'pr'] as const
 const KIND_LABEL: Record<Artifact['kind'], string> = {
@@ -55,6 +58,11 @@ function copyText(a: Artifact): string {
     case 'commit': return a.sha
     case 'push': return a.branch
   }
+}
+
+function planProgress({ plan, at = 1 }: SessionRecord): string | undefined {
+  if (plan === undefined) return undefined
+  return at > plan.length ? 'Plan done' : `Step ${at} of ${plan.length}`
 }
 
 export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActions) {
@@ -95,15 +103,22 @@ export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActio
   const status = rec.statusAt === undefined ? 'status never set' : `status set ${ago(d.now, rec.statusAt)}`
   const warnings = d.tests?.warnings ?? 0
   const kinds = KINDS.filter(k => rec.artifacts.some(a => a.kind === k))
+  const behind = statusBehind(rec)
+  const progress = planProgress(rec)
   return (
     <Box flexDirection="column">
       {tabs}
       <Text>{truncate(`${rec.repo} · ${rec.worktree} (${rec.branch})`, d.columns)}</Text>
-      <Text>{`Goal: ${rec.goal ?? '(no goal set)'}`}</Text>
-      <Text>{`Now: ${rec.step ?? '-'} · Next: ${rec.next ?? '-'}`}</Text>
+      <Text wrap="wrap">{`Goal: ${rec.goal ?? '(no goal set)'}`}</Text>
+      {progress !== undefined && <Text>{progress}</Text>}
       <Text dimColor>{status}</Text>
+      {behind !== undefined && <Text>{behind}</Text>}
       {d.tests !== undefined && <Text>{`Tests: ${d.tests.passed} ✓ ${d.tests.failed} ✗`}</Text>}
       {warnings > 0 && <Text>{`Tests: ${warnings} warning${warnings === 1 ? '' : 's'}; see Test Board for details`}</Text>}
+      {timelineView({ Box, Text, Button }, {
+        rec, isEarlierOpen: d.isEarlierOpen, now: d.now, columns: d.columns,
+      }, act.onToggleEarlier)}
+      {kinds.length > 0 && <Text bold>ARTIFACTS</Text>}
       {kinds.map(kind => (
         <Box key={`g-${kind}`} flexDirection="column">
           <Text bold>{KIND_LABEL[kind]}</Text>

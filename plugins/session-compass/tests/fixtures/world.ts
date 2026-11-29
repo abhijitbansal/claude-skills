@@ -14,6 +14,7 @@ export type World = {
   git: Record<string, string>
   copied: string[]
   opened: string[]
+  openedColumns: (number | undefined)[]
   registered: string[]
   data: Map<string, unknown>
   seen: Map<string, unknown>
@@ -46,6 +47,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     git: { 'rev-parse --show-toplevel': `${WT}\n`, 'rev-parse --abbrev-ref HEAD': 'feature/scan\n' },
     copied: [],
     opened: [],
+    openedColumns: [],
     registered: [],
     data: new Map<string, unknown>(Object.entries(seed)),
     seen: new Map<string, unknown>(),
@@ -84,6 +86,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
   })
   on('ui.open', (_$, e) => {
     world.opened.push(e.id)
+    world.openedColumns.push((e as { columns?: number }).columns)
     return { value: { isPlaced: true } }
   })
   on('ui.log', (_$, e) => {

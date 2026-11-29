@@ -18,6 +18,8 @@ const tab = atom({ plugin: 'session-compass', key: 'tab' } as const, 'this' as T
 // goal the band was hidden at (see goalKey) and keeps it hidden until the goal differs.
 const expanded = atom({ plugin: 'session-compass', key: 'expanded' } as const, false)
 const hidden = atom({ plugin: 'session-compass', key: 'hidden' } as const, null as string | null)
+// Whether the pane shows every done row, not only the newest ones.
+const earlier = atom({ plugin: 'session-compass', key: 'earlier' } as const, false)
 const BAND_USAGE = 'more (open or fold the full text), hide, show'
 
 export const STATUS_TOOL_ID = 'mcp__session-compass__compass_status'
@@ -282,6 +284,7 @@ export const register: Register = on => {
     // View state is per session: a new session handled by this load starts shown and folded.
     await update($, expanded, () => false)
     await update($, hidden, () => null)
+    await update($, earlier, () => false)
     const id = await $.session.id()
     await queue(state, 'start', async () => { await openRecord($, state, id, e.cwd) }, $).catch(() => undefined)
     return next(e)
@@ -361,7 +364,7 @@ export const register: Register = on => {
       return { text: 'Compass band shown.' }
     }
     if (arg !== '') return { text: `Unknown argument "${arg.slice(0, 40)}". /compass takes: ${BAND_USAGE}; no argument opens the pane.` }
-    await $.ui.open({ id: PANE_ID, title: 'Compass' })
+    await $.ui.open({ id: PANE_ID, title: 'Compass', columns: 50 })
     return { text: 'Compass opened.' }
   })
 
@@ -380,8 +383,10 @@ export const register: Register = on => {
     const tests = shown === 'this' ? tally(await readTestBoard($)) : undefined
     return paneView($.ui.resolve(e), {
       tab: shown, rec, others, isOthersUnreadable, tests, now: await $.clock.now(), columns: e.props.bodyColumns,
+      isEarlierOpen: await read($, earlier),
     }, {
       onTab: next => { update($, tab, () => next).catch(err => logPane($, 'tab change', err)) },
+      onToggleEarlier: () => { update($, earlier, v => !v).catch(err => logPane($, 'earlier rows', err)) },
       onCopy: text => {
         $.ui.copy({ text, surface: e.surface }).then(
           done => { if (!done.isCopied) $.ui.toast(`Copy failed: ${done.reason}`) },
