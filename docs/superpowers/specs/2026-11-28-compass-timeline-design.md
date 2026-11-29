@@ -97,6 +97,7 @@ A second mod would need a second status tool and a second pane.
 
 - More than 7 plan items or 3 waiting items, or an `at` out of range or with no
   plan, is refused with a message that names the limit. Blank items are dropped.
+  Two plan steps with the same text are refused, because rows are matched by text.
   A field left out keeps its value.
 - A new plan sent without `at`: if the old current item's text is in the new plan,
   `at` points to it; otherwise `at` is 1.
@@ -206,12 +207,14 @@ repo · worktree (branch) · Goal: … · 4/6 · status behind: PR · ! Approve 
 - Waiting shows the first item, plus `+N` for the rest.
 - Today's fitting rule stays: stay on one line by dropping the artifact count, then
   passing tests, then shortening the worktree path; only then wrap to two lines.
-  Repo and branch are never dropped. If two lines are still not enough, shorten
-  Goal, then Now, then Waiting, each to no less than 24 cells, before anything is
-  cut. At 100 columns or more, position, Waiting and Next must stay visible with
-  every field at its maximum length (a width test proves it). Below that, line two
-  is cut with the existing `▸ more` hint. Failing tests and warnings keep their
-  place at the front.
+  Repo and branch are never dropped. If two lines cannot hold everything whole and
+  there is a position, a waiting item or a Next, the band splits by role: line one
+  is repo, worktree, branch and Goal (cut at its end); line two is position,
+  warning, Waiting, Now and Next. On line two, Now, then Waiting, then Next are
+  shortened, each to no less than 12 cells, and the hint takes its short form. At
+  100 columns or more, position, Waiting and Next stay visible with every field at
+  its maximum length (a width test proves it). Narrower than that, line two is cut
+  at its end. Failing tests and warnings keep their place at the front.
 - `/compass more` lists the full goal, the Done titles (newest 5), Now, Next and
   Waiting. `hide` and `show` are unchanged.
 
