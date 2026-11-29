@@ -100,8 +100,9 @@ A second mod would need a second status tool and a second pane.
   Two plan steps with the same text are refused, because rows are matched by text.
   A field left out keeps its value.
 - A new plan sent without `at`: an unchanged plan keeps `at`; if the old current
-  item's text is in the new plan, `at` points to it; else a plan of the same length
-  under the same goal is a rewording and keeps the number; otherwise `at` is 1.
+  item's text is in the new plan, `at` points to it; else, while the old plan was in
+  progress and the goal is unchanged, the new plan is taken as a rewording and keeps
+  the number (no higher than its length); otherwise `at` is 1.
 - Tool description asks for 3 to 7 steps in the owner's words (not Claude's task
   list), the plan once agreed and again only on change, `at` as steps advance,
   `waiting` when the owner must act and `[]` once answered, and sending the call

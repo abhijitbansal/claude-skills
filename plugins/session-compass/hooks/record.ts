@@ -57,15 +57,16 @@ const isSameList = (a: readonly string[] | undefined, b: readonly string[]): boo
   a !== undefined && a.length === b.length && a.every((item, i) => item === b[i])
 
 // Where a new plan sent without `at` stands: the same plan stays put; else follow the current
-// item's text; else a same-sized plan for the same goal is a rewording (likely after a
-// compaction) and keeps its number; else it is a new plan and starts at 1.
+// item's text; else a plan in progress for the same goal is taken as a rewording (likely after
+// a compaction) and keeps its number, within the new length; else it starts at 1.
 function carriedAt(prev: SessionRecord, items: readonly string[], isSameGoal: boolean): number {
   const at = prev.at ?? 1
   if (isSameList(prev.plan, items)) return at
   const current = prev.plan?.[at - 1]
   const found = current === undefined ? -1 : items.indexOf(current)
   if (found >= 0) return found + 1
-  return isSameGoal && prev.plan?.length === items.length ? at : 1
+  const isInProgress = prev.plan !== undefined && at <= prev.plan.length
+  return isSameGoal && isInProgress ? Math.min(at, items.length) : 1
 }
 
 // Writes plan and at onto `next` (a fresh copy of `prev`); answers a refusal message instead.

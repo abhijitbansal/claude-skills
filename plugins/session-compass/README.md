@@ -87,7 +87,9 @@ The model sees it as `mcp__session-compass__compass_status` with optional `goal`
 
 - `plan`: the major steps of the job, up to 7, 48 characters each, all different.
 - `at`: the plan step in progress, from 1; plan length + 1 means all done. A new plan
-  sent without it stays on the current step's text, else starts at 1.
+  sent without it follows the current step's text; else, under the same goal and with
+  the old plan unfinished, it keeps the same number (no higher than its length); else
+  it starts at 1.
 - `waiting`: up to 3 things the person must do, 60 characters each.
 
 A short standing reminder in the prompt asks Claude to call it when the goal or phase

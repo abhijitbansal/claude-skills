@@ -120,3 +120,13 @@ test('a closed last row does not collect what was made after it ended', () => {
     { kind: 'pr', url: 'u', number: 7, at: 500 })
   expect(rowCounts(later, 0)).toBe('1 commit')
 })
+
+test('a reworded plan with a different step count keeps the position and duplicates nothing', () => {
+  const five = ['Spec', 'Plan', 'Build', 'Review', 'PR']
+  const six = ['Write spec', 'Write plan', 'Build it', 'Test it', 'Review it', 'Open PR']
+  const r = send(send(base, { plan: five, at: 3 }, 1), { plan: six }, 2)
+  expect(r.at).toBe(3)
+  expect(shape(send(r, { at: 4 }, 3))).toEqual([['Spec', 'done'], ['Plan', 'done'], ['Build it', 'done'], ['Test it', 'open']])
+  expect(send(send(base, { plan: five, at: 5 }, 1), { plan: ['X', 'Y'] }, 2).at).toBe(2)
+  expect(send(send(base, { plan: ABC, at: 4 }, 1), { plan: ['X', 'Y'] }, 2).at).toBe(1)
+})
