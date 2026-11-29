@@ -1,37 +1,17 @@
 import type { Artifact, SessionRecord } from '../types'
-import { clusters } from './cells'
+import { advanceLog, mergeLogs } from './timeline'
+import { LIMITS, truncate } from './text'
 
-export const LIMITS = {
-  goal: 80,
-  step: 60,
-  next: 60,
-  firstPrompt: 80,
-  artifacts: 100,
-  sessions: 50,
-  trimArtifacts: 50,
-  trimSessions: 40,
-} as const
+export { LIMITS, truncate }
 
-export type StatusInput = { goal?: string; step?: string; next?: string }
+export type StatusInput = {
+  goal?: string; step?: string; next?: string
+  plan?: string[]; at?: number; waiting?: string[]
+}
 export type Where = { repo: string; worktree: string; branch: string }
 
-const STATUS_FIELDS = ['goal', 'step', 'next'] as const
-
-// Control characters (C0, DEL, C1): an ESC or BEL in stored text must never reach the terminal.
-const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g
-
-// Flattens whitespace to single spaces, drops control characters, then cuts to `max` UTF-16 units
-// including the ellipsis, between clusters: never half an emoji.
-export function truncate(text: string, max: number): string {
-  const flat = text.replace(/\s+/g, ' ').replace(CONTROL, '').trim()
-  if (flat.length <= max) return flat
-  let kept = ''
-  for (const cluster of clusters(flat)) {
-    if (kept.length + cluster.length > max - 1) break
-    kept += cluster
-  }
-  return `${kept}…`
-}
+const STRING_FIELDS = ['goal', 'step', 'next'] as const
+const ALL_FIELDS = [...STRING_FIELDS, 'plan', 'at', 'waiting'] as const
 
 export function basename(path: string): string {
   const parts = path.split('/').filter(Boolean)
@@ -47,18 +27,66 @@ export function applyStatus(
   input: StatusInput,
   now: number,
 ): SessionRecord | { error: string } {
-  const given = STATUS_FIELDS.filter(k => input[k] !== undefined)
-  if (given.length === 0) {
-    return { error: 'compass_status needs at least one field of: goal, step, next (an empty string clears one)' }
+  if (!ALL_FIELDS.some(k => input[k] !== undefined)) {
+    return {
+      error: 'compass_status needs at least one field of: goal, step, next, plan, at, waiting (an empty string or list clears one)',
+    }
   }
   // A field left out keeps its value; an empty (or blank) string clears it.
   const next: SessionRecord = { ...rec, statusAt: now, lastActive: now }
-  for (const k of given) {
-    const value = (input[k] ?? '').trim()
+  for (const k of STRING_FIELDS) {
+    const given = input[k]
+    if (given === undefined) continue
+    const value = given.trim()
     if (value === '') delete next[k]
     else next[k] = truncate(value, LIMITS[k])
   }
-  return next
+  const error = applyPlan(rec, next, input) ?? applyWaiting(next, input.waiting)
+  if (error !== undefined) return { error }
+  const log = advanceLog(rec, next, now)
+  return log.length === 0 ? next : { ...next, log }
+}
+
+const cleanItems = (items: readonly string[], max: number): string[] =>
+  items.map(item => truncate(item, max)).filter(item => item !== '')
+
+const isSameList = (a: readonly string[] | undefined, b: readonly string[]): boolean =>
+  a !== undefined && a.length === b.length && a.every((item, i) => item === b[i])
+
+// Writes plan and at onto `next` (a fresh copy of `prev`); answers a refusal message instead.
+function applyPlan(prev: SessionRecord, next: SessionRecord, input: StatusInput): string | undefined {
+  if (input.plan !== undefined) {
+    const items = cleanItems(input.plan, LIMITS.planStep)
+    if (items.length > LIMITS.planSteps) return `compass_status: plan takes at most ${LIMITS.planSteps} steps`
+    if (new Set(items).size !== items.length) return 'compass_status: plan steps must differ'
+    if (items.length === 0) {
+      delete next.plan
+      delete next.at
+    } else {
+      next.plan = items
+      // Without `at`: an unchanged plan keeps it; else follow the current item's text, else start over.
+      const current = prev.plan?.[(prev.at ?? 1) - 1]
+      const found = current === undefined ? -1 : items.indexOf(current)
+      next.at = isSameList(prev.plan, items) ? prev.at ?? 1 : found + 1 || 1
+    }
+  }
+  if (input.at === undefined) return undefined
+  if (next.plan === undefined) return 'compass_status: at needs a plan'
+  const last = next.plan.length + 1
+  if (!Number.isInteger(input.at) || input.at < 1 || input.at > last) {
+    return `compass_status: at must be a whole number from 1 to ${last}`
+  }
+  next.at = input.at
+  return undefined
+}
+
+function applyWaiting(next: SessionRecord, waiting: readonly string[] | undefined): string | undefined {
+  if (waiting === undefined) return undefined
+  const items = cleanItems(waiting, LIMITS.waitingItem)
+  if (items.length > LIMITS.waitingItems) return `compass_status: waiting takes at most ${LIMITS.waitingItems} items`
+  if (items.length === 0) delete next.waiting
+  else next.waiting = items
+  return undefined
 }
 
 export function artifactKey(a: Artifact): string {
@@ -89,6 +117,11 @@ export function mergeStored(cur: SessionRecord, stored: SessionRecord): SessionR
     next: cur.next ?? stored.next,
     firstPrompt: cur.firstPrompt ?? stored.firstPrompt,
     statusAt: cur.statusAt ?? stored.statusAt,
+    waiting: cur.waiting ?? stored.waiting,
+    // `plan` and `at` travel together, from one record.
+    plan: cur.plan ?? stored.plan,
+    at: cur.plan !== undefined ? cur.at : stored.at,
+    log: mergeLogs(stored.log ?? [], cur.log ?? []),
     artifacts: [],
   }
   const oldestFirst = [...cur.artifacts, ...stored.artifacts].sort((a, b) => a.at - b.at)

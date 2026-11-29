@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { Artifact } from '../types'
 import {
-  LIMITS, addArtifact, applyStatus, artifactKey, newRecord, orderIndex, sortByActive, truncate, withFirstPrompt, ago,
+  LIMITS, addArtifact, applyStatus, artifactKey, mergeStored, newRecord, orderIndex, sortByActive, truncate, withFirstPrompt, ago,
 } from '../hooks/record'
 import { isRecord } from '../hooks/io'
 
@@ -117,4 +117,16 @@ describe('index and helpers', () => {
     expect(ago(2 * 3_600_000, 0)).toBe('2h ago')
     expect(ago(72 * 3_600_000, 0)).toBe('3d ago')
   })
+})
+
+test('mergeStored keeps plan, at, waiting and both logs, with one open row', () => {
+  const where = { repo: 'r', worktree: '/w', branch: 'b' }
+  const stored = {
+    ...newRecord('s', where, 1), plan: ['A', 'B'], at: 2, waiting: ['w'],
+    log: [{ title: 'B', source: 'plan' as const, startedAt: 5 }],
+  }
+  const cur = { ...newRecord('s', where, 9), log: [{ title: '"p"', source: 'prompt' as const, startedAt: 9 }] }
+  const merged = mergeStored(cur, stored)
+  expect(merged).toMatchObject({ plan: ['A', 'B'], at: 2, waiting: ['w'] })
+  expect(merged.log?.map(r => [r.title, r.endedAt])).toEqual([['B', 9], ['"p"', undefined]])
 })
