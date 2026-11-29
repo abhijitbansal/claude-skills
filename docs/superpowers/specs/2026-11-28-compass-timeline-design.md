@@ -20,7 +20,8 @@ prompts under 300 characters, so some false positives are likely):
 
 Today the mod keeps only the latest `goal`, `step` and `next`, and the band does not
 draw `next` (only `/compass more` and the pane do). Reading from these numbers
-(inference, not measured): one `next` line does not answer the question; a list does.
+(inference, not measured): one `next` line does not answer the question; a list does. The "reply" counted is
+the last three assistant text blocks of the following turn, not one message.
 
 ## Goals
 
@@ -125,16 +126,20 @@ If a plan is cleared, the open plan row closes and the next new `step` opens a r
   item's text differs from the open row's title, so moving the same text to another
   position makes no row. One exception: a new plan that keeps `at` at the same
   number and no longer holds the open title is a rewording, so the open row is
-  renamed and keeps its start. After any plan or `at` change, every item before
-  `at` that has no plan row of that title yet is logged as a closed row with no
-  duration (covers forward jumps, a first plan and a replaced plan). A move
-  backward appends a new row. `step` text does not make rows; it shows as the
+  renamed and keeps its start. Closed rows with no duration are back-filled in two
+  cases only: a first plan (none existed before the call) logs the items before
+  `at`, and a forward jump within an unchanged plan logs the skipped items. A
+  replaced plan back-fills nothing, so a reworded re-send (likely after a
+  compaction) cannot duplicate Done rows. A move backward appends a new row. `step` text does not make rows; it shows as the
   detail line under Now. When `at` is length + 1, the open row closes, and Now on
   the band and in the pane reads `plan done`.
 - **Without a plan:** a row starts when the `step` text changes.
 - **No status ever sent:** a row starts at each typed prompt of 20 characters or
   more that is not a slash command (title: its first 48 characters, quoted).
-  Prompt text stops being logged once the first status arrives.
+  Prompt text stops being logged once the first status arrives. If that first
+  status comes before any turn has completed since the open prompt row started,
+  the row is removed, so the request that started the work does not show as Done.
+  This is the one exception to keeping closed and open rows.
 - A goal change keeps earlier rows.
 - Artifacts never make rows. A row shows the artifacts whose time falls between
   its start and the next row's start, as counts (`3 commits · PR #61`).
@@ -143,10 +148,16 @@ If a plan is cleared, the open plan row closes and the next new `step` opens a r
 
 ### Staleness
 
-The record counts main-session turns completed since the last status call. At 3 or
-more, the band and pane show `status N turns old` and the pane dims Now, Next and
-Waiting. With no status ever sent there is no marker. On the band the marker sits
-right after the position and is never dropped.
+The pane always shows how long ago the status was set, as today. A warning
+appears only when work has visibly moved on: 3 or more commits, or a pull request,
+captured since the last status call. The band and pane then show
+`status behind: 3 commits` (or `status behind: PR`), the pane dims Now, Next and
+Waiting, and on the band the warning sits right after the position and is never
+dropped. The next status call clears it. The thresholds are not measured.
+
+A turn count was rejected: across 2,747 past turn ends that followed a first
+status, 66% were 3 or more turns after the latest call and 38% were 10 or more
+(transcript replay; some counted turns are notifications, not typed prompts).
 
 ### Pane
 
@@ -186,7 +197,7 @@ ARTIFACTS
 ### Band
 
 ```
-repo · worktree (branch) · Goal: … · 4/6 · status 3 turns old · ! Approve design · Now: … · Next: … · 7 artifacts · tests
+repo · worktree (branch) · Goal: … · 4/6 · status behind: PR · ! Approve design · Now: … · Next: … · 7 artifacts · tests
 ```
 
 - Still at most two lines. `Now` is the current plan item, else `step`. With a
@@ -195,9 +206,12 @@ repo · worktree (branch) · Goal: … · 4/6 · status 3 turns old · ! Approve
 - Waiting shows the first item, plus `+N` for the rest.
 - Today's fitting rule stays: stay on one line by dropping the artifact count, then
   passing tests, then shortening the worktree path; only then wrap to two lines.
-  Repo and branch are never dropped. If two lines are not enough, line two is cut
-  with the existing `▸ more` hint, so Next is lost first. Failing tests and
-  warnings keep their place at the front.
+  Repo and branch are never dropped. If two lines are still not enough, shorten
+  Goal, then Now, then Waiting, each to no less than 24 cells, before anything is
+  cut. At 100 columns or more, position, Waiting and Next must stay visible with
+  every field at its maximum length (a width test proves it). Below that, line two
+  is cut with the existing `▸ more` hint. Failing tests and warnings keep their
+  place at the front.
 - `/compass more` lists the full goal, the Done titles (newest 5), Now, Next and
   Waiting. `hide` and `show` are unchanged.
 
@@ -221,7 +235,7 @@ plugin description and any site page that describes the mod are updated to match
 ## Verification
 
 - Plugin tests for: field limits and refusals, `at` re-mapping, each row rule,
-  artifact filing, the staleness counter, band drop order at several widths, pane
+  artifact filing, the status-behind warning, band drop order at several widths, pane
   views (plan, no plan, no status, plan done), old-record load and `mergeStored`.
 - `claude plugin validate`, `claude plugin test`, type check.
 - Manual, in a live session: pane tab beside filetree, band at a wide and a narrow
@@ -238,8 +252,8 @@ plugin description and any site page that describes the mod are updated to match
 
 ## Calls made without the owner
 
-Check these while reading: the 7 / 3 / 30 / 8-row limits, the 3-turn staleness
-threshold, the 20-character prompt floor, extending the existing mod, no history
+Check these while reading: the 7 / 3 / 30 / 8-row limits, the status-behind
+warning (3 commits or a PR), the 20-character prompt floor, extending the existing mod, no history
 across `/clear`, and the rules above for switching row sources and rewording.
 
 ## Left to the builder
