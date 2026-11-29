@@ -86,10 +86,8 @@ The model sees it as `mcp__session-compass__compass_status` with optional `goal`
 `step` and `next` strings, plus:
 
 - `plan`: the major steps of the job, up to 7, 48 characters each, all different.
-- `at`: the plan step in progress, from 1; plan length + 1 means all done. A new plan
-  sent without it follows the current step's text; else, under the same goal and with
-  the old plan unfinished, it keeps the same number (no higher than its length); else
-  it starts at 1.
+- `at`: the plan step in progress, from 1; plan length + 1 means all done. A first plan
+  without it starts at 1. A changed plan must come with `at`, or the call is refused.
 - `waiting`: up to 3 things the person must do, 60 characters each.
 
 A short standing reminder in the prompt asks Claude to call it when the goal or phase
@@ -104,8 +102,8 @@ a compaction or in a new conversation.
   and the earlier steps of a first plan, are logged as done. A step reworded in place
   renames the row; a replaced plan logs nothing extra.
 - Without a plan, a row starts when `step` changes.
-- While no status was ever sent, each typed prompt of 20 characters or more (not a
-  slash command) starts a row.
+- While no status was ever sent, each prompt of 20 characters or more that you type
+  between turns (not a slash command) starts a row.
 - Rows are filed oldest first; the log keeps 30. History does not carry across `/clear`.
 
 The tool is for the main session only: a subagent's call is refused.

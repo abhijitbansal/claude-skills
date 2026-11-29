@@ -28,8 +28,8 @@ export const STATUS_TOOL_DESCRIPTION =
   'Call it when the goal is first clear and whenever the phase changes ' +
   '(spec, plan, implement, review, PR, done), not every turn. ' +
   'plan: the 3 to 7 major steps of the whole job, in order, in the user\'s words (not your task list); ' +
-  'send it once agreed and again only when it changes. at: the number of the plan step in progress ' +
-  '(plan length + 1 when all are done). waiting: what the user must do next; send [] once answered. ' +
+  'send it once agreed and again only when it changes, always with at. at: the number of the plan step ' +
+  'in progress (plan length + 1 when all are done). waiting: what the user must do next; send [] once answered. ' +
   'Send this call along with your other tool calls, not as a turn of its own. ' +
   'A field left out keeps its value; an empty string or list clears it. ' +
   'For the main session only: a subagent call is refused.'
@@ -320,7 +320,7 @@ export const register: Register = on => {
       // A row stores what entered (`ran.text`, after any masking hook), and only what the
       // person typed and saw: no hidden prompt, no slash command.
       const typed = e.isMeta === true || e.command !== undefined ? '' : ran.text ?? ''
-      await touchRecord($, state, (r, now) => touch(addPromptRow(withFirstPrompt(r, e.text), typed, now), now))
+      await touchRecord($, state, (r, now) => touch(addPromptRow(withFirstPrompt(r, typed), typed, now), now))
     }
     return ran
   }).catch(($, e, next) => next(e))

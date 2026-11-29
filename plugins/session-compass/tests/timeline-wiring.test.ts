@@ -99,3 +99,12 @@ test('an artifact is timed from when its call began, so a status beside it is no
   await $.tool.call({ tool: 'Write', file_path: `${WT}/docs/a.md`, content: 'x' } as never)
   expect(stored(world).artifacts[0]?.at).toBe(T0)
 })
+
+test('the first prompt kept as the goal stand-in is what entered, never hidden or a command', async ($, on) => {
+  const { world } = startWorld(on, { masked: 'use the key [masked] for this job' })
+  await $.session.start(START)
+  await $.prompt.submit({ text: 'a hidden prompt the person never typed', isMeta: true } as never)
+  expect(stored(world).firstPrompt).toBeUndefined()
+  await $.prompt.submit({ text: 'use the key abc123secret for this job' } as never)
+  expect(stored(world).firstPrompt).toBe('use the key [masked] for this job')
+})

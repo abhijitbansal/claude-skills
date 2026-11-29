@@ -25,12 +25,15 @@ function leavePrompts(log: readonly Row[], now: number): Row[] {
 
 // Items before the current one that happened without ever being "Now".
 function skippedItems(prev: SessionRecord, plan: readonly string[], at: number, log: readonly Row[]): string[] {
-  const isLogged = (title: string): boolean => log.some(r => r.source === 'plan' && r.title === title)
-  if (prev.plan === undefined) return plan.slice(0, at - 1).filter(title => !isLogged(title))
+  const isLogged = (title: string, since: number): boolean =>
+    log.some(r => r.source === 'plan' && r.title === title && r.startedAt >= since)
+  if (prev.plan === undefined) return plan.slice(0, at - 1).filter(title => !isLogged(title, 0))
   const prevAt = prev.at ?? 1
   const isUnchanged = prev.plan.length === plan.length && prev.plan.every((item, i) => item === plan[i])
   if (!isUnchanged || at <= prevAt) return []
-  return plan.slice(prevAt - 1, at - 1).filter(title => !isLogged(title))
+  // Only rows from this plan count as already logged: an earlier job may reuse a title.
+  const wasOpen = findOpen(log)?.title
+  return plan.slice(prevAt - 1, at - 1).filter(title => title !== wasOpen && !isLogged(title, prev.planSince ?? 0))
 }
 
 function planLog(prev: SessionRecord, plan: readonly string[], at: number, log: Row[], now: number): Row[] {

@@ -99,10 +99,10 @@ A second mod would need a second status tool and a second pane.
   plan, is refused with a message that names the limit. Blank items are dropped.
   Two plan steps with the same text are refused, because rows are matched by text.
   A field left out keeps its value.
-- A new plan sent without `at`: an unchanged plan keeps `at`; if the old current
-  item's text is in the new plan, `at` points to it; else, while the old plan was in
-  progress and the goal is unchanged, the new plan is taken as a rewording and keeps
-  the number (no higher than its length); otherwise `at` is 1.
+- A first plan sent without `at` starts at 1, and an unchanged plan sent again
+  keeps `at`. A changed plan must come with `at`, else the call is refused: the mod
+  never guesses where a rewritten plan stands. (Changed after the final reviews:
+  every guessing rule tried could rewrite or duplicate Done rows.)
 - Tool description asks for 3 to 7 steps in the owner's words (not Claude's task
   list), the plan once agreed and again only on change, `at` as steps advance,
   `waiting` when the owner must act and `[]` once answered, and sending the call
@@ -161,8 +161,7 @@ The pane always shows how long ago the status was set, as today. A warning
 appears only when work has visibly moved on: 3 or more commits, or a pull request,
 captured since the last status call. The band and pane then show
 `status behind: 3 commits` (or `status behind: PR`), the pane dims Now, Next and
-Waiting, and on the band the warning sits right after the position and is never
-dropped. The next status call clears it. The thresholds are not measured.
+Waiting, and on the band the warning sits right after the position. The next status call clears it. The thresholds are not measured.
 
 A turn count was rejected: across 2,747 past turn ends that followed a first
 status, 66% were 3 or more turns after the latest call and 38% were 10 or more
@@ -219,7 +218,7 @@ repo · worktree (branch) · Goal: … · 4/6 · status behind: PR · ! Approve 
   there is a position, a waiting item or a Next, the band splits by role: line one
   is repo, worktree, branch and Goal (cut at its end); line two is position,
   warning, Waiting, Now and Next. On line two, Now, then Waiting, then Next are
-  shortened, each to no less than 12 cells, and the hint takes its short form. At
+  shortened (aiming no lower than 12 cells), and the hint takes its short form. At
   100 columns or more, position, Waiting and Next stay visible with every field at
   its maximum length (a width test proves it). Narrower than that, line two is cut
   at its end. Failing tests and warnings keep their place at the front.

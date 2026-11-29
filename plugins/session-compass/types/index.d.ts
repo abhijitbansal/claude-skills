@@ -25,6 +25,8 @@ export type SessionRecord = {
   next?: string
   plan?: string[]
   at?: number
+  // When the plan list last changed.
+  planSince?: number
   waiting?: string[]
   log?: Row[]
   firstPrompt?: string

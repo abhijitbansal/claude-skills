@@ -8,7 +8,7 @@
 
 **Tech Stack:** Claude Code mod (TypeScript, TSX), `claude plugin test`, TypeScript 5.6.3.
 
-**Spec:** `docs/superpowers/specs/2026-11-28-compass-timeline-design.md` (read it; it wins over this plan).
+**Spec:** `docs/superpowers/specs/2026-11-28-compass-timeline-design.md` (read it; it wins over this plan, and records two rules changed after review).
 
 ## Global Constraints
 

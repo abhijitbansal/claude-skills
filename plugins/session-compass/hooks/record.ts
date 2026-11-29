@@ -56,19 +56,6 @@ const cleanItems = (items: readonly string[], max: number): string[] =>
 const isSameList = (a: readonly string[] | undefined, b: readonly string[]): boolean =>
   a !== undefined && a.length === b.length && a.every((item, i) => item === b[i])
 
-// Where a new plan sent without `at` stands: the same plan stays put; else follow the current
-// item's text; else a plan in progress for the same goal is taken as a rewording (likely after
-// a compaction) and keeps its number, within the new length; else it starts at 1.
-function carriedAt(prev: SessionRecord, items: readonly string[], isSameGoal: boolean): number {
-  const at = prev.at ?? 1
-  if (isSameList(prev.plan, items)) return at
-  const current = prev.plan?.[at - 1]
-  const found = current === undefined ? -1 : items.indexOf(current)
-  if (found >= 0) return found + 1
-  const isInProgress = prev.plan !== undefined && at <= prev.plan.length
-  return isSameGoal && isInProgress ? Math.min(at, items.length) : 1
-}
-
 // Writes plan and at onto `next` (a fresh copy of `prev`); answers a refusal message instead.
 function applyPlan(prev: SessionRecord, next: SessionRecord, input: StatusInput): string | undefined {
   if (input.plan !== undefined) {
@@ -78,9 +65,16 @@ function applyPlan(prev: SessionRecord, next: SessionRecord, input: StatusInput)
     if (items.length === 0) {
       delete next.plan
       delete next.at
+      delete next.planSince
     } else {
+      const isSame = isSameList(prev.plan, items)
+      // Never guess where a rewritten plan stands: a wrong guess rewrites the history.
+      if (!isSame && prev.plan !== undefined && input.at === undefined) {
+        return 'compass_status: send at with a changed plan (the step now in progress)'
+      }
       next.plan = items
-      next.at = carriedAt(prev, items, next.goal === prev.goal)
+      next.at = isSame ? prev.at ?? 1 : 1
+      if (!isSame) next.planSince = next.statusAt
     }
   }
   if (input.at === undefined) return undefined
@@ -134,6 +128,7 @@ export function mergeStored(cur: SessionRecord, stored: SessionRecord): SessionR
     // `plan` and `at` travel together, from one record.
     plan: cur.plan ?? stored.plan,
     at: cur.plan !== undefined ? cur.at : stored.at,
+    planSince: cur.plan !== undefined ? cur.planSince : stored.planSince,
     log: mergeLogs(stored.log ?? [], cur.log ?? []),
     artifacts: [],
   }
