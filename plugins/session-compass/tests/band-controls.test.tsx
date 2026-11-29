@@ -157,3 +157,13 @@ test('the pane shows goal, step and next in full even at a narrow width', async 
   expect(await ui.find({ text: `Goal: ${GOAL}` })).toBeDefined()
   expect(await ui.find({ text: `Now: ${STEP} · Next: ${NEXT}` })).toBeDefined()
 })
+
+test('a split band shows the short hint even where the long one would fit', async ($, on) => {
+  startWorld(on)
+  bottom(on)
+  await $.session.start(START)
+  await $.tool.call({ tool: STATUS, goal: GOAL, plan: ['a'.repeat(48), 'b'.repeat(48), 'c'.repeat(48)], at: 2, waiting: ['w'.repeat(60)] } as never)
+  const ui = await band($, 120)
+  expect((await ui.find({ key: 'more' }))?.text).toBe('▸ more')
+  expect(await ui.find({ text: /2\/3 · ! www.*Next: ccc/ })).toBeDefined()
+})

@@ -233,3 +233,36 @@ test('tally skips stale runs restored from history', () => {
   expect(tally([{ ...run, stale: true }])).toBeUndefined()
   expect(tally([run, { ...run, failed: 5, passed: 5, stale: true }])).toEqual({ passed: 9, failed: 1, warnings: 0 })
 })
+
+const planned = { ...rec, plan: ['Spec', 'Build the log', 'Sidebar pane'], at: 2, waiting: ['Approve design', 'Merge'] }
+test('a wide band shows position, waiting, now and next', () => {
+  expect(formatBand(planned, undefined, 250).text).toBe(
+    'cubby · wt/feature-scan (feature/scan) · Goal: barcode fallback · 2/3 · ! Approve design (+1) · Now: Build the log · Next: Sidebar pane · 4 artifacts')
+})
+const maxed = {
+  ...rec, repo: 'claude-skills', worktree: '/w/projects/claude-skills', branch: 'feat/compass-timeline',
+  goal: 'g'.repeat(80), plan: ['a'.repeat(48), 'b'.repeat(48), 'c'.repeat(48)], at: 2,
+  waiting: ['w'.repeat(60), 'x', 'y'], statusAt: 0,
+  artifacts: [1, 2, 3].map(i => ({ kind: 'commit' as const, sha: `s${i}`, subject: 's', branch: 'b', at: i })),
+}
+test('at 100 columns and up, maximum fields keep position, behind, waiting and next visible', () => {
+  for (const columns of [100, 120, 140]) {
+    const line = formatBand(maxed, { passed: 1, failed: 9, warnings: 2 }, columns)
+    const second = line.second ?? ''
+    for (const want of ['2/3', 'status behind', '! www', 'Next: ccc']) expect(second).toContain(want)
+    expect(cellWidth(line.text)).toBeLessThanOrEqual(columns)
+    expect(cellWidth(second) + cellWidth(' ▸ more')).toBeLessThanOrEqual(columns)
+  }
+})
+test('below 100 columns neither line overflows', () => {
+  for (const columns of [99, 80, 50, 30]) {
+    const line = formatBand(maxed, undefined, columns)
+    expect(cellWidth(line.text)).toBeLessThanOrEqual(columns)
+    expect(cellWidth(line.second ?? '')).toBeLessThanOrEqual(columns)
+  }
+})
+test('fullLines lists done titles, now, next and every waiting item', () => {
+  const log = [{ title: 'Spec', source: 'plan' as const, startedAt: 1, endedAt: 2 }]
+  expect(fullLines({ ...planned, log }).slice(2)).toEqual(
+    ['✓ Spec', 'Now: Build the log', 'Next: Sidebar pane', '! Approve design', '! Merge'])
+})
