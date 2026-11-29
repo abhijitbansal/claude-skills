@@ -93,3 +93,30 @@ test('plan and waiting text is flattened, stripped and cut; blanks drop; [] clea
   expect([r.plan?.length, r.plan?.[1]?.length, r.waiting?.[0]?.length]).toEqual([2, 48, 60])
   expect(send(r, { waiting: [] }, 2).waiting).toBeUndefined()
 })
+
+test('a reworded plan re-sent without at keeps the position and duplicates nothing', () => {
+  const five = ['Spec', 'Plan', 'Build', 'Review', 'PR']
+  const words = ['Write spec', 'Write plan', 'Build it', 'Review it', 'Open PR']
+  const r = send(send(base, { plan: five, at: 3 }, 1), { plan: words }, 2)
+  expect(r.at).toBe(3)
+  expect(shape(send(r, { at: 3 }, 3))).toEqual([['Spec', 'done'], ['Plan', 'done'], ['Build it', 'open']])
+})
+test('a new job with as many steps starts at step 1', () => {
+  const first = send(base, { goal: 'one', plan: ABC, at: 3 }, 1)
+  expect(send(first, { goal: 'two', plan: ['X', 'Y', 'Z'] }, 2).at).toBe(1)
+})
+test('stepping back and forward again logs no skipped step twice', () => {
+  const r = send(send(send(send(base, { plan: ['A', 'B', 'C', 'D'] }, 1), { at: 3 }, 2), { at: 2 }, 3), { at: 4 }, 4)
+  expect((r.log ?? []).map(x => x.title)).toEqual(['A', 'B', 'C', 'B', 'D'])
+})
+test('a goal-only or waiting-only first status removes the fresh prompt row', () => {
+  const one = addPromptRow(base, 'fix the keepwarm timer drift please', 1)
+  expect(send(one, { goal: 'g' }, 2).log).toBeUndefined()
+  expect(send(one, { waiting: ['w'] }, 2).log).toBeUndefined()
+})
+test('a closed last row does not collect what was made after it ended', () => {
+  const done = send(send(base, { plan: ['A'] }, 10), { at: 2 }, 20)
+  const later = addArtifact(addArtifact(done, { kind: 'commit', sha: 'x', subject: 's', branch: 'b', at: 15 }),
+    { kind: 'pr', url: 'u', number: 7, at: 500 })
+  expect(rowCounts(later, 0)).toBe('1 commit')
+})

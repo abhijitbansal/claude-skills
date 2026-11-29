@@ -99,8 +99,9 @@ A second mod would need a second status tool and a second pane.
   plan, is refused with a message that names the limit. Blank items are dropped.
   Two plan steps with the same text are refused, because rows are matched by text.
   A field left out keeps its value.
-- A new plan sent without `at`: if the old current item's text is in the new plan,
-  `at` points to it; otherwise `at` is 1.
+- A new plan sent without `at`: an unchanged plan keeps `at`; if the old current
+  item's text is in the new plan, `at` points to it; else a plan of the same length
+  under the same goal is a rewording and keeps the number; otherwise `at` is 1.
 - Tool description asks for 3 to 7 steps in the owner's words (not Claude's task
   list), the plan once agreed and again only on change, `at` as steps advance,
   `waiting` when the owner must act and `[]` once answered, and sending the call
@@ -131,19 +132,25 @@ If a plan is cleared, the open plan row closes and the next new `step` opens a r
   cases only: a first plan (none existed before the call) logs the items before
   `at`, and a forward jump within an unchanged plan logs the skipped items. A
   replaced plan back-fills nothing, so a reworded re-send (likely after a
-  compaction) cannot duplicate Done rows. A move backward appends a new row. `step` text does not make rows; it shows as the
+  compaction) cannot duplicate Done rows. A skipped item that already has a plan row is not logged again.
+  A move backward appends a new row. `step` text does not make rows; it shows as the
   detail line under Now. When `at` is length + 1, the open row closes, and Now on
   the band and in the pane reads `plan done`.
 - **Without a plan:** a row starts when the `step` text changes.
 - **No status ever sent:** a row starts at each typed prompt of 20 characters or
   more that is not a slash command (title: its first 48 characters, quoted).
-  Prompt text stops being logged once the first status arrives. If that first
+  The stored text is what entered after any other hook (a masking mod), and hidden
+  prompts and slash commands are skipped.
+  Prompt text stops being logged once the first status arrives; rows already
+  logged stay. If that first
   status comes before any turn has completed since the open prompt row started,
   the row is removed, so the request that started the work does not show as Done.
   This is the one exception to keeping closed and open rows.
 - A goal change keeps earlier rows.
 - Artifacts never make rows. A row shows the artifacts whose time falls between
-  its start and the next row's start, as counts (`3 commits · PR #61`).
+  its start and the next row's start (or its own end, when it is the last row), as
+  counts (`3 commits · PR #61`). An artifact is timed from when its tool call
+  began, so one made beside a status call is not read as newer than the status.
   Artifacts older than the first row show only in the artifact list. A re-written
   document moves to the later row, because the artifact keeps only its latest time.
 

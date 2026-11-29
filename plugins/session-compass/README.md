@@ -23,8 +23,9 @@ step, or `next` with no plan or no following step.
   Otherwise it wraps onto a second line at a space or at a ` · ` separator. When two
   lines cannot hold everything and there is a position, a waiting item or a next step,
   line one keeps repo, branch and goal, and line two keeps the position, what waits on
-  you, Now and Next, shortening Now, then Waiting, then Next (never below 12 cells).
-  From 100 columns up all of them stay visible. Cuts end in `…`.
+  you, Now and Next, shortening Now, then Waiting, then Next. From 100 columns up all
+  of them stay visible, though a very long repo or branch name can push the goal off
+  line one. Cuts end in `…`.
 - **Status behind.** After a pull request, or 3 commits, with no `compass_status` call,
   the band and pane say `status behind` and the pane dims Now, Next and Waiting.
 - **Full text.** When line two is cut, it ends in `▸ /compass more` (`▸ more` on narrow
@@ -97,8 +98,9 @@ a compaction or in a new conversation.
 
 ### How history rows are made
 
-- With a plan, a row starts when the current step's text changes. Skipped steps are
-  logged as done. A step reworded in place renames the row.
+- With a plan, a row starts when the current step's text changes. Steps jumped over,
+  and the earlier steps of a first plan, are logged as done. A step reworded in place
+  renames the row; a replaced plan logs nothing extra.
 - Without a plan, a row starts when `step` changes.
 - While no status was ever sent, each typed prompt of 20 characters or more (not a
   slash command) starts a row.
@@ -151,9 +153,10 @@ are dropped.
 Records live in the plugin's local store. Nothing leaves the machine and the plugin
 makes no model calls. It reads Test Board's latest runs when Test Board is installed.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
-subjects and artifact URLs until the session ages out of the 50-session cap. For a session
-that never reports a status it also keeps up to 30 prompt excerpts of 48 characters.
-Do not paste secrets into prompts.
+subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
+reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history
+row, up to 30, and those rows stay after the status arrives. Do not paste secrets into
+prompts.
 
 ## Develop
 

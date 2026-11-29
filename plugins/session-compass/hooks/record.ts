@@ -44,7 +44,10 @@ export function applyStatus(
   const error = applyPlan(rec, next, input) ?? applyWaiting(next, input.waiting)
   if (error !== undefined) return { error }
   const log = advanceLog(rec, next, now)
-  return log.length === 0 ? next : { ...next, log }
+  // `next` still holds the old log, so an emptied one must be dropped, not kept.
+  if (log.length > 0) return { ...next, log }
+  delete next.log
+  return next
 }
 
 const cleanItems = (items: readonly string[], max: number): string[] =>
@@ -52,6 +55,18 @@ const cleanItems = (items: readonly string[], max: number): string[] =>
 
 const isSameList = (a: readonly string[] | undefined, b: readonly string[]): boolean =>
   a !== undefined && a.length === b.length && a.every((item, i) => item === b[i])
+
+// Where a new plan sent without `at` stands: the same plan stays put; else follow the current
+// item's text; else a same-sized plan for the same goal is a rewording (likely after a
+// compaction) and keeps its number; else it is a new plan and starts at 1.
+function carriedAt(prev: SessionRecord, items: readonly string[], isSameGoal: boolean): number {
+  const at = prev.at ?? 1
+  if (isSameList(prev.plan, items)) return at
+  const current = prev.plan?.[at - 1]
+  const found = current === undefined ? -1 : items.indexOf(current)
+  if (found >= 0) return found + 1
+  return isSameGoal && prev.plan?.length === items.length ? at : 1
+}
 
 // Writes plan and at onto `next` (a fresh copy of `prev`); answers a refusal message instead.
 function applyPlan(prev: SessionRecord, next: SessionRecord, input: StatusInput): string | undefined {
@@ -64,10 +79,7 @@ function applyPlan(prev: SessionRecord, next: SessionRecord, input: StatusInput)
       delete next.at
     } else {
       next.plan = items
-      // Without `at`: an unchanged plan keeps it; else follow the current item's text, else start over.
-      const current = prev.plan?.[(prev.at ?? 1) - 1]
-      const found = current === undefined ? -1 : items.indexOf(current)
-      next.at = isSameList(prev.plan, items) ? prev.at ?? 1 : found + 1 || 1
+      next.at = carriedAt(prev, items, next.goal === prev.goal)
     }
   }
   if (input.at === undefined) return undefined

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { Row, SessionRecord } from '../types'
-import { START, WT, startWorld, type World } from './fixtures/world'
+import { START, T0, WT, startWorld, type World } from './fixtures/world'
 
 const STATUS = 'mcp__session-compass__compass_status'
 const LONG = 'fix the keepwarm timer drift please'
@@ -72,4 +72,30 @@ test('a 0.3.1 record loads and logs no prompts', async ($, on) => {
   await $.prompt.submit({ text: LONG } as never)
   expect(promptRows(world).length).toBe(0)
   expect(stored(world).step).toBe('review')
+})
+
+test('a prompt row stores the text that entered, after any masking hook', async ($, on) => {
+  const { world } = startWorld(on, { masked: 'deploy with the token [masked] please' })
+  await $.session.start(START)
+  await $.prompt.submit({ text: 'deploy with the token abc123secret please' } as never)
+  expect(promptRows(world).map(r => r.title)).toEqual(['"deploy with the token [masked] please"'])
+})
+
+test('hidden prompts and slash commands make no prompt row', async ($, on) => {
+  const { world } = startWorld(on)
+  await $.session.start(START)
+  await $.prompt.submit({ text: 'a hidden prompt the person never typed', isMeta: true } as never)
+  await $.prompt.submit({ text: 'run the long review command on this', command: { name: 'review' } } as never)
+  expect(promptRows(world).length).toBe(0)
+})
+
+test('an artifact is timed from when its call began, so a status beside it is not behind', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  on('tool.call', { tool: 'Write' }, async () => {
+    await clock.advance(5_000)
+    return { result: {}, text: 'ok' } as never
+  })
+  await $.session.start(START)
+  await $.tool.call({ tool: 'Write', file_path: `${WT}/docs/a.md`, content: 'x' } as never)
+  expect(stored(world).artifacts[0]?.at).toBe(T0)
 })

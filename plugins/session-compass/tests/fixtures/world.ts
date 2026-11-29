@@ -27,6 +27,8 @@ export type World = {
   isToolRegisterFailing: boolean
   toasts: string[]
   drop?: string
+  // What a hook beneath (a masking mod, say) turns the prompt into.
+  masked?: string
 }
 
 export const START = { cwd: WT, surface: 'terminal', isInteractive: true } as const
@@ -103,7 +105,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     return { value: undefined }
   })
 
-  on('prompt.submit', (_$, e) => (world.drop === undefined ? { text: e.text } : { drop: world.drop }))
+  on('prompt.submit', (_$, e) => (world.drop === undefined ? { text: world.masked ?? e.text } : { drop: world.drop }))
   on('turn.start', (_$, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'engine intro', scope: 'shared' }] }))

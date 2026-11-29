@@ -317,7 +317,10 @@ export const register: Register = on => {
     // or a peer/notification/plugin prompt changes nothing.
     const isPerson = e.origin === undefined || e.origin.kind === 'composer' || e.origin.kind === 'bridge'
     if (ran.drop === undefined && e.turnId === undefined && isPerson) {
-      await touchRecord($, state, (r, now) => touch(addPromptRow(withFirstPrompt(r, e.text), e.text, now), now))
+      // A row stores what entered (`ran.text`, after any masking hook), and only what the
+      // person typed and saw: no hidden prompt, no slash command.
+      const typed = e.isMeta === true || e.command !== undefined ? '' : ran.text ?? ''
+      await touchRecord($, state, (r, now) => touch(addPromptRow(withFirstPrompt(r, e.text), typed, now), now))
     }
     return ran
   }).catch(($, e, next) => next(e))
@@ -433,14 +436,17 @@ export const register: Register = on => {
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'session compass is busy; try again' }))
 
   on('tool.call', async ($, e, next) => {
-    const ran = await next(e)
     const tool = String(e.tool)
+    // An artifact is timed from when its call began: a status sent beside a commit must not
+    // come out older than the commit and read as behind.
+    const startedAt = CAPTURED.has(tool) ? await $.clock.now() : 0
+    const ran = await next(e)
     const isMoveTool = MOVE_TOOLS.has(tool)
     if ((!CAPTURED.has(tool) && !isMoveTool) || ran.deny !== undefined) return ran
     const input = e as unknown as Record<string, unknown>
     let found: Artifact[] = []
     try {
-      found = capture({ tool, input, result: ran.result, isError: ran.isError === true, now: await $.clock.now() })
+      found = capture({ tool, input, result: ran.result, isError: ran.isError === true, now: startedAt })
     } catch (err) {
       $.ui.log(`session-compass: capture failed: ${String(err).slice(0, 120)}`)
     }

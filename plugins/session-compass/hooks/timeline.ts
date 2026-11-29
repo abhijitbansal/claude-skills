@@ -25,14 +25,12 @@ function leavePrompts(log: readonly Row[], now: number): Row[] {
 
 // Items before the current one that happened without ever being "Now".
 function skippedItems(prev: SessionRecord, plan: readonly string[], at: number, log: readonly Row[]): string[] {
-  if (prev.plan === undefined) {
-    return plan.slice(0, at - 1).filter(title => !log.some(r => r.source === 'plan' && r.title === title))
-  }
+  const isLogged = (title: string): boolean => log.some(r => r.source === 'plan' && r.title === title)
+  if (prev.plan === undefined) return plan.slice(0, at - 1).filter(title => !isLogged(title))
   const prevAt = prev.at ?? 1
   const isUnchanged = prev.plan.length === plan.length && prev.plan.every((item, i) => item === plan[i])
   if (!isUnchanged || at <= prevAt) return []
-  const wasOpen = findOpen(log)?.title
-  return plan.slice(prevAt - 1, at - 1).filter(title => title !== wasOpen)
+  return plan.slice(prevAt - 1, at - 1).filter(title => !isLogged(title))
 }
 
 function planLog(prev: SessionRecord, plan: readonly string[], at: number, log: Row[], now: number): Row[] {
@@ -124,12 +122,14 @@ const COUNTED = [
   ['doc', 'doc', 'docs'], ['file', 'file', 'files'], ['artifact', 'artifact', 'artifacts'],
 ] as const
 
-// What was produced while row `index` was running: from its start to the next row's start.
+// What was produced while row `index` was running: from its start to the next row's start,
+// or to its own end when it is the last row.
 export function rowCounts(rec: SessionRecord, index: number): string {
   const log = rec.log ?? []
   const row = log[index]
   if (row === undefined) return ''
-  const end = log[index + 1]?.startedAt ?? Number.POSITIVE_INFINITY
+  // With no later row, a closed one ends where it ended, so later work is not filed under it.
+  const end = log[index + 1]?.startedAt ?? row.endedAt ?? Number.POSITIVE_INFINITY
   const inRow: Artifact[] = rec.artifacts.filter(a => a.at >= row.startedAt && a.at < end)
   return COUNTED.flatMap(([kind, one, many]) => {
     const found = inRow.filter(a => a.kind === kind)
