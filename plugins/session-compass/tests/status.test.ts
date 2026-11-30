@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import { PANE_PROPS, START, T0, WT, startWorld } from './fixtures/world'
+import { STATUS_TOOL_PROPERTIES } from '../hooks/register'
 
 const STATUS = 'mcp__session-compass__compass_status'
 
@@ -145,4 +146,14 @@ test('compass_status answers with a plain string result, as a registered tool mu
   const out = await $.tool.call({ tool: STATUS, goal: 'barcode fallback' } as never)
   expect(out.deny).toBeUndefined()
   expect(typeof out.result).toBe('string')
+})
+
+test('the tool takes plan, at and waiting, and the reminder names them', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  const { sections } = await $.prompt.compose({
+    model: 'claude-sonnet-5-5', promptModel: 'claude-sonnet-5-5', surfaces: [], tools: [], outputStyle: null, traits: [],
+  })
+  expect(sections[1]?.text).toContain('waiting')
+  expect(STATUS_TOOL_PROPERTIES).toEqual(['goal', 'step', 'next', 'plan', 'at', 'waiting'])
 })

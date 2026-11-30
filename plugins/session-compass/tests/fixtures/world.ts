@@ -14,6 +14,7 @@ export type World = {
   git: Record<string, string>
   copied: string[]
   opened: string[]
+  openedColumns: (number | undefined)[]
   registered: string[]
   data: Map<string, unknown>
   seen: Map<string, unknown>
@@ -26,6 +27,8 @@ export type World = {
   isToolRegisterFailing: boolean
   toasts: string[]
   drop?: string
+  // What a hook beneath (a masking mod, say) turns the prompt into.
+  masked?: string
 }
 
 export const START = { cwd: WT, surface: 'terminal', isInteractive: true } as const
@@ -46,6 +49,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     git: { 'rev-parse --show-toplevel': `${WT}\n`, 'rev-parse --abbrev-ref HEAD': 'feature/scan\n' },
     copied: [],
     opened: [],
+    openedColumns: [],
     registered: [],
     data: new Map<string, unknown>(Object.entries(seed)),
     seen: new Map<string, unknown>(),
@@ -84,6 +88,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
   })
   on('ui.open', (_$, e) => {
     world.opened.push(e.id)
+    world.openedColumns.push((e as { columns?: number }).columns)
     return { value: { isPlaced: true } }
   })
   on('ui.log', (_$, e) => {
@@ -100,7 +105,7 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     return { value: undefined }
   })
 
-  on('prompt.submit', (_$, e) => (world.drop === undefined ? { text: e.text } : { drop: world.drop }))
+  on('prompt.submit', (_$, e) => (world.drop === undefined ? { text: world.masked ?? e.text } : { drop: world.drop }))
   on('turn.start', (_$, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'engine intro', scope: 'shared' }] }))

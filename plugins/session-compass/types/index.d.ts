@@ -6,6 +6,15 @@ export type Artifact =
   | { kind: 'push'; branch: string; remote: string; at: number }
   | { kind: 'pr'; url: string; number: number; at: number }
 
+// A history row. No `endedAt`: it is running now. `isFresh`: no turn has completed since it opened.
+export type Row = {
+  title: string
+  source: 'plan' | 'status' | 'prompt'
+  startedAt: number
+  endedAt?: number
+  isFresh?: true
+}
+
 export type SessionRecord = {
   id: string
   repo: string
@@ -14,6 +23,12 @@ export type SessionRecord = {
   goal?: string
   step?: string
   next?: string
+  plan?: string[]
+  at?: number
+  // When the plan list last changed.
+  planSince?: number
+  waiting?: string[]
+  log?: Row[]
   firstPrompt?: string
   statusAt?: number
   lastActive: number
@@ -27,6 +42,7 @@ declare module 'claude-code' {
       tab: 'this' | 'all'
       expanded: boolean
       hidden: string | null
+      earlier: boolean
     }
   }
 }

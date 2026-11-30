@@ -1,29 +1,38 @@
 # session-compass
 
-A Claude Code mod. Come back to a session and see what it is building, where it stands
-and everything it has produced, without scrolling back.
+A Claude Code mod. See what a session has done, what it is doing, what comes next and
+what is waiting on you, without scrolling back or asking.
 
 ```
-Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mods · Now: PR review · 7 artifacts · tests 412 ✓ 0 ✗
+Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mods · 4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
 ```
 
 ## What it adds
 
 ### Compass band
 
-Up to two lines above the prompt: `repo · worktree (branch) · Goal · Now · N artifacts · tests`.
+Up to two lines above the prompt:
+`repo · worktree (branch) · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts · tests`.
+`Now` is the current plan step, or `step` with no plan. `Next` is the following plan
+step, or `next` with no plan or no following step.
 
 - It is always up, from the moment the session starts, and updates as the goal, step
   and artifacts change. Only a survey on screen takes its place, or you hide it (below). After
   `/clear` or a resume it is blank until the next prompt or tool call opens the new session's record.
-- **Two lines.** It stays on one line while it fits, dropping optional segments as before.
-  Otherwise it wraps onto a second line at a space or at a ` · ` separator, using the
-  width the host gives the band. Only the end of line two is ever cut, with an `…`.
+- **Two lines.** It stays on one line while it fits, dropping optional segments first.
+  Otherwise it wraps onto a second line at a space or at a ` · ` separator. When two
+  lines cannot hold everything and there is a position, a waiting item or a next step,
+  line one keeps repo, branch and goal, and line two keeps the position, what waits on
+  you, Now and Next, shortening Now, then Waiting, then Next. From 100 columns up all
+  of them stay visible, though a very long repo or branch name can push the goal off
+  line one. Cuts end in `…`.
+- **Status behind.** After a pull request, or 3 commits, with no `compass_status` call,
+  the band and pane say `status behind` and the pane dims Now, Next and Waiting.
 - **Full text.** When line two is cut, it ends in `▸ /compass more` (`▸ more` on narrow
   terminals; nothing under 24 columns). Press it, or type `/compass more`, to show the
-  repo, worktree, branch, goal, step and next in full, wrapped and unshortened. Press
-  `▾ fold` or type `/compass more` again to fold it. `/compass more` works even when
-  nothing is cut, since it also shows `next`, which the band never does. An expanded band
+  repo, worktree, branch, goal, the newest 5 done steps, Now, Next and every waiting
+  item, wrapped and unshortened. Press `▾ fold` or type `/compass more` again to fold
+  it. `/compass more` works even when nothing is cut. An expanded band
   taller than the space above the prompt scrolls: focus it with ctrl+x tab.
 - **Hide.** `/compass hide` removes the band until the goal changes (a `compass_status`
   call with a different `goal`). `/compass show` brings it back at once. A hidden band
@@ -53,8 +62,18 @@ Up to two lines above the prompt: `repo · worktree (branch) · Goal · Now · N
 `/compass` with no argument opens the pane. `/compass more`, `hide` and `show` drive the
 band (above); any other argument is refused with the accepted list.
 
-- **This session** tab: repo, worktree and branch; goal; step and next; how long ago
-  the status was set; Test Board's pass/fail tally; and every artifact, grouped as
+`/compass` asks for a 50-column pane. It is a tab beside any other open pane (a file
+tree, say): the host shows one pane at a time.
+
+- **This session** tab: repo, worktree and branch; goal; plan position; how long ago
+  the status was set; Test Board's pass/fail tally; then the timeline:
+  - **Done**: the newest 8 history rows (`▸ N earlier` unfolds the rest, up to 30
+    kept), each with the commits, pushes, PRs and files made while it ran.
+  - **Now**, with how long it has run and the current `step`.
+  - **Next**: the plan steps after the current one, plus `next` as a note; or `next`.
+  - **Waiting on you**.
+
+  Below the timeline is every artifact, grouped as
   Published artifacts, Files sent, Documents, Commits, Pushes and Pull requests.
   Press an entry to copy it (URL for artifacts and PRs, path for files and documents,
   the commit sha as the Bash tool reports it, branch name for pushes).
@@ -64,11 +83,30 @@ band (above); any other argument is refused with the accepted list.
 ### `compass_status` tool
 
 The model sees it as `mcp__session-compass__compass_status` with optional `goal`,
-`step` and `next` strings. A short standing reminder in the prompt asks Claude to call it when
-the goal is first clear and whenever the phase changes (spec, plan, implement, review,
-PR, done), not every turn. A field left out keeps its value and an empty string clears
-it; a call with no field is refused. It is for the main session only: a subagent's call
-is refused.
+`step` and `next` strings, plus:
+
+- `plan`: the major steps of the job, up to 7, 48 characters each, all different.
+- `at`: the plan step in progress, from 1; plan length + 1 means all done. A first plan
+  without it starts at 1. A changed plan must come with `at`, or the call is refused.
+- `waiting`: up to 3 things the person must do, 60 characters each.
+
+A short standing reminder in the prompt asks Claude to call it when the goal or phase
+changes. A field left out keeps its value; an empty string or list clears it; a call
+with no field is refused. The reply carries the position, for example
+`ok · 4/6 · next: Sidebar pane`. A session already open picks up the new fields after
+a compaction or in a new conversation.
+
+### How history rows are made
+
+- With a plan, a row starts when the current step's text changes. Steps jumped over,
+  and the earlier steps of a first plan, are logged as done. A step reworded in place
+  renames the row; a replaced plan logs nothing extra.
+- Without a plan, a row starts when `step` changes.
+- While no status was ever sent, each prompt of 20 characters or more that you type
+  between turns (not a slash command) starts a row.
+- Rows are filed oldest first; the log keeps 30. History does not carry across `/clear`.
+
+The tool is for the main session only: a subagent's call is refused.
 
 The record follows the session id. After `/clear` or a resume the session goes on under
 a new id; the next prompt, tool call or `compass_status` opens the record for that id
@@ -105,16 +143,20 @@ refreshes the recorded worktree and branch. A subagent's do not.
 
 ## Limits
 
-Goal 80 characters, step and next 60, 100 artifacts per session, 50 sessions. Longer
-text is truncated; past the caps the oldest artifacts and sessions are dropped.
+Goal 80 characters, step and next 60, 7 plan steps of 48, 3 waiting items of 60, 30
+history rows, 100 artifacts per session, 50 sessions. Longer text is truncated; too
+many plan steps or waiting items are refused; past the other caps the oldest entries
+are dropped.
 
 ## Data
 
 Records live in the plugin's local store. Nothing leaves the machine and the plugin
 makes no model calls. It reads Test Board's latest runs when Test Board is installed.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
-subjects and artifact URLs until the session ages out of the 50-session cap; avoid pasting
-secrets into a first prompt.
+subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
+reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history
+row, up to 30, and those rows stay after the status arrives. Do not paste secrets into
+prompts.
 
 ## Develop
 

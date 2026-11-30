@@ -90,3 +90,69 @@ test('all-sessions tab stays within the 50-session cap, current session excluded
   expect(await ui.find({ key: 's-o-48' })).toBeDefined()
   expect(await ui.find({ key: 's-o-49' })).toBeUndefined()
 })
+
+const STATUS_TOOL = 'mcp__session-compass__compass_status'
+const status = ($: Engine, fields: Record<string, unknown>) => $.tool.call({ tool: STATUS_TOOL, ...fields } as never)
+
+test('the timeline shows done, now, next and waiting', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  await status($, { plan: ['Spec', 'Build', 'Review'], at: 2, step: 'task 4', waiting: ['Approve'] })
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await mount($, surface)
+    for (const text of ['DONE', /✓ Spec/, 'NOW', /▸ Build/, /task 4/, 'NEXT', /○ Review/, 'WAITING ON YOU', /! Approve/, 'Step 2 of 3']) {
+      expect(await ui.find({ text })).toBeDefined()
+    }
+  }
+})
+
+test('more than 8 done rows fold behind a button that unfolds them', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  for (let i = 1; i <= 12; i++) await status($, { step: `s${i}` })
+  const ui = await mount($, 'terminal')
+  expect((await ui.find({ key: 'earlier' }))?.text).toBe('▸ 3 earlier')
+  expect(await ui.find({ text: /✓ s1$/ })).toBeUndefined()
+  await ui.press({ key: 'earlier' })
+  expect(await ui.find({ text: /✓ s1$/ })).toBeDefined()
+})
+
+test('no plan shows the next string; nothing reported says so', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  const empty = await mount($, 'terminal')
+  expect(await empty.find({ text: /not reported/ })).toBeDefined()
+  await empty.unmount()
+  await status($, { step: 'build', next: 'open PR' })
+  const ui = await mount($, 'terminal')
+  expect(await ui.find({ text: /○ open PR/ })).toBeDefined()
+  expect(await ui.find({ text: /not reported/ })).toBeUndefined()
+})
+
+test('plan done shows Plan done and keeps a next note', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  await status($, { plan: ['A'], at: 2, next: 'merge the PR' })
+  const ui = await mount($, 'terminal')
+  expect(await ui.find({ text: 'Plan done' })).toBeDefined()
+  expect(await ui.find({ text: /note: merge the PR/ })).toBeDefined()
+  expect(await ui.find({ text: 'NOW' })).toBeUndefined()
+})
+
+test('a session with only prompts is labelled from your prompts', async ($, on) => {
+  startWorld(on)
+  await $.session.start(START)
+  await $.prompt.submit({ text: 'fix the keepwarm timer drift please' } as never)
+  await $.turn.complete({ turnId: 't1', text: 'ok' } as never)
+  await $.prompt.submit({ text: 'also add a test for the five minute edge' } as never)
+  const ui = await mount($, 'terminal')
+  expect(await ui.find({ text: 'DONE (from your prompts)' })).toBeDefined()
+  expect(await ui.find({ text: /✓ "fix the keepwarm/ })).toBeDefined()
+})
+
+test('/compass asks for 50 columns', async ($, on) => {
+  const { world } = startWorld(on)
+  await $.session.start(START)
+  await $.command.run(RUN)
+  expect(world.openedColumns).toEqual([50])
+})

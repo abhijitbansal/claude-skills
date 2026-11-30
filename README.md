@@ -18,7 +18,7 @@ Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**,
 | `second-wind` | A usage-limit-aware overnight orchestrator (the `wind` CLI plus a skill wrapper). |
 | `prompt-craft` | Turns a rough ask into a deterministic spec (`/improve-prompt`, `/plan`), with debug, refactor and review lenses and opt-in secret and format guardrails. |
 | `test-board` | A band above the prompt with passed, failed and skipped counts after every test run, next to the previous run of the same suite. |
-| `session-compass` | What each session is building, where it stands and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
+| `session-compass` | A timeline of each session (done, now, next, waiting on you) and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
 
 Beyond the plugins: a standalone `wind` CLI (`tools/second-wind`), a Copilot CLI cache guard (`tools/cache-clock`), and the companion `cartoon` project for token-lean CLI output.
 

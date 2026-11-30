@@ -2,6 +2,7 @@ import type { EngineInterface, RenderElement } from 'claude-code'
 import type { SessionRecord } from '../types'
 import { cellWidth, sliceCells } from './cells'
 import { basename } from './record'
+import { nextText, nowText, position, statusBehind } from './timeline'
 
 // main's tests import cellWidth from here; the one implementation is cells.ts (the branch's, which also keeps emoji whole).
 export { cellWidth }
@@ -10,7 +11,8 @@ export { cellWidth }
 export type Tally = { passed: number; failed: number; warnings?: number }
 // `text` is line one. `second` is line two, present only when line one could not hold it all.
 // `isCut` is set when line two ends in an ellipsis, so the full text is worth opening.
-export type BandLine = { text: string; isDim: boolean; second?: string; isCut?: boolean }
+// `isSplit`: line two holds the key facts, so the hint takes its short form to leave them room.
+export type BandLine = { text: string; isDim: boolean; second?: string; isCut?: boolean; isSplit?: true }
 type Els = Pick<ReturnType<EngineInterface['ui']['resolve']>, 'Box' | 'Text' | 'Button'>
 export type BandControls = {
   isOpen: boolean
@@ -26,6 +28,9 @@ const HINT_LONG_COLUMNS = 50
 const HINT_SHORT_COLUMNS = 24
 
 const DEFAULT_COLUMNS = 80
+// On the split band, Now, Waiting and Next are never shortened below this.
+const SPLIT_FLOOR = 12
+const DONE_ROWS_IN_FULL = 5
 // A word this wide with no space in it (a URL, a path) is broken to fill the line instead of moving whole.
 const LONG_TOKEN_CELLS = 20
 
@@ -91,12 +96,63 @@ function goalText(rec: SessionRecord): string {
 
 // Every field in full, one row each: what the expanded band shows. Nothing is shortened here.
 export function fullLines(rec: SessionRecord): string[] {
+  const behind = statusBehind(rec)
+  const done = (rec.log ?? []).filter(row => row.endedAt !== undefined).slice(-DONE_ROWS_IN_FULL)
+  const now = nowText(rec)
+  const next = nextText(rec)
   return [
     `${rec.repo} · ${rec.worktree} (${rec.branch})`,
     goalText(rec),
-    ...(rec.step !== undefined ? [`Now: ${rec.step}`] : []),
-    ...(rec.next !== undefined ? [`Next: ${rec.next}`] : []),
+    ...(behind !== undefined ? [behind] : []),
+    ...done.map(row => `✓ ${row.title}`),
+    ...(now !== undefined ? [`Now: ${now}`] : []),
+    ...(next !== undefined ? [`Next: ${next}`] : []),
+    ...(rec.waiting ?? []).map(item => `! ${item}`),
   ]
+}
+
+// A piece of the key facts: `body` may be shortened, `label` and `tail` never are.
+type Fact = { label: string; body: string; tail: string }
+const factText = (f: Fact): string => `${f.label}${f.body}${f.tail}`
+
+// The facts the band must keep visible, in drawing order: where the plan stands, what the user
+// must do, what is happening and what comes next.
+function facts(rec: SessionRecord) {
+  const at = position(rec)
+  const now = nowText(rec)
+  const next = nextText(rec)
+  const [first, ...others] = rec.waiting ?? []
+  const fact = (label: string, body: string, tail = ''): Fact => ({ label, body, tail })
+  return {
+    fixed: [at, statusBehind(rec)].filter((s): s is string => s !== undefined),
+    waiting: first === undefined ? undefined : fact('! ', first, others.length > 0 ? ` (+${others.length})` : ''),
+    // A finished plan is already said by the position.
+    now: now === undefined || at === 'plan done' ? undefined : fact('Now: ', now),
+    next: next === undefined ? undefined : fact('Next: ', next),
+    isWorthSplitting: at !== undefined || first !== undefined || next !== undefined,
+  }
+}
+
+const present = (items: readonly (string | undefined)[]): string[] => items.filter((s): s is string => s !== undefined)
+
+// Two lines by role: where and goal on line one, the key facts on line two.
+function splitBand(rec: SessionRecord, head: string, columns: number, isDim: boolean): BandLine {
+  const { fixed, waiting, now, next } = facts(rec)
+  const first = fitCells(head, columns)
+  const reserve = columns >= HINT_SHORT_COLUMNS ? cellWidth(HINT_SHORT) + 1 : 0
+  const parts = { waiting, now, next }
+  const join = (): string => [...fixed, ...present([parts.waiting, parts.now, parts.next].map(f => f && factText(f)))].join(' · ')
+  const whole = join()
+  const isWhole = first === head && cellWidth(whole) <= columns
+  if (isWhole) return { text: first, second: whole, isDim, isSplit: true }
+  const room = Math.max(1, columns - reserve)
+  for (const key of ['now', 'waiting', 'next'] as const) {
+    const fact = parts[key]
+    const over = cellWidth(join()) - room
+    if (fact === undefined || over <= 0) continue
+    parts[key] = { ...fact, body: fitCells(fact.body, Math.max(SPLIT_FLOOR, cellWidth(fact.body) - over)) }
+  }
+  return { text: first, second: fitCells(join(), room), isDim, isCut: true, isSplit: true }
 }
 
 export function tally(runs: readonly unknown[] | undefined): Tally | undefined {
@@ -133,7 +189,7 @@ export function formatBand(rec: SessionRecord, tests: Tally | undefined, bodyCol
   const columns = safeColumns(bodyColumns)
   const isDim = rec.goal === undefined
   const goal = goalText(rec)
-  const now = rec.step !== undefined ? `Now: ${rec.step}` : undefined
+  const key = facts(rec)
   const count = rec.artifacts.length
   const artifacts = `${count} artifact${count === 1 ? '' : 's'}`
   const testText = tests ? `tests ${tests.passed} ✓ ${tests.failed} ✗` : undefined
@@ -155,7 +211,8 @@ export function formatBand(rec: SessionRecord, tests: Tally | undefined, bodyCol
   const texts = attempts.map(a => prefix + [
     where(a.wt),
     goal,
-    now,
+    ...key.fixed,
+    ...[key.waiting, key.now, key.next].map(f => f && factText(f)),
     a.hasArtifacts ? artifacts : undefined,
     a.hasTests && !isFailing ? testText : undefined,
   ].filter((s): s is string => s !== undefined).join(' · '))
@@ -167,6 +224,7 @@ export function formatBand(rec: SessionRecord, tests: Tally | undefined, bodyCol
     const wrapped = wrapTwo(t, columns)
     if (!wrapped.isCut) return { text: wrapped.first, isDim, ...(wrapped.second === undefined ? {} : { second: wrapped.second }) }
   }
+  if (key.isWorthSplitting) return splitBand(rec, `${prefix}${where(basename(rec.worktree))} · ${goal}`, columns, isDim)
   const cut = wrapTwo(texts[texts.length - 1] ?? '', columns, hintReserve(columns))
   return { text: cut.first, isDim, second: cut.second ?? '', isCut: true }
 }
@@ -181,6 +239,7 @@ function fitCells(text: string, max: number): string {
 
 // The compass band stacked above whatever the next band drew: two rows at most, or the full text.
 export function bandView({ Box, Text, Button }: Els, line: BandLine, below: RenderElement, ctl: BandControls): RenderElement {
+  const hint = line.isSplit === true && ctl.hint !== '' ? HINT_SHORT : ctl.hint
   if (ctl.isOpen) {
     return (
       <Box flexDirection="column">
@@ -198,11 +257,11 @@ export function bandView({ Box, Text, Button }: Els, line: BandLine, below: Rend
     <Box flexDirection="column">
       <Text dimColor={line.isDim} wrap="truncate-end">{line.text}</Text>
       {line.second !== undefined && line.isCut !== true && <Text dimColor={line.isDim} wrap="truncate-end">{line.second}</Text>}
-      {line.isCut === true && (line.second !== '' || ctl.hint !== '') && (
+      {line.isCut === true && (line.second !== '' || hint !== '') && (
         <Box flexDirection="row">
           <Text dimColor={line.isDim} wrap="truncate-end">{line.second ?? ''}</Text>
-          {ctl.hint !== '' && <Text> </Text>}
-          {ctl.hint !== '' && <Button key="more" plain dimColor label={ctl.hint} onPress={ctl.onToggle} />}
+          {hint !== '' && <Text> </Text>}
+          {hint !== '' && <Button key="more" plain dimColor label={hint} onPress={ctl.onToggle} />}
         </Box>
       )}
       {below}
