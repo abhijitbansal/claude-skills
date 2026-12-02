@@ -494,7 +494,7 @@
         {
           "path": "tools/cache-clock/extension/lib/wiring.mjs",
           "line": 125,
-          "end_line": 128,
+          "end_line": 131,
           "label": "VSCODE_CANVAS_DATA_DIR or ELECTRON_RUN_AS_NODE=1 marks VS Code"
         },
         {

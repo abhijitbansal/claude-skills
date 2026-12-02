@@ -216,8 +216,8 @@ export const HELP = [
   "",
   "VS Code Copilot chat: install into each repo (install.sh --project: .github/extensions/cache-clock)",
   "and set \"chat.canvases.enabled\": true in VS Code settings. Type /cache-clock in full",
-  "(it is not listed in the / menu). Price notes, refusals and held notes show as error boxes there;",
-  "only the heads-up goes to VS Code's log.",
+  "(it is not listed in the / menu). Price and held-send notes show as error boxes there;",
+  "the heads-up goes to VS Code's log.",
   "VS Code's autopilot mode cancels extension questions: a costly cold send is then held, with a note.",
 ].join("\n");
 

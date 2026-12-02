@@ -100,4 +100,5 @@ Where the shipped code differs from the tasks above (the sections above are left
   was not shown" (keep-warm cards) and "showed the confirm-with-yes note instead" (keep-warm
   confirmation).
 - Help's fallback uses the plain `HELP`: `show(message, options, plain = message)` takes it as a third
-  argument, and the help branch calls `show(vsCode ? HELP_MARKDOWN : HELP, undefined, HELP)`.
+  argument, and the help branch calls `show(vsCode ? HELP_MARKDOWN : HELP, undefined, HELP)`. VS Code
+  without question UI also logs the plain `HELP` at error level.

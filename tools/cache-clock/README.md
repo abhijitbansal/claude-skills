@@ -389,7 +389,7 @@ from `~/.copilot/session-state/<id>/events.jsonl` and the screen:
 7. Whether `/clear` changes the session id (the window, budget and lock are keyed by it).
 8. Where the marker lands on `user.message` (`content` or `transformedContent`) and its
    `source`, and whether `session.rpc.send` existed or the `session.send` fallback ran.
-9. Whether our own card (the stop note or stalled-question card in VS Code) raises an elicitation
+9. Whether our own card (a command card, the stop note or stalled-question card in VS Code) raises an elicitation
    request that blocks pinging, and when it clears.
 10. Whether a reload replays `user.message` events (a replayed message must not start a window).
 11. Whether one process can attach to the same session twice (the lock then relies on its instance id).
@@ -473,7 +473,8 @@ the card that waits for OK is unverified there.
   `TERM_PROGRAM=vscode` is not used, so the CLI inside VS Code's terminal keeps plain output.
   A child process inherits `ELECTRON_RUN_AS_NODE`, so a Copilot CLI started from an
   Electron app's process (not from a terminal) would also get VS Code behaviour: cards
-  that wait for OK, Markdown help, and warnings and refusal notes as error-level messages.
+  that wait for OK, Markdown help, and cold-send warnings and refusal notes as error-level
+  messages.
 - **Autopilot holds instead of asking.** VS Code's autopilot mode cancels extension
   questions (read from VS Code's code, not tested live); Cache Clock treats that as
   Don't send and says the send was held.

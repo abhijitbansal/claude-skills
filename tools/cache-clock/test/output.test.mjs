@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync } from "node:fs";
+import { chmodSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { T0, MIN } from "./fixtures.mjs";
 import { HELP, HELP_MARKDOWN } from "../extension/lib/format.mjs";
 import { fakeHost, flush, sonnet } from "./helpers/fake-host.mjs";
@@ -104,10 +105,18 @@ test("a keep-warm confirmation the host cannot show says so in its own words", a
 // A read-only config dir makes saveConfig fail with EACCES; root and Windows ignore the mode.
 const cannotBlockWrites = process.platform === "win32" || process.getuid?.() === 0;
 
-test("a failed settings save keeps its card open in VS Code", { skip: cannotBlockWrites }, async () => {
+test("a failed settings save keeps its card open in VS Code", { skip: cannotBlockWrites }, async (t) => {
   const h = await started({ env: ELECTRON, answer: "pending" });
   chmodSync(h.dir, 0o500);
   try {
+    // Some environments ignore the mode (CAP_DAC_OVERRIDE, some mounts): then a save cannot be made to fail.
+    try {
+      writeFileSync(join(h.dir, "probe"), "");
+      t.skip("this environment ignores a read-only directory");
+      return;
+    } catch {
+      // The write failed, as the test needs.
+    }
     const done = Promise.resolve(h.command("guard warn")).then(() => "done");
     assert.equal(await Promise.race([done, new Promise((r) => setTimeout(() => r("waiting"), 20))]), "waiting");
     assert.match(h.asked.at(-1).message, /could not save settings/);
