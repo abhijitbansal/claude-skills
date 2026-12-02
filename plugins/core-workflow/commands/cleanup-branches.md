@@ -56,30 +56,30 @@ Mark each row **eligible** only if the proof is not `NONE` and all of these hold
 Rows with proof `NONE` are reported as unmerged work and are never offered for
 deletion.
 
-## Step 3 — Hand over, one line per branch
+## Step 3 — Hand over one line
 
-For each eligible branch print the exact lines, one per branch per location, for
-the user to run themselves with the `!` prefix:
+Print one line for the user to run with the `!` prefix: every delete joined with
+`&&`, the branches of one kind merged into one command, and the Step 4 prune at
+the end. Never a list of separate `!` lines:
 
 ```text
-! git branch -d <branch>
-! git push origin --delete <branch>
+! cd <repo root> && git branch -d <a> <b> && git branch -D <c> && git push origin --delete <a> <c> && git fetch --all --prune && git worktree prune
 ```
 
 Use `-d` for `ancestor` proof. A squash-merged branch is not an ancestor, so
-`-d` refuses it; print `git branch -D <branch>` for `squash PR #N` and
-`empty diff` rows and say why in the table. Print the remote line only when the
-branch exists on the remote.
+`-d` refuses it; use `git branch -D` for `squash PR #N` and `empty diff` rows
+and say why in the table. Name a branch in `git push origin --delete` only when
+it exists on the remote. Leave out a part that has no branches.
 
-If the user asks you to run them instead, confirm the exact list once with
-`AskUserQuestion` (offering each branch, defaulting to none), then run only the
-approved lines, one command per call. If a hook holds or blocks a delete, stop
-and hand the line over; do not retry, loop, or work around it.
+If the user asks you to run them instead, the eligible list in the table is
+the approval: run each delete as one plain command per call. If a hook holds or
+blocks a delete, do not retry, loop, or work around it: hand over one `&&` line
+holding only the blocked deletes and the prune.
 
 ## Step 4 — Finish
 
-After the user confirms they ran the lines, run `git fetch --all --prune` and
-`git worktree prune`, then report what is left. Do not run `git worktree remove`
+When the deletes ran yourself, run `git fetch --all --prune` and
+`git worktree prune`. Either way, report what is left. Do not run `git worktree remove`
 on anything: removing a worktree is the owner's call.
 
 ## Hard rules
