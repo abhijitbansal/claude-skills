@@ -507,7 +507,9 @@ the card that waits for OK is unverified there.
   Changing provider or context tier discards the earlier price estimates and warns once;
   the model is priced again after its next usage record. Usage records carry no provider
   or tier, so a late record from the old setup (a turn or keep-warm ping still in flight
-  when you switched) can price the new selection at the old rates. Reports still group
+  when you switched) can price the new selection at the old rates. A provider or tier
+  the host does not report keeps the last reported value, so only a change between
+  reported values counts as a switch. Reports still group
   by model ID, not provider, and cannot fully attribute provider/configuration changes.
 - **The estimate is approximate.** It is the last call's input plus its answer. The
   real resend adds your new message and anything Copilot attaches (44.4k actual vs

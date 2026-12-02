@@ -56,7 +56,10 @@ test("an unpriced non-Auto selection warns once across two prompts", async () =>
 
 test("a provider-qualified selection warns once across two prompts", async () => {
   const h = host();
-  await warmThenSelect(h, { newModel: "claude-sonnet-5.5", providerId: "other" });
+  await h.start();
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "copilot" });
+  h.emit("assistant.usage", sonnet());
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "other" });
   h.now += MIN;
   await h.prompt("one");
   await h.prompt("two");

@@ -148,8 +148,11 @@ test("changing selection while a confirmation is open holds the old quoted send"
 });
 
 test("Auto and a provider or tier change do not borrow the earlier prices", async () => {
-  const h = await coldHost();
-  for (const selected of [{ modelId: "auto" }, { modelId: "claude-sonnet-5.5", providerId: "other" }, { modelId: "claude-sonnet-5.5", contextTier: "long_context" }]) {
+  const reported = { modelId: "claude-sonnet-5.5", providerId: "copilot", contextTier: "standard" };
+  for (const selected of [{ modelId: "auto" }, { ...reported, providerId: "other" }, { ...reported, contextTier: "long_context" }]) {
+    const h = await coldHost();
+    h.selected = reported; // the first report of provider and tier is adopted, not a switch
+    await h.command("");
     h.selected = selected;
     await h.command("");
     assert.match(h.logs.at(-1).message, /unknown/);
@@ -179,7 +182,11 @@ test("a VS Code qualified selection of the model in use is warm, priced and guar
 });
 
 test("changing provider warns once with the switch reason, sends, and is priced again after the next call", async () => {
-  const h = await coldHost();
+  const h = fakeHost();
+  await h.start();
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "copilot" });
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
+  h.advance(7 * MIN);
   h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "other" });
   assert.equal(await h.prompt("one"), undefined);
   assert.equal(h.aborts, 0);
@@ -204,7 +211,7 @@ test("a compaction after a qualified selection gives no provider-switch notice",
   assert.equal(h.logs.length, 0, "compaction stays silent");
 });
 
-test("a resume whose history lacks provider/tier but whose live selection has it warns once, not silently", async () => {
+test("a resume whose history lacks provider/tier but whose live selection has it keeps the guard", async () => {
   const h = fakeHost();
   h.history = [
     { type: "session.model_change", data: { newModel: "claude-sonnet-5.5" } },
@@ -213,12 +220,69 @@ test("a resume whose history lacks provider/tier but whose live selection has it
   h.selected = { modelId: "claude-sonnet-5.5", providerId: "copilot", contextTier: "standard" };
   await h.start();
   h.advance(7 * MIN);
+  assert.deepEqual(await h.prompt("continue"), { suppressOutput: true });
+  assert.equal(h.aborts, 1);
+  assert.match(h.logs.at(-1).message, /\$0\.\d\d/);
+  assert.equal(h.logs.some((l) => SWITCH_TEXT.test(l.message)), false, "no provider-switch notice");
+});
+
+// Real Copilot logs (agent 1.0.101, 1.0.115): persisted selection events carry no providerId and a null
+// or absent contextTier; only the live lookup reports them.
+test("event-shaped selections then a live lookup with a provider keep the guard", async () => {
+  const h = fakeHost();
+  await h.start();
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", contextTier: null, reasoningEffort: null });
+  h.selected = { modelId: "claude-sonnet-5.5", providerId: "copilot" };
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
+  h.advance(7 * MIN);
+  await h.prompt("recap");
+  assert.equal(h.aborts, 1);
+  assert.match(h.logs.at(-1).message, /\$0\.\d\d/);
+  assert.equal(h.logs.some((l) => SWITCH_TEXT.test(l.message)), false, "no provider-switch notice");
+});
+
+test("a later model_change event without providerId (effort change) does not drop prices", async () => {
+  const h = fakeHost();
+  await h.start();
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
+  h.selected = { modelId: "claude-sonnet-5.5", providerId: "copilot" };
+  await h.command(""); // the live lookup reports the provider
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", reasoningEffort: "medium" });
+  h.advance(7 * MIN);
+  await h.prompt("recap");
+  assert.equal(h.aborts, 1);
+  assert.match(h.logs.at(-1).message, /\$0\.\d\d/);
+  assert.equal(h.logs.some((l) => SWITCH_TEXT.test(l.message)), false, "no provider-switch notice");
+});
+
+// The last reported provider/tier is remembered across model switches and deselects.
+test("a provider change that arrives with a model switch drops the new model's earlier prices", async () => {
+  const h = fakeHost({ answer: "Don't send" });
+  await h.start();
+  h.emit("session.model_change", { newModel: "gpt-6-luna", providerId: "copilot" });
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() })); // observed under copilot
+  h.emit("assistant.usage", usage({ at: new Date(T0 + MIN).toISOString(), input: 200_000, output: 0 }));
+  h.advance(2 * MIN);
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5" }); // the event omits the provider
+  h.selected = { modelId: "claude-sonnet-5.5", providerId: "other" }; // the lookup reports it
+  assert.equal(await h.prompt("continue"), undefined);
+  assert.equal(h.asked.length, 0, "no quote from prices observed under another provider");
+  assert.equal(h.aborts, 0);
+  assert.match(h.logs.at(-1).message, /unknown/);
+  assert.doesNotMatch(h.logs.at(-1).message, /\$0\.\d\d/);
+});
+
+test("a provider change that arrives after a deselect is a provider switch", async () => {
+  const h = fakeHost();
+  await h.start();
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "copilot" });
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
+  h.emit("session.model_deselected", {});
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "other" });
+  h.advance(7 * MIN);
   assert.equal(await h.prompt("continue"), undefined);
   assert.equal(h.aborts, 0);
-  assert.equal(h.logs.length, 1);
   assert.match(h.logs.at(-1).message, SWITCH_TEXT);
-  await h.prompt("again");
-  assert.equal(h.logs.length, 1);
 });
 
 test("a failed model lookup is bounded and keeps the known selection and its guard", async () => {
@@ -284,11 +348,12 @@ test("subagent idle and compaction cannot reset the main guard", async () => {
   assert.equal(h.aborts, 1);
 });
 
-test("clearing a provider selection cannot revive cached prices from another provider", async () => {
+test("switching back to an earlier provider cannot revive its prices", async () => {
   const h = await coldHost();
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "copilot" });
   h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "other" });
   h.emit("assistant.usage", sonnet({ at: new Date(h.now).toISOString() }));
-  h.emit("session.model_change", { newModel: "claude-sonnet-5.5" });
+  h.emit("session.model_change", { newModel: "claude-sonnet-5.5", providerId: "copilot" });
   await h.command("");
   assert.match(h.logs.at(-1).message, /unknown/);
   assert.doesNotMatch(h.logs.at(-1).message, /\$0\.50/);
