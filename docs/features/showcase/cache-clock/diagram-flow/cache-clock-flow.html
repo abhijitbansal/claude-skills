@@ -5704,7 +5704,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>Our own keep-warm ping returns early, but only while a ping is out, or in a process that does not hold the session lock. Typed ping text alone proves nothing.</li>
           <li>A ! escape and a built-in command return early: they never reach the model, so no turn is marked pending. The built-in list (LOCAL_COMMANDS) is unverified on a real host. Every other /name is guarded, including /compact and skill commands. A local command must be one line.</li>
           <li>A prompt marks a pending turn for 30 s (PROMPT_PENDING_MS) before any check runs. A second prompt that arrives during a check waits for it and shares its result.</li>
-          <li>An unknown selection (Auto with no priced stand-in, a qualified provider or tier, a switch with no price) warns once per selection and reason. A cold send on a model with no known price warns once per cold episode: no price-based guard was possible.</li>
+          <li>An unknown selection (Auto with no priced stand-in, a provider or tier change, a switch with no price) warns once per selection and reason. A cold send on a model with no known price warns once per cold episode: no price-based guard was possible.</li>
         </ul>
       </div>
 
