@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Session mods — claude-skills</title>
-<meta name="description" content="Two Claude Code mods: test-board shows pass/fail counts above the prompt after every test run, and session-compass shows what each session is building when you come back.">
+<meta name="description" content="Two Claude Code mods: test-board shows pass/fail counts above the prompt after every test run, and session-compass shows each session's done, now, next and waiting on you.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%23c03060'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.5'%20fill='%230a1420'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='3'%20fill='%23e8b94a'/%3E%3C/svg%3E">
 <link rel="icon" href="../../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="claude-skills">
 <meta property="og:title" content="Session mods — claude-skills">
-<meta property="og:description" content="Two Claude Code mods: test-board shows pass/fail counts above the prompt after every test run, and session-compass shows what each session is building when you come back.">
+<meta property="og:description" content="Two Claude Code mods: test-board shows pass/fail counts above the prompt after every test run, and session-compass shows each session's done, now, next and waiting on you.">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/mods.html">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
@@ -33,6 +33,7 @@
 .term-body .ok{color:var(--green)}.term-body .bad{color:var(--rose)}
 .term-body .band{padding:3px 8px;margin-top:2px}
 .term-body .band>.bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-body .band.sc>.bt{white-space:pre-wrap;overflow-wrap:anywhere}
 .term-body .sep{height:1px;background:var(--border);margin:8px 0}
 .pane{margin-top:10px;border:1px solid var(--border-bright);border-radius:var(--r-sm);background:var(--surface2);padding:10px 12px;display:block;max-width:520px;min-width:0;overflow:hidden}
 .pane .tabs{display:flex;gap:16px;margin-bottom:8px}
@@ -88,7 +89,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
   <div class="crumbs"><a href="../../site/index.html">Home</a><span class="sep">/</span><a href="../../site/index.html#features">Features</a><span class="sep">/</span>Session mods</div>
   <span class="kicker" style="margin-top:14px"><span class="pulse"></span>2 plugins · mods</span>
   <h1>Session mods</h1>
-  <p class="lead">test-board and session-compass: two lines above the prompt that show your last test run and where each session stands.</p>
+  <p class="lead">test-board and session-compass: two bands above the prompt that show your last test run and where each session stands.</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#install">Install →</a>
     <a class="btn btn-ghost" href="https://github.com/abhijitbansal/claude-skills/tree/main/plugins/test-board">test-board source ↗</a>
@@ -112,26 +113,43 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
 
     <section id="overview" class="doc-section">
       <h2><span class="ix">01</span> Overview</h2>
-      <p>A mod is a Claude Code plugin made of TypeScript function hooks that wrap Claude Code's own behavior. Each hook has the shape <code>($, e, next)</code>. These two mods each draw one line above the prompt, and they stack over any other mod's band. <b>test-board</b> shows the result of your last test run. <b>session-compass</b> shows what a session is building when you come back to it.</p>
-      <div class="term" id="demo" role="img" aria-label="Animated terminal demo: a pytest run produces the Test Board band under the always-on Session Compass band, the goal is set, then the /compass pane opens.">
+      <p>A mod is a Claude Code plugin made of TypeScript function hooks that wrap Claude Code's own behavior. Each hook has the shape <code>($, e, next)</code>. These two mods each draw a band above the prompt, and they stack over any other mod's band. <b>test-board</b> shows the result of your last test run. <b>session-compass</b> shows what a session is building, what it is doing now, what comes next and what is waiting on you.</p>
+      <div class="term" id="demo" role="img" aria-label="Animated terminal demo: a pytest run produces the Test Board band under the always-on Session Compass band, a five-step plan is updated, then the /compass pane opens on a timeline of done, now, next and waiting on you.">
         <div class="term-bar"><i></i><i></i><i></i><span>claude — claude-skills</span></div>
         <div class="term-body">
           <div class="ln rv" data-s="1">⏺ Ran pytest -q</div>
           <div class="ln rv dim" data-s="1">  44 tests collected · 40 passed, 3 failed, 1 skipped</div>
-          <div class="ln rv dim" data-s="2" style="margin-top:6px">— compass_status sets the goal —</div>
+          <div class="ln rv dim" data-s="2" style="margin-top:6px">— compass_status updates the plan —</div>
           <div class="sep"></div>
-          <div class="ln rv band sc" data-s="2"><span class="bt">claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback · Now: fixing 3 failing tests · 4 artifacts · tests 40 <span class="ok">✓</span> 3 <span class="bad">✗</span></span></div>
+          <div class="ln rv band sc" data-s="2"><span class="bt">tests 40 <span class="ok">✓</span> 3 <span class="bad">✗</span> · claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback</span><span class="bt">3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</span></div>
           <div class="ln rv band tb" data-s="1"><span class="bt">claude-skills · pytest -q   40 <span class="ok">✓</span>  3 <span class="bad">✗</span>  1 skip   <span class="bad">▲</span>3 <span class="bad">✗</span>   1s   done 14:32   prev 43 <span class="ok">✓</span> 0 <span class="bad">✗</span> · 5m ago  <span class="dim">✕</span></span></div>
           <div class="sep"></div>
           <div class="ln">❯ <span id="typed">/compass</span></div>
           <div class="pane rv" data-s="3">
             <div class="tabs"><b class="sel">This session</b><b>All sessions</b></div>
+            <div class="ln">claude-skills · /Users/me/worktrees/claude-mods (…</div>
+            <div class="ln">Goal: barcode fallback</div>
+            <div class="ln">Step 3 of 5</div>
+            <div class="ln dim">status set 2m ago</div>
+            <div class="ln">Tests: 40 ✓ 3 ✗</div>
+            <div class="grp">DONE</div>
+            <div class="ln">✓ Spec                       1 doc</div>
+            <div class="ln">✓ Build         2 commits · 1 push</div>
+            <div class="grp">NOW</div>
+            <div class="ln">▸ Fix failing tests             6m</div>
+            <div class="grp">NEXT</div>
+            <div class="ln">○ Review</div>
+            <div class="ln">○ Open PR</div>
+            <div class="grp">WAITING ON YOU</div>
+            <div class="ln">! Pick the retry limit</div>
+            <div class="grp">ARTIFACTS</div>
             <div class="grp">Documents</div>
             <div class="ln">  docs/superpowers/specs/2026-10-10-session-mods-decisions.md</div>
             <div class="grp">Commits</div>
             <div class="ln">  a281438 Merge origin/main into feat/session-mods (feat/session-mods)</div>
-            <div class="grp">Pull requests</div>
-            <div class="ln">  #27 https://github.com/abhijitbansal/claude-skills/pull/27</div>
+            <div class="ln">  9c04f1e feat: barcode fallback (feat/session-mods)</div>
+            <div class="grp">Pushes</div>
+            <div class="ln">  feat/session-mods to origin</div>
           </div>
         </div>
       </div>
@@ -142,7 +160,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
       <h2><span class="ix">02</span> Problem &amp; why it's needed</h2>
       <div class="guide">
         <div class="gitem reveal"><h3>Test counts are buried (test-board)</h3><p>The pass and fail counts sit deep in tool output that nobody scrolls through. test-board lifts them into one line above the prompt, next to the previous run of the same suite, so you see at once whether failures went up or down.</p></div>
-        <div class="gitem reveal"><h3>You lose track of sessions (session-compass)</h3><p>With several sessions across repos and worktrees, it is hard to remember what each one was doing. session-compass records the goal, the phase and everything the session produced, and shows it when you come back, without scrolling.</p></div>
+        <div class="gitem reveal"><h3>You lose track of sessions (session-compass)</h3><p>With several sessions across repos and worktrees, it is hard to remember what each one was doing. session-compass records the goal, the plan, what is waiting on you and everything the session produced, and shows it when you come back, without scrolling.</p></div>
       </div>
     </section>
 
@@ -175,9 +193,9 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
       <h3 id="session-compass" style="margin:26px 0 10px;font-size:20px">session-compass</h3>
       <div class="guide">
         <div class="gitem reveal"><h4><code>compass_status</code> — the model sets the goal and plan</h4><p>The model sees the tool as <code>mcp__session-compass__compass_status</code>, with optional <code>goal</code> (80 characters), <code>step</code> and <code>next</code> (60 each), <code>plan</code> (up to 7 steps of 48 characters, all different), <code>at</code> (the plan step in progress) and <code>waiting</code> (up to 3 things you must do). A short standing reminder asks Claude to send the plan once the steps are agreed, move <code>at</code> as it advances and list what you must do. A call with no field is refused. The reply carries the position, for example <code>ok · 4/6 · next: Sidebar pane</code>.</p></div>
-        <div class="gitem reveal"><h4>The compass band</h4><p>Up to two lines above the prompt: <code>repo · worktree (branch) · Goal · 4/6 · ! waiting · Now · Next · N artifacts · tests</code>. It stays on one line while it fits, then wraps onto a second line. When two lines cannot hold everything, line one keeps repo and goal, and line two keeps the position, what waits on you, Now and Next; from 100 columns up all of them stay visible. After a pull request or 3 commits with no status update, it says <code>status behind</code>. It is always up, from the moment the session starts, and updates as the goal, step and artifacts change. Only a survey on screen takes its place, or you hide it. With no goal set it shows your first prompt dimmed and <code>(no goal set)</code>. <code>tests</code> appears when test-board is installed and has parsed runs.</p></div>
+        <div class="gitem reveal"><h4>The compass band</h4><p>Up to two lines above the prompt: <code>repo · worktree (branch) · Goal · 4/6 · ! waiting · Now · Next · N artifacts · tests</code>. A failing test count or a test warning moves to the front. It stays on one line while it fits, then wraps onto a second line. When two lines cannot hold everything, line one keeps repo and goal, and line two keeps the position, what waits on you, Now and Next; from 100 columns up all of them stay visible. After a pull request or 3 commits with no status update, it says <code>status behind</code>. It is always up, from the moment the session starts, and updates as the goal, step and artifacts change. Only a survey on screen takes its place, or you hide it. With no goal set it shows your first prompt dimmed and <code>(no goal set)</code>. <code>tests</code> appears when test-board is installed and has parsed runs.</p></div>
         <div class="gitem reveal"><h4>The <code>/compass</code> pane</h4><p><b>This session</b> is a timeline: goal and plan position, then <b>Done</b> (the newest 8 rows, with the commits, PRs and files made during each), <b>Now</b>, <b>Next</b>, <b>Waiting on you</b> and every artifact. A session where Claude never reports a status builds Done from your typed prompts. The pane is a tab beside any other open pane, so a file tree and the timeline are not visible at once. <b>All sessions</b> lists the other recorded sessions, most recently active first, up to 50. Press an entry to copy it: a URL, a path, a commit sha, a branch name, or <code>claude --resume &lt;id&gt;</code> for a session row.</p></div>
-        <div class="gitem reveal"><h4>Read the full text, or hide the band</h4><p>When line two is cut, the band ends in <code>▸ /compass more</code>. Press it or type the command to show the goal, recent done steps, Now, Next and everything waiting on you in full; the same command folds it again. Hiding lasts until the goal changes. Both settings are kept for the current session only, not stored.</p><div class="code cmds"><div class="cl"><code class="ct">/compass more</code><button class="copy" data-copy="/compass more">copy</button></div><div class="cl"><code class="ct">/compass hide</code><button class="copy" data-copy="/compass hide">copy</button></div><div class="cl"><code class="ct">/compass show</code><button class="copy" data-copy="/compass show">copy</button></div></div></div>
+        <div class="gitem reveal"><h4>Read the full text, or hide the band</h4><p>When line two is cut, the band ends in <code>▸ /compass more</code>, or <code>▸ more</code> on narrow terminals and when line two holds the key facts. Press it or type the command to show the goal, recent done steps, Now, Next and everything waiting on you in full; the same command folds it again. Hiding lasts until the goal changes. Both settings are kept for the current session only, not stored.</p><div class="code cmds"><div class="cl"><code class="ct">/compass more</code><button class="copy" data-copy="/compass more">copy</button></div><div class="cl"><code class="ct">/compass hide</code><button class="copy" data-copy="/compass hide">copy</button></div><div class="cl"><code class="ct">/compass show</code><button class="copy" data-copy="/compass show">copy</button></div></div></div>
         <div class="gitem reveal"><h4>What counts as an artifact</h4><p>Captured automatically from successful tool calls:</p>
           <div class="tbl-wrap"><table class="t"><thead><tr><th>Source</th><th>What is kept</th></tr></thead><tbody>
             <tr><td><code>Artifact</code> publish</td><td>The claude.ai URL. Opens, reads and lists are ignored.</td></tr>
@@ -295,7 +313,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
 var demo=document.getElementById('demo'),cap=document.getElementById('demo-cap'),btn=document.getElementById('demo-replay'),typed=document.getElementById('typed');
 if(!demo)return;
 var els=demo.querySelectorAll('.rv'),FULL='/compass',timers=[];
-var caps={1:'Scene 1: a test run. The Test Board band appears above the prompt.',2:'Scene 2: the Session Compass band above it picks up the goal set by compass_status.',3:'Scene 3: /compass opens the pane with This session and All sessions tabs.'};
+var caps={1:'Scene 1: a test run. The Test Board band appears above the prompt.',2:'Scene 2: the Session Compass band above it picks up the plan update from compass_status.',3:'Scene 3: /compass opens the pane on the This session timeline, beside the All sessions tab.'};
 var final=cap.textContent;
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function show(s){for(var i=0;i<els.length;i++)if(els[i].getAttribute('data-s')==s)els[i].classList.add('on');cap.textContent=caps[s]}
