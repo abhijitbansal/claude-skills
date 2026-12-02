@@ -12,7 +12,7 @@ set -eu
 
 # The release tag the one-line install downloads from, so a push to main changes nothing for it.
 # The only place the tag is spelled; the README's curl lines name it too, and a test checks they agree.
-REF="cache-clock-v1.2.1"
+REF="cache-clock-v1.2.2"
 BASE_URL="${CACHE_CLOCK_BASE_URL:-https://raw.githubusercontent.com/abhijitbansal/claude-skills/$REF/tools/cache-clock/extension}"
 # Every file the extension ships; a test keeps this list in step with extension/.
 # extension.mjs comes last, so an interrupted download never looks like an extension.
@@ -20,14 +20,14 @@ FILES="report.mjs lib/attribution.mjs lib/clock.mjs lib/config.mjs lib/format.mj
 # BEGIN SHA256 (generated: node tools/cache-clock/bin/checksums.mjs --write)
 SUMS='1acecfbc1bde5c37c350f7bcfa4d88bdea028c7dd06ec6fede2c9100c491fee4  report.mjs
 92e7b928928979e3bd7830ea87bf9bd536dddea1b956b689a2d5f1dccc88af5b  lib/attribution.mjs
-2911b54a5a81da269e31cde0651963d28dfd65f426e7c9e0d3c3d2b65c7bc567  lib/clock.mjs
+c38df0e3005a32bb32558817b851581959a22dbb40128118ca9899e78f40a404  lib/clock.mjs
 46eecfb428f11b565df33bf5cbeb74e615423e46b16bf255b6d6a99d80279e8d  lib/config.mjs
-7d6604168b36f02ece17bd6ec7fb0be7adc57a6fca98f49a588e1dd5ad3dd056  lib/format.mjs
+0b7b496ba124a80a5f58d47a1596e2e94ba1cf01ea014d0e50d202237be5b24b  lib/format.mjs
 327d3e23e0d29a28958590b838bb78fd48838deeec5b21c150fb5d17ce11162e  lib/guard.mjs
 4a29370f5e6ef4abb3d1002a503a26729249178cffbd7e661d018b9525d2424c  lib/history.mjs
 fd7acea5b2dbe548dfc875134a9b0f4d8efbccf7cf57ac62791b145cd30f0777  lib/keepwarm.mjs
 817b122f5026b3e7c7bb79284120907f92a7f051f2afe62eeaf4ebc9ad7746b2  lib/usage.mjs
-c5a21b311dd59c9bdc4265e9622f808a28c2900cb80843c5c709838a70cfabdf  lib/wiring.mjs
+527ce039afd022f5805c80d2a82590b25f6c0d41fd0741c86df63bad226fbb31  lib/wiring.mjs
 f65bff6539a71bbe20054aa169ab7a8cd8c38e1883c715738676d859349153bc  extension.mjs
 '
 # END SHA256

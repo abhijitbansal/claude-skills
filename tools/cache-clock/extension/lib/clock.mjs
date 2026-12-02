@@ -11,6 +11,8 @@ export function createClock() {
   let lastRealCallAt = null;
   // Observations from before compaction/configuration changes cannot prove cache warmth.
   let staleModels = new Set();
+  // Models whose prices were dropped because the provider or context tier changed; cleared by that model's next call.
+  let switchedModels = new Set();
   let tally = { calls: 0, coldIdle: 0, coldBreak: 0, coldSwitch: 0, extraUsd: 0, unpricedRewrites: 0 };
 
   /** Records `call` as the newest observation for its model and the conversation. */
@@ -19,6 +21,7 @@ export function createClock() {
     lastModel = call.model;
     lastConversation = call;
     staleModels = new Set([...staleModels].filter((m) => m !== call.model));
+    switchedModels = new Set([...switchedModels].filter((m) => m !== call.model));
   }
 
   function ingest(call) {
@@ -55,6 +58,7 @@ export function createClock() {
     staleModels = new Set(lastByModel.keys());
     lastConversation = null;
     if (forgetPrices) {
+      switchedModels = new Set(lastByModel.keys());
       for (const [model, call] of lastByModel) lastByModel.set(model, { ...call, prices: null });
     }
   }
@@ -65,15 +69,15 @@ export function createClock() {
     const last = model ? lastByModel.get(model) : undefined;
     const context = lastConversation ?? lastByModel.get(lastModel);
     const contextTokens = context.inputTokens + context.outputTokens;
-    // Usage has no provider/tier identity. Never attach its prices to a qualified
-    // selection (or Auto, whose next concrete model has not been resolved).
-    const unqualified = !selection?.providerId && !selection?.contextTier;
-    if (!model || model === "auto" || !unqualified || model !== lastModel) {
-      const priced = model && model !== "auto" && unqualified && lastConversation ? last?.prices : null;
+    // A provider or tier change already discarded the earlier prices (invalidate with forgetPrices),
+    // so anything that survives for the selected model belongs to the current selection.
+    const switched = model === lastModel && switchedModels.has(model);
+    if (!model || model === "auto" || model !== lastModel || switched) {
+      const priced = model && model !== "auto" && !switched && lastConversation ? last?.prices : null;
       const costs = nextSendCosts({ ...context, prices: priced });
       return {
         model: model ?? "unknown", displayName: last?.displayName ?? model ?? "unknown selection",
-        state: "unknown", reason: !model ? "selection-unavailable" : model === "auto" ? "auto" : !unqualified ? "qualified-selection" : "model-switch",
+        state: "unknown", reason: !model ? "selection-unavailable" : model === "auto" ? "auto" : switched ? "provider-switch" : "model-switch",
         expiresAt: null, msLeft: null, ttlSec: null, lastCallAt: context.at, lastRealCallAt, startAt: null, maxPromptTokens: null,
         contextTokens, prices: priced ?? null, coldUsd: costs?.coldUsd ?? null,
         warmUsd: costs?.warmUsd ?? null, extraUsd: costs?.extraUsd ?? null,
