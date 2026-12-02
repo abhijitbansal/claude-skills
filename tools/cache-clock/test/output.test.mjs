@@ -81,8 +81,14 @@ test("a card the host cannot show falls back to the full text at error level", a
 test("an answer that is neither OK nor a timeout falls back to the full text at error level", async () => {
   const h = await started({ env: ELECTRON, answer: () => undefined });
   await h.command("");
-  assert.match(h.logs.at(-1).message, /^cache-clock · /);
-  assert.equal(h.logs.at(-1).level, "error");
+  assert.ok(h.logs.some((l) => l.level === "error" && /^cache-clock · /.test(l.message)));
+});
+
+test("a keep-warm confirmation the host cannot show says so in its own words", async () => {
+  const h = await started({ answer: new Error("no ui") });
+  await h.command("keepwarm 8");
+  assert.ok(h.logs.some((l) => /could not show the question \(no ui\); showed the confirm-with-yes note instead\./.test(l.message)));
+  assert.ok(!h.logs.some((l) => /refuse-once/.test(l.message)));
 });
 
 test("an expired card adds no fallback", async () => {

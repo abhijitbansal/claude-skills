@@ -653,7 +653,7 @@ async function confirmKeepWarm(ctx, patch) {
   const snap = ctx.snapshot();
   // The budget and payback stops end a long window early, so the quote counts only the pings they allow.
   const quote = keepWarmQuote(snap, hours, keepWarmEstimate(snap, hours, ctx.getConfig()));
-  const answer = await ctx.askUser(quote, [TURN_ON, CANCEL]);
+  const answer = await ctx.askUser(quote, [TURN_ON, CANCEL], "showed the confirm-with-yes note instead");
   // Nothing could ask the user (or the question failed), so nothing is saved: repeating the command
   // with `yes` is the confirmation.
   if (answer === UNASKED) return ctx.show(`${quote}\ncache-clock: not saved. To confirm, repeat it as /cache-clock keepwarm ${hours} yes`);
