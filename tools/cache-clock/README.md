@@ -20,13 +20,13 @@ and a [17-second video](../../docs/features/showcase/cache-clock/video.mp4).
 One line, no clone and no Node needed (the extension runs inside Copilot's own runtime):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh
 ```
 
 That downloads a copy into `~/.copilot/extensions/cache-clock` (`COPILOT_HOME` moves
 `~/.copilot`). Install once per machine; every Copilot session loads it.
 
-The one-line install is pinned to the release tag `cache-clock-v1.2.1`, not to `main`, and
+The one-line install is pinned to the release tag `cache-clock-v1.2.2`, not to `main`, and
 checks a SHA-256 for every file it downloads against the list inside the script. A file that
 does not match stops the install and leaves nothing behind. After any edit under `extension/`, run
 `node tools/cache-clock/bin/checksums.mjs --write`; the tests fail on a stale list.
@@ -38,7 +38,7 @@ does not match stops the install and leaves nothing behind. After any edit under
   `~/.copilot/extensions`. Install it into each repo you use it in, from that repo:
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh -s -- --project
+  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project
   ```
 
   That copies it into `<git root>/.github/extensions/cache-clock`; commit it to share it
@@ -502,11 +502,20 @@ the card that waits for OK is unverified there.
   observed prices; the next pick may differ. A pick made while a question is open does
   not hold a "Send anyway". Before Auto has resolved a model, or when it resolved one
   with no observed prices, the state is unknown: Cache Clock warns once each time you
-  choose Auto and does not hold the send. Provider/context-tier-qualified selections
-  also remain unpriced:
-  usage records do not bind prices to that selection identity. Changing provider or
-  context tier discards previous price estimates. Reports still group by model ID,
-  not provider, and cannot fully attribute provider/configuration changes.
+  choose Auto and does not hold the send. A provider/context-tier-qualified selection
+  of the model last used is priced from that model's last call, as an unqualified one is.
+  Changing provider or context tier discards the earlier price estimates and warns once;
+  the model is priced again after its next usage record. Usage records carry no provider
+  or tier, so a late record from the old setup (a turn or keep-warm ping still in flight
+  when you switched) can price the new selection at the old rates. A provider or tier
+  the host does not report keeps the last reported value, so only a change between
+  reported values counts as a switch. Saved session events do not record the provider
+  (live lookups do), and the last reported value is kept in memory only: after a
+  restart or reload, the first value the host reports becomes the baseline. A switch
+  made just before a reload, with no send in between, is not detected, and the guard
+  quotes the earlier setup's rates. The same happens for one send when the startup
+  lookup times out. Reports still group
+  by model ID, not provider, and cannot fully attribute provider/configuration changes.
 - **The estimate is approximate.** It is the last call's input plus its answer. The
   real resend adds your new message and anything Copilot attaches (44.4k actual vs
   37.2k estimated in the capture above). Pulling the other way, Copilot's shared system

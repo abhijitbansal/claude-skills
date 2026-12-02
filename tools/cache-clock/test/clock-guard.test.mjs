@@ -66,6 +66,51 @@ test("snapshot follows the most recently used model", () => {
   assert.equal(c.snapshot(T0 + 2 * MIN, "gpt-6-luna").model, "gpt-6-luna");
 });
 
+const QUALIFIED = { modelId: "claude-sonnet-5.5", providerId: "other", contextTier: "long_context" };
+
+test("a qualified selection of the last-used model stays warm and priced", () => {
+  const c = createClock();
+  feed(c, { at: T0, model: "claude-sonnet-5.5", ttl: 300, input: 200_000, output: 0 });
+  const s = c.snapshot(T0 + MIN, QUALIFIED);
+  assert.equal(s.state, "warm");
+  assert.equal(s.reason, undefined);
+  assert.notEqual(s.prices, null);
+  assert.ok(Math.abs(s.extraUsd - 0.48) < 1e-9);
+});
+
+test("a qualified selection of a different model is still a model switch", () => {
+  const c = createClock();
+  feed(c, { at: T0, model: "claude-sonnet-5.5", ttl: 300 });
+  const s = c.snapshot(T0 + MIN, { ...QUALIFIED, modelId: "gpt-6-luna" });
+  assert.equal(s.state, "unknown");
+  assert.equal(s.reason, "model-switch");
+});
+
+test("forgetting prices on a provider switch makes the same model unknown until its next call", () => {
+  const c = createClock();
+  feed(c, { at: T0, model: "claude-sonnet-5.5", ttl: 300 });
+  c.invalidate({ forgetPrices: true });
+  const s = c.snapshot(T0 + MIN, QUALIFIED);
+  assert.equal(s.state, "unknown");
+  assert.equal(s.reason, "provider-switch");
+  assert.equal(s.prices, null);
+  assert.equal(s.extraUsd, null);
+  feed(c, { at: T0 + 2 * MIN, model: "claude-sonnet-5.5", ttl: 300 });
+  const after = c.snapshot(T0 + 2 * MIN, QUALIFIED);
+  assert.equal(after.state, "warm");
+  assert.equal(after.reason, undefined);
+  assert.notEqual(after.prices, null);
+});
+
+test("a compaction after a qualified selection stays silent: no provider-switch reason", () => {
+  const c = createClock();
+  feed(c, { at: T0, model: "claude-sonnet-5.5", ttl: 300 });
+  c.invalidate();
+  const s = c.snapshot(T0 + MIN, QUALIFIED);
+  assert.equal(s.state, "unknown");
+  assert.equal(s.reason, undefined);
+});
+
 test("ingest classifies calls and tallies cold writes per session", () => {
   const c = createClock();
   assert.equal(feed(c, { at: T0, input: 100_000, read: 0, write: 100_000 }).kind, "first");

@@ -132,7 +132,7 @@ function keepWarmLine(config, keepWarm) {
 
 function selectionReason(snap) {
   if (snap.reason === "auto") return "Auto has not resolved the next model";
-  if (snap.reason === "qualified-selection") return "usage cannot verify the selected provider/context tier";
+  if (snap.reason === "provider-switch") return "provider or context tier changed; earlier prices may not apply";
   if (snap.reason === "model-switch") return "model switched; previous cache may not cover this context";
   return "selected model unavailable";
 }
@@ -186,7 +186,7 @@ export const HELP = [
   "  Model switches use the selected model's observed prices and the latest conversation size.",
   "  Cache reuse after a switch is unknown; with known prices, it asks about a possible rewrite.",
   "  Auto is priced as the model it last resolved to. Unresolved or unpriced Auto warns once and sends.",
-  "  Unknown selection/prices or unverified provider/context tier: warn and send, never borrow another model's price.",
+  "  Unknown selection/prices or a provider/context tier change: warn and send, never borrow another model's price.",
   "",
   "Keep-warm (off until you turn it on; it costs money)",
   "  While you are away, Cache Clock can send a tiny ping before the cache expires, so your next message",

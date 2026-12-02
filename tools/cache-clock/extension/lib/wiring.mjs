@@ -186,7 +186,7 @@ export async function attach({
   const clock = createClock();
   const state = {
     session: null, refusedKey: null, busy: false, headsUpTimer: null, headsUpShown: null, pendingPrompt: null,
-    selection: null, selectionRevision: 0, autoModel: null, unknownWarnedFor: null,
+    selection: null, reported: { providerId: null, contextTier: null }, selectionRevision: 0, autoModel: null, unknownWarnedFor: null,
     // Who started the turn now running: "ping" (ours), "user", or null when unknown.
     turnSource: null, openRequests: new Set(),
     // A ping message was seen and its usage record has not arrived yet.
@@ -253,12 +253,23 @@ export async function attach({
   const effectiveSelection = () => state.selection?.modelId === "auto" && state.autoModel ? { ...state.selection, modelId: state.autoModel } : state.selection;
   const snapshot = () => clock.snapshot(now(), effectiveSelection());
   const select = (raw, fromEvent = false) => {
-    const next = raw && typeof (raw.modelId ?? raw.newModel) === "string" ? {
+    const incoming = raw && typeof (raw.modelId ?? raw.newModel) === "string" ? {
       modelId: raw.modelId ?? raw.newModel, providerId: raw.providerId ?? null,
       contextTier: raw.contextTier ?? null, reasoningEffort: raw.reasoningEffort ?? null,
     } : null;
-    if ((next?.providerId ?? null) !== (state.selection?.providerId ?? null) ||
-        (next?.contextTier ?? null) !== (state.selection?.contextTier ?? null)) clock.invalidate({ forgetPrices: true });
+    // Persisted selection events (session.start, session.model_change) omit providerId and may carry a
+    // null contextTier; only the live getCurrent lookup reports them. A null field therefore means
+    // "not reported". For the same model it keeps the current selection's value (so
+    // dedupe and the revision stay stable). A switch is a change between two reported values, judged
+    // against the last non-null value seen (state.reported), which survives model switches and deselects:
+    // otherwise every event would drop the prices, or a change arriving with a model switch would be missed.
+    const current = state.selection;
+    const next = incoming && current && incoming.modelId === current.modelId ? {
+      ...incoming, providerId: incoming.providerId ?? current.providerId, contextTier: incoming.contextTier ?? current.contextTier,
+    } : incoming;
+    const fields = ["providerId", "contextTier"].filter((f) => incoming?.[f] != null);
+    if (fields.some((f) => state.reported[f] != null && state.reported[f] !== incoming[f])) clock.invalidate({ forgetPrices: true });
+    for (const f of fields) state.reported[f] = incoming[f];
     if (fromEvent || JSON.stringify(next) !== JSON.stringify(state.selection)) state.selectionRevision += 1;
     // Entering Auto starts fresh: an earlier pick may be long out of date, and the warning may repeat.
     if (next?.modelId === "auto" && state.selection?.modelId !== "auto") {
@@ -360,7 +371,7 @@ export async function attach({
   }
 
   // A selection with no price to guard on (Auto with no priced stand-in, an unseen model,
-  // a provider- or tier-qualified one) is warned about once per selection and reason, not on every send.
+  // a provider or tier switch) is warned about once per selection and reason, not on every send.
   // A cold unpriced send has no `reason`, so it is keyed on its cold episode: once per selection and episode.
   const alreadyWarnedUnknown = (snap) => {
     if (snap.extraUsd !== null) return false;
