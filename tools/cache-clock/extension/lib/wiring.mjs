@@ -230,17 +230,18 @@ export async function attach({
   };
   // Command output: a card with OK in VS Code, where a plain log line never reaches the chat.
   // Awaited, so the command stays open until OK: the host cancels a card whose command has returned.
-  // A card that could not be shown, or was dismissed, falls back to the text at error level.
+  // A card that could not be shown, or was dismissed, falls back to the text at error level; one the
+  // user saw until it timed out does not.
   const show = async (message, options) => {
     if (vsCode && canAsk(state.session)) {
-      const answer = await askUser(message, [OK], "showed it as a plain note instead");
-      if (answer === UNASKED || answer === null) say(message, { level: "error" });
+      const answer = await askUser(message, [OK], "showed it as an error note instead");
+      if (answer !== OK && answer !== EXPIRED) say(message, { level: "error" });
       return;
     }
     return say(message, vsCode ? { level: "error" } : options);
   };
   // A keep-warm note as a card in VS Code. Not awaited and with no fallback: a dismissed card is not an error.
-  const notify = (message) => quietly(() => askUser(message, [OK]));
+  const notify = (message) => quietly(() => askUser(message, [OK], "the keep-warm note was not shown"));
   // A process that does not hold the session lock stays quiet only while the lock holder says it will ping;
   // a holder that has stopped or has nothing planned leaves this process's heads-up as the only warning.
   const keepWarmWillPing = () => {

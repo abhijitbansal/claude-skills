@@ -460,11 +460,15 @@ Measured on 11–12 October 2026 with VS Code's Copilot agent host (bundled runt
   for OK: VS Code cancels a card whose command has already returned. After you press OK
   the card collapses to "Answered: OK"; the text is not kept as a message. If the card is
   dismissed or cancelled, or the host cannot ask, the same text appears as an error box
-  instead. While a card is open, keep-warm pings pause (up to 5 minutes). Help is
+  instead. While a card is open, keep-warm pings pause (up to 5 minutes per card; a
+  keep-warm window above 6 hours asks twice). Help is
   formatted as Markdown there; the CLI prints plain text.
 - **VS Code is detected by `VSCODE_CANVAS_DATA_DIR` or `ELECTRON_RUN_AS_NODE=1`.** The
   second is a heuristic seen in VS Code 1.148 (Electron 43), not a host-identity contract.
   `TERM_PROGRAM=vscode` is not used, so the CLI inside VS Code's terminal keeps plain output.
+  A child process inherits `ELECTRON_RUN_AS_NODE`, so a Copilot CLI started from an
+  Electron app's process (not from a terminal) would also get VS Code output: cards and
+  Markdown help.
 - **Autopilot holds instead of asking.** VS Code's autopilot mode cancels extension
   questions (read from VS Code's code, not tested live); Cache Clock treats that as
   Don't send and says the send was held.

@@ -75,7 +75,14 @@ test("a card the host cannot show falls back to the full text at error level", a
   await h.command("");
   const errors = h.logs.filter((l) => l.level === "error");
   assert.ok(errors.some((l) => /^cache-clock · /.test(l.message)));
-  assert.ok(h.logs.some((l) => /could not show the question \(no ui\); showed it as a plain note instead\./.test(l.message)));
+  assert.ok(h.logs.some((l) => /could not show the question \(no ui\); showed it as an error note instead\./.test(l.message)));
+});
+
+test("an answer that is neither OK nor a timeout falls back to the full text at error level", async () => {
+  const h = await started({ env: ELECTRON, answer: () => undefined });
+  await h.command("");
+  assert.match(h.logs.at(-1).message, /^cache-clock · /);
+  assert.equal(h.logs.at(-1).level, "error");
 });
 
 test("an expired card adds no fallback", async () => {
