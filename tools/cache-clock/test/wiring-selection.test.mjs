@@ -147,7 +147,7 @@ test("changing selection while a confirmation is open holds the old quoted send"
   assert.match(h.logs.at(-1).message, /selection changed/i);
 });
 
-test("Auto and provider-qualified selections do not borrow unqualified prices", async () => {
+test("Auto and a provider or tier change do not borrow the earlier prices", async () => {
   const h = await coldHost();
   for (const selected of [{ modelId: "auto" }, { modelId: "claude-sonnet-5.5", providerId: "other" }, { modelId: "claude-sonnet-5.5", contextTier: "long_context" }]) {
     h.selected = selected;

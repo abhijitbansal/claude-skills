@@ -505,7 +505,9 @@ the card that waits for OK is unverified there.
   choose Auto and does not hold the send. A provider/context-tier-qualified selection
   of the model last used is priced from that model's last call, as an unqualified one is.
   Changing provider or context tier discards the earlier price estimates and warns once;
-  the model is priced again after its next call on the new setup. Reports still group
+  the model is priced again after its next usage record. Usage records carry no provider
+  or tier, so a late record from the old setup (a turn or keep-warm ping still in flight
+  when you switched) can price the new selection at the old rates. Reports still group
   by model ID, not provider, and cannot fully attribute provider/configuration changes.
 - **The estimate is approximate.** It is the last call's input plus its answer. The
   real resend adds your new message and anything Copilot attaches (44.4k actual vs
