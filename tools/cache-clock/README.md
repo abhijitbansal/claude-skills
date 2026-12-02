@@ -20,13 +20,13 @@ and a [17-second video](../../docs/features/showcase/cache-clock/video.mp4).
 One line, no clone and no Node needed (the extension runs inside Copilot's own runtime):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.0/tools/cache-clock/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh
 ```
 
 That downloads a copy into `~/.copilot/extensions/cache-clock` (`COPILOT_HOME` moves
 `~/.copilot`). Install once per machine; every Copilot session loads it.
 
-The one-line install is pinned to the release tag `cache-clock-v1.2.0`, not to `main`, and
+The one-line install is pinned to the release tag `cache-clock-v1.2.1`, not to `main`, and
 checks a SHA-256 for every file it downloads against the list inside the script. A file that
 does not match stops the install and leaves nothing behind. After any edit under `extension/`, run
 `node tools/cache-clock/bin/checksums.mjs --write`; the tests fail on a stale list.
@@ -38,7 +38,7 @@ does not match stops the install and leaves nothing behind. After any edit under
   `~/.copilot/extensions`. Install it into each repo you use it in, from that repo:
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.0/tools/cache-clock/install.sh | sh -s -- --project
+  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh -s -- --project
   ```
 
   That copies it into `<git root>/.github/extensions/cache-clock`; commit it to share it
@@ -456,7 +456,15 @@ Measured on 11–12 October 2026 with VS Code's Copilot agent host (bundled runt
 - **`/cache-clock` works typed in full**, but VS Code's `/` menu does not list it.
 - **Output comes as a question card.** VS Code's chat shows plain extension messages only
   as error boxes, so in VS Code the card, the help and setting changes appear as a card
-  with an OK button, and the cold-send question works as in the CLI.
+  with an OK button, and the cold-send question works as in the CLI. The command waits
+  for OK: VS Code cancels a card whose command has already returned. After you press OK
+  the card collapses to "Answered: OK"; the text is not kept as a message. If the card is
+  dismissed or cancelled, or the host cannot ask, the same text appears as an error box
+  instead. While a card is open, keep-warm pings pause (up to 5 minutes). Help is
+  formatted as Markdown there; the CLI prints plain text.
+- **VS Code is detected by `VSCODE_CANVAS_DATA_DIR` or `ELECTRON_RUN_AS_NODE=1`.** The
+  second is a heuristic seen in VS Code 1.148 (Electron 43), not a host-identity contract.
+  `TERM_PROGRAM=vscode` is not used, so the CLI inside VS Code's terminal keeps plain output.
 - **Autopilot holds instead of asking.** VS Code's autopilot mode cancels extension
   questions (read from VS Code's code, not tested live); Cache Clock treats that as
   Don't send and says the send was held.

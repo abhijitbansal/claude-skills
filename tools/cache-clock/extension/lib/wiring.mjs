@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { attributeUsage } from "./attribution.mjs";
 import { createClock } from "./clock.mjs";
 import { configDir, createKeepWarmStore, loadConfigResult, loadRefusal, parseCommand, saveConfig, saveRefusal } from "./config.mjs";
-import { HELP, card, coldQuestion, coldWarn, headsUp, keepWarmQuote, keepWarmSaved, refusal, usd } from "./format.mjs";
+import { HELP, HELP_MARKDOWN, card, coldQuestion, coldWarn, headsUp, keepWarmQuote, keepWarmSaved, refusal, usd } from "./format.mjs";
 import { classifyPrompt, decide, episodeKey } from "./guard.mjs";
 import { PING_DISPLAY, PING_PROMPT, createKeepWarm, createPingLedger, isPingMessage, keepWarmEstimate, looksLikePingText } from "./keepwarm.mjs";
 import { NANO_AIU_PER_USD, isMainInteraction, normalizeUsage } from "./usage.mjs";
@@ -125,7 +125,10 @@ function quietly(fn, onError = null) {
 // VS Code's agent host sets this for the extensions it launches. Its chat shows only
 // error-level session messages, as a failure box; info and warning go to its log file
 // (measured 11 Oct 2026). A question card renders cleanly in both VS Code and the CLI.
-const isVsCode = (env) => Boolean(env?.VSCODE_CANVAS_DATA_DIR);
+// Newer hosts (seen in VS Code 1.148, Electron 43) lack that variable but run the extension as
+// Electron-as-Node. That is a heuristic, not a host-identity contract. TERM_PROGRAM=vscode is
+// deliberately not used: a CLI in VS Code's terminal keeps its CLI output.
+const isVsCode = (env) => Boolean(env?.VSCODE_CANVAS_DATA_DIR) || env?.ELECTRON_RUN_AS_NODE === "1";
 
 const SEND = "Send anyway";
 const HOLD = "Don't send";
@@ -216,8 +219,8 @@ export async function attach({
     logged.add(key);
     say(text, options);
   };
-  const askUser = (message, options) => ask(state.session, timers, message, options, (err) => {
-    logOnce("ask", `cache-clock: could not show the question (${messageOf(err)}); used the refuse-once note instead.`);
+  const askUser = (message, options, fallbackNote = "used the refuse-once note instead") => ask(state.session, timers, message, options, (err) => {
+    logOnce(`ask:${fallbackNote}`, `cache-clock: could not show the question (${messageOf(err)}); ${fallbackNote}.`);
   });
   // Every config read goes through here, so a broken file is reported once and the defaults apply.
   const getConfig = () => {
@@ -226,11 +229,18 @@ export async function attach({
     return config;
   };
   // Command output: a card with OK in VS Code, where a plain log line never reaches the chat.
-  // Not awaited, so the command returns while the card waits for OK.
-  const show = (message, options) => {
-    if (vsCode && canAsk(state.session)) return quietly(() => askUser(message, [OK]));
+  // Awaited, so the command stays open until OK: the host cancels a card whose command has returned.
+  // A card that could not be shown, or was dismissed, falls back to the text at error level.
+  const show = async (message, options) => {
+    if (vsCode && canAsk(state.session)) {
+      const answer = await askUser(message, [OK], "showed it as a plain note instead");
+      if (answer === UNASKED || answer === null) say(message, { level: "error" });
+      return;
+    }
     return say(message, vsCode ? { level: "error" } : options);
   };
+  // A keep-warm note as a card in VS Code. Not awaited and with no fallback: a dismissed card is not an error.
+  const notify = (message) => quietly(() => askUser(message, [OK]));
   // A process that does not hold the session lock stays quiet only while the lock holder says it will ping;
   // a holder that has stopped or has nothing planned leaves this process's heads-up as the only warning.
   const keepWarmWillPing = () => {
@@ -402,7 +412,7 @@ export async function attach({
     const { kind } = parseCommand(context?.args);
     // The status card and the keep-warm cost estimate both need the live selection.
     if (kind === "status" || kind === "confirm") await refreshSelection();
-    return runCommand({ context, clock, snapshot, dir, getConfig, show, scheduleHeadsUp, keepWarm, askUser });
+    return runCommand({ context, clock, snapshot, dir, getConfig, show, scheduleHeadsUp, keepWarm, askUser, vsCode });
   };
 
   state.session = await joinSession({
@@ -420,7 +430,7 @@ export async function attach({
   // In VS Code the chat shows only error boxes and question cards, so a keep-warm note (a stop, or a
   // stalled question) reaches it as a card; where nothing can ask, it is a plain note in the log.
   const notifyKeepWarm = (text, severity) => {
-    if (vsCode && canAsk(state.session)) show(text);
+    if (vsCode && canAsk(state.session)) notify(text);
     else say(text, severity === "warn" ? KEEPWARM_WARN : (vsCode ? undefined : { ephemeral: true }));
   };
   keepWarm = buildKeepWarm({
@@ -616,13 +626,13 @@ const TURN_ON = "Turn on";
 const CANCEL = "Cancel";
 
 /** Saves a settings patch and tells the scheduler; returns the saved settings, or null after showing the failure. */
-function saveSettings({ patch, dir, getConfig, show, scheduleHeadsUp, keepWarm }) {
+async function saveSettings({ patch, dir, getConfig, show, scheduleHeadsUp, keepWarm }) {
   const next = { ...getConfig(), ...patch };
   // saveConfig throws rather than overwrite a file it cannot read, or write an invalid value.
   try {
     saveConfig(dir, next);
   } catch (err) {
-    show(`cache-clock: could not save settings to ${dir}: ${err.message}`, { level: "error" });
+    await show(`cache-clock: could not save settings to ${dir}: ${err.message}`, { level: "error" });
     return null;
   }
   if (KEEPWARM_KEYS.some((key) => key in patch)) keepWarm?.configChanged();
@@ -647,20 +657,20 @@ async function confirmKeepWarm(ctx, patch) {
   // with `yes` is the confirmation.
   if (answer === UNASKED) return ctx.show(`${quote}\ncache-clock: not saved. To confirm, repeat it as /cache-clock keepwarm ${hours} yes`);
   if (answer !== TURN_ON) return ctx.show("cache-clock: keep-warm unchanged.");
-  const next = saveSettings({ ...ctx, patch });
+  const next = await saveSettings({ ...ctx, patch });
   return next ? ctx.show(savedLine(next, patch)) : undefined;
 }
 
 async function runCommand(ctx) {
-  const { context, clock, snapshot, dir, getConfig, show, keepWarm } = ctx;
+  const { context, clock, snapshot, dir, getConfig, show, keepWarm, vsCode } = ctx;
   const parsed = parseCommand(context?.args);
   if (parsed.kind === "status") return show(card(snapshot(), clock.tally(), getConfig(), keepWarm?.status()));
-  if (parsed.kind === "help") return show(HELP);
+  if (parsed.kind === "help") return show(vsCode ? HELP_MARKDOWN : HELP);
   if (parsed.kind === "error") return show(`cache-clock: ${parsed.message}. Try /cache-clock help.`, { level: "error" });
   // A settings file that cannot be read as settings is never overwritten, and nothing is asked about it.
   const { problem, unusable } = loadConfigResult(dir);
   if (unusable) return show(`cache-clock: not saved: ${problem}. Fix or delete ${join(dir, "config.json")} first.`, { level: "error" });
   if (parsed.kind === "confirm") return confirmKeepWarm(ctx, parsed.patch);
-  const next = saveSettings({ ...ctx, patch: parsed.patch });
+  const next = await saveSettings({ ...ctx, patch: parsed.patch });
   return next ? show(savedLine(next, parsed.patch)) : undefined;
 }

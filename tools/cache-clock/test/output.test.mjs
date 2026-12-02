@@ -1,0 +1,88 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { T0, MIN } from "./fixtures.mjs";
+import { HELP, HELP_MARKDOWN } from "../extension/lib/format.mjs";
+import { fakeHost, flush, sonnet } from "./helpers/fake-host.mjs";
+
+// Command output in VS Code (issue #69): the host cancels a card whose command has already returned,
+// and shows only error-level logs, so the command waits for OK and falls back to an error-level log.
+const ELECTRON = { ELECTRON_RUN_AS_NODE: "1" };
+const LEGACY = { VSCODE_CANVAS_DATA_DIR: "/x" };
+
+const started = async (opts) => {
+  const h = fakeHost(opts);
+  await h.start();
+  h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
+  return h;
+};
+
+test("Electron-hosted VS Code without the canvas variable shows help as an OK card", async () => {
+  const h = await started({ env: ELECTRON, answer: "OK" });
+  await h.command("help");
+  assert.deepEqual(h.asked.at(-1).options, ["OK"]);
+  assert.equal(h.logs.length, 0);
+});
+
+test("help is Markdown in VS Code and plaintext in the CLI", async () => {
+  const vs = await started({ env: ELECTRON, answer: "OK" });
+  await vs.command("help");
+  assert.equal(vs.asked.at(-1).message, HELP_MARKDOWN);
+  const cli = await started({ answer: "OK" });
+  await cli.command("help");
+  assert.equal(cli.logs.at(-1).message, HELP);
+});
+
+test("legacy VS Code detection still shows a card", async () => {
+  const h = await started({ env: LEGACY, answer: "OK" });
+  await h.command("help");
+  assert.deepEqual(h.asked.at(-1).options, ["OK"]);
+  assert.equal(h.logs.length, 0);
+});
+
+test("a CLI inside VS Code's terminal keeps plaintext help", async () => {
+  const h = await started({ env: { TERM_PROGRAM: "vscode" }, answer: "OK" });
+  await h.command("help");
+  assert.equal(h.asked.length, 0);
+  assert.ok(h.logs.at(-1).message.startsWith("cache-clock: a clock"));
+  assert.equal(h.logs.at(-1).level, undefined);
+});
+
+test("VS Code without question UI shows help at error level", async () => {
+  const h = await started({ env: ELECTRON });
+  await h.command("help");
+  assert.equal(h.logs.at(-1).level, "error");
+});
+
+test("the command stays pending until OK", async () => {
+  let release;
+  const h = await started({ env: ELECTRON, answer: () => new Promise((resolve) => { release = resolve; }) });
+  const done = Promise.resolve(h.command("help")).then(() => "done");
+  assert.equal(await Promise.race([done, new Promise((r) => setTimeout(() => r("waiting"), 20))]), "waiting");
+  release("OK");
+  assert.equal(await done, "done");
+  assert.equal(h.logs.length, 0);
+});
+
+test("a dismissed card falls back to the full text at error level", async () => {
+  const h = await started({ env: ELECTRON, answer: null });
+  await h.command("");
+  assert.match(h.logs.at(-1).message, /^cache-clock · /);
+  assert.equal(h.logs.at(-1).level, "error");
+});
+
+test("a card the host cannot show falls back to the full text at error level", async () => {
+  const h = await started({ env: ELECTRON, answer: new Error("no ui") });
+  await h.command("");
+  const errors = h.logs.filter((l) => l.level === "error");
+  assert.ok(errors.some((l) => /^cache-clock · /.test(l.message)));
+  assert.ok(h.logs.some((l) => /could not show the question \(no ui\); showed it as a plain note instead\./.test(l.message)));
+});
+
+test("an expired card adds no fallback", async () => {
+  const h = await started({ env: ELECTRON, answer: "pending" });
+  const p = h.command("");
+  await flush();
+  h.advance(10 * MIN);
+  await p;
+  assert.ok(!h.logs.some((l) => /^cache-clock · /.test(l.message)));
+});

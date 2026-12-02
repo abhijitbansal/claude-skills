@@ -219,3 +219,23 @@ export const HELP = [
   "(it is not listed in the / menu). The heads-up and price notes reach only VS Code's log there.",
   "VS Code's autopilot mode cancels extension questions: a costly cold send is then held, with a note.",
 ].join("\n");
+
+// HELP as Markdown for VS Code chat, derived from it so the two cannot drift. A bare $ would open
+// chat math and swallow the price lines, so each is escaped.
+const escapeDollar = (text) => text.replaceAll("$", "\\$");
+
+export const HELP_MARKDOWN = HELP.split("\n\n").map((section, index) => {
+  if (index === 0) return `## Cache Clock\n\n${section}`;
+  if (section.startsWith("VS Code Copilot chat:")) return `### VS Code\n\n${section.replaceAll("\n", "  \n")}`;
+  const [heading, ...lines] = section.split("\n");
+  const body = lines.map((line) => {
+    const text = line.trim();
+    if (text.startsWith("/cache-clock")) {
+      const command = text.match(/^(\/cache-clock.*?)\s{2,}(.*)$/);
+      return command ? `- \`${command[1]}\`: ${escapeDollar(command[2])}` : `- \`${text}\``;
+    }
+    if (text.startsWith("node ")) return `\`\`\`sh\n${text}\n\`\`\``;
+    return escapeDollar(text);
+  }).join(heading === "Commands" ? "\n" : "  \n");
+  return `### ${heading}\n\n${body}`;
+}).join("\n\n");

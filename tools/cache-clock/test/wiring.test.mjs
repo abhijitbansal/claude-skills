@@ -163,12 +163,12 @@ test("in VS Code /cache-clock shows the card as a question with an OK button", a
   assert.equal(h.logs.length, 0);
 });
 
-test("in VS Code /cache-clock returns without waiting for OK", async () => {
+test("in VS Code /cache-clock waits for OK", async () => {
   const h = fakeHost({ env: VS_CODE, answer: "pending" });
   await h.start();
   h.emit("assistant.usage", sonnet({ at: new Date(T0).toISOString() }));
   const outcome = await Promise.race([Promise.resolve(h.command("")).then(() => "returned"), new Promise((r) => setTimeout(() => r("waiting"), 20))]);
-  assert.equal(outcome, "returned");
+  assert.equal(outcome, "waiting");
   assert.match(h.asked.at(-1).message, /^cache-clock · /);
 });
 
