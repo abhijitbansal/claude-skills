@@ -90,3 +90,14 @@
 - [ ] **Step 3:** README VS Code section: command output arrives as a card with OK; it collapses to "Answered: OK" after you press it (not a permanent message); a dismissed/cancelled card or a host without questions shows the text as an error box; while a card is open keep-warm pauses (up to 5 min); VS Code is detected by `VSCODE_CANVAS_DATA_DIR` or `ELECTRON_RUN_AS_NODE=1` (heuristic).
 - [ ] **Step 4:** Run `node --test 'tools/cache-clock/test/*.test.mjs'` (includes `install.test.mjs`), all pass.
 - [ ] **Step 5: Commit** `chore(cache-clock): pin install to cache-clock-v1.2.1` with the trailer.
+
+## As shipped
+
+Where the shipped code differs from the tasks above (the sections above are left as written):
+
+- The command-output fallback fires on any answer except OK or EXPIRED, not only `UNASKED` or `null`.
+- The failure notes read "showed it as an error note instead" (command cards), "the keep-warm note
+  was not shown" (keep-warm cards) and "showed the confirm-with-yes note instead" (keep-warm
+  confirmation).
+- Help's fallback uses the plain `HELP`: `show(message, options, plain = message)` takes it as a third
+  argument, and the help branch calls `show(vsCode ? HELP_MARKDOWN : HELP, undefined, HELP)`.

@@ -148,9 +148,9 @@
         <div class="row"><span class="nm">Turn it on</span><span class="dc">VS Code loads Copilot extensions only when <code>"chat.canvases.enabled": true</code> (experimental).</span></div>
         <div class="row"><span class="nm">Install</span><span class="dc">Per project: VS Code loaded a copy in the repo's <code>.github/extensions/cache-clock</code>, not the <code>~/.copilot/extensions</code> install. Use <code>install.sh --project</code> in each repo, and rerun it to update the copy.</span></div>
         <div class="row"><span class="nm">The command</span><span class="dc"><code>/cache-clock</code> works typed in full; VS Code's <code>/</code> menu does not list it.</span></div>
-        <div class="row"><span class="nm">Output</span><span class="dc">VS Code shows plain extension messages only as error boxes, so the card, help and settings appear as a card with an OK button. The cold-send question works as in the CLI.</span></div>
+        <div class="row"><span class="nm">Output</span><span class="dc">VS Code shows plain extension messages only as error boxes, so the card, help and settings appear as a card with an OK button. The cold-send question works as in the CLI. In VS Code the command waits for OK, a dismissed card shows as an error box, and help is Markdown.</span></div>
         <div class="row"><span class="nm">Autopilot</span><span class="dc">VS Code's autopilot mode cancels extension questions, so a costly cold send is held with a note instead of asking (read from VS Code's code, not tested live).</span></div>
-        <div class="row"><span class="nm">Heads-up</span><span class="dc">The heads-up and the "sending cold" note reach only VS Code's log.</span></div>
+        <div class="row"><span class="nm">Heads-up</span><span class="dc">Only the heads-up goes to VS Code's log. Price notes, refusals and held notes show as error boxes.</span></div>
         <div class="row"><span class="nm">Report</span><span class="dc">VS Code sessions persist only <code>session.usage_checkpoint</code> totals, so the report counts them as totals. VS Code's Cache Explorer (Agent Debug Logs) shows per-turn hit rates.</span></div>
       </div>
     </section>

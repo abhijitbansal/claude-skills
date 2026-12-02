@@ -87,3 +87,14 @@ transient card (collapses to "Answered: OK"), error-box fallback, Electron heuri
 ## Left to the builder
 
 Exact test helper shapes, README wording, commit split.
+
+## As shipped
+
+Where the shipped code differs from the design above (the sections above are left as written):
+
+- The command-output fallback fires on any answer except OK or EXPIRED, not only `UNASKED` or `null`.
+- The failure notes read "showed it as an error note instead" (command cards), "the keep-warm note
+  was not shown" (keep-warm cards) and "showed the confirm-with-yes note instead" (keep-warm
+  confirmation). "showed it as a plain note instead" was not used.
+- Help's fallback and its no-question-UI branch in VS Code use the plain `HELP`, not
+  `HELP_MARKDOWN`: `show(message, options, plain = message)` takes the plain text as a third argument.
