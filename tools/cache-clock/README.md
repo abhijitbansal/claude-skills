@@ -509,7 +509,12 @@ the card that waits for OK is unverified there.
   or tier, so a late record from the old setup (a turn or keep-warm ping still in flight
   when you switched) can price the new selection at the old rates. A provider or tier
   the host does not report keeps the last reported value, so only a change between
-  reported values counts as a switch. Reports still group
+  reported values counts as a switch. Saved session events do not record the provider
+  (live lookups do), and the last reported value is kept in memory only: after a
+  restart or reload, the first value the host reports becomes the baseline. A switch
+  made just before a reload, with no send in between, is not detected, and the guard
+  quotes the earlier setup's rates. The same happens for one send when the startup
+  lookup times out. Reports still group
   by model ID, not provider, and cannot fully attribute provider/configuration changes.
 - **The estimate is approximate.** It is the last call's input plus its answer. The
   real resend adds your new message and anything Copilot attaches (44.4k actual vs
