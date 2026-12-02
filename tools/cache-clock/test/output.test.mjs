@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { chmodSync } from "node:fs";
 import { T0, MIN } from "./fixtures.mjs";
 import { HELP, HELP_MARKDOWN } from "../extension/lib/format.mjs";
 import { fakeHost, flush, sonnet } from "./helpers/fake-host.mjs";
@@ -51,6 +52,15 @@ test("VS Code without question UI shows help at error level", async () => {
   const h = await started({ env: ELECTRON });
   await h.command("help");
   assert.equal(h.logs.at(-1).level, "error");
+  assert.equal(h.logs.at(-1).message, HELP);
+});
+
+test("a dismissed help card falls back to the plain text, not the Markdown", async () => {
+  const h = await started({ env: ELECTRON, answer: null });
+  await h.command("help");
+  const errors = h.logs.filter((l) => l.level === "error");
+  assert.ok(errors.some((l) => l.message === HELP), "plain HELP at error level");
+  assert.ok(!errors.some((l) => l.message === HELP_MARKDOWN), "no Markdown in the log");
 });
 
 test("the command stays pending until OK", async () => {
@@ -89,6 +99,41 @@ test("a keep-warm confirmation the host cannot show says so in its own words", a
   await h.command("keepwarm 8");
   assert.ok(h.logs.some((l) => /could not show the question \(no ui\); showed the confirm-with-yes note instead\./.test(l.message)));
   assert.ok(!h.logs.some((l) => /refuse-once/.test(l.message)));
+});
+
+// A read-only config dir makes saveConfig fail with EACCES; root and Windows ignore the mode.
+const cannotBlockWrites = process.platform === "win32" || process.getuid?.() === 0;
+
+test("a failed settings save keeps its card open in VS Code", { skip: cannotBlockWrites }, async () => {
+  const h = await started({ env: ELECTRON, answer: "pending" });
+  chmodSync(h.dir, 0o500);
+  try {
+    const done = Promise.resolve(h.command("guard warn")).then(() => "done");
+    assert.equal(await Promise.race([done, new Promise((r) => setTimeout(() => r("waiting"), 20))]), "waiting");
+    assert.match(h.asked.at(-1).message, /could not save settings/);
+  } finally {
+    chmodSync(h.dir, 0o700);
+  }
+});
+
+test("a long keep-warm window asks, then shows the saved line as a second card in VS Code", async () => {
+  const h = await started({ env: ELECTRON, answer: (message, options) => (options.includes("Turn on") ? "Turn on" : "OK") });
+  await h.command("keepwarm 8");
+  assert.equal(h.asked.length, 2);
+  assert.deepEqual(h.asked[0].options, ["Turn on", "Cancel"]);
+  assert.deepEqual(h.asked[1].options, ["OK"]);
+  assert.match(h.asked[1].message, /keep-warm: 8h after your last message/);
+  assert.ok(!h.logs.some((l) => l.level === "error"));
+});
+
+test("cancelling a long keep-warm window shows an unchanged card in VS Code", async () => {
+  const h = await started({ env: ELECTRON, answer: (message, options) => (options.includes("Turn on") ? "Cancel" : "OK") });
+  await h.command("keepwarm 8");
+  assert.equal(h.asked.length, 2);
+  assert.deepEqual(h.asked[0].options, ["Turn on", "Cancel"]);
+  assert.deepEqual(h.asked[1].options, ["OK"]);
+  assert.match(h.asked[1].message, /keep-warm unchanged/);
+  assert.ok(!h.logs.some((l) => l.level === "error"));
 });
 
 test("an expired card adds no fallback", async () => {

@@ -231,14 +231,14 @@ export async function attach({
   // Command output: a card with OK in VS Code, where a plain log line never reaches the chat.
   // Awaited, so the command stays open until OK: the host cancels a card whose command has returned.
   // A card that could not be shown, or was dismissed, falls back to the text at error level; one the
-  // user saw until it timed out does not.
-  const show = async (message, options) => {
+  // user saw until it timed out does not. `plain` is that text where `message` is Markdown (help).
+  const show = async (message, options, plain = message) => {
     if (vsCode && canAsk(state.session)) {
       const answer = await askUser(message, [OK], "showed it as an error note instead");
-      if (answer !== OK && answer !== EXPIRED) say(message, { level: "error" });
+      if (answer !== OK && answer !== EXPIRED) say(plain, { level: "error" });
       return;
     }
-    return say(message, vsCode ? { level: "error" } : options);
+    return say(vsCode ? plain : message, vsCode ? { level: "error" } : options);
   };
   // A keep-warm note as a card in VS Code. Not awaited and with no fallback: a dismissed card is not an error.
   const notify = (message) => quietly(() => askUser(message, [OK], "the keep-warm note was not shown"));
@@ -666,7 +666,7 @@ async function runCommand(ctx) {
   const { context, clock, snapshot, dir, getConfig, show, keepWarm, vsCode } = ctx;
   const parsed = parseCommand(context?.args);
   if (parsed.kind === "status") return show(card(snapshot(), clock.tally(), getConfig(), keepWarm?.status()));
-  if (parsed.kind === "help") return show(vsCode ? HELP_MARKDOWN : HELP);
+  if (parsed.kind === "help") return show(vsCode ? HELP_MARKDOWN : HELP, undefined, HELP);
   if (parsed.kind === "error") return show(`cache-clock: ${parsed.message}. Try /cache-clock help.`, { level: "error" });
   // A settings file that cannot be read as settings is never overwritten, and nothing is asked about it.
   const { problem, unusable } = loadConfigResult(dir);

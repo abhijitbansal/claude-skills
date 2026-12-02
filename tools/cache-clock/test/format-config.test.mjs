@@ -454,3 +454,10 @@ test("HELP_MARKDOWN has headings, one bullet per command, a fenced report comman
   assert.doesNotMatch(HELP_MARKDOWN, /(^|[^\\])\$/);
   assert.ok(HELP.includes("$0.25"), "the plaintext help keeps its dollars");
 });
+
+test("help does not say price notes reach only VS Code's log, because they show as error boxes", () => {
+  for (const text of [HELP, HELP_MARKDOWN]) {
+    assert.doesNotMatch(text, /price notes reach only/);
+    assert.match(text.replaceAll("\\", ""), /error box/);
+  }
+});
