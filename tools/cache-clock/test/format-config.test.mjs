@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HELP, usd, perM, duration, tokens, card, refusal, coldWarn, headsUp, keepWarmStopped, keepWarmSaved, keepWarmQuote, pings } from "../extension/lib/format.mjs";
+import { HELP, HELP_MARKDOWN, usd, perM, duration, tokens, card, refusal, coldWarn, headsUp, keepWarmStopped, keepWarmSaved, keepWarmQuote, pings } from "../extension/lib/format.mjs";
 import { DEFAULTS, configDir, loadConfig, loadConfigResult, saveConfig, saveRefusal, createKeepWarmStore, parseCommand } from "../extension/lib/config.mjs";
 import { T0, MIN } from "./fixtures.mjs";
 
@@ -441,4 +441,23 @@ test("help explains what the clock does, what a cold send triggers, every comman
     /report\.mjs --since 7d/, /VS Code/, /chat\.canvases\.enabled/, /--project/,
     /\/cache-clock keepwarm on/, /keepwarm budget /, /keepwarm payback off/, /Keep-warm \(off until you turn it on; it costs money\)/, /every open session gets its own window and its own budget/,
   ]) assert.match(HELP, want);
+});
+
+test("HELP_MARKDOWN has headings, one bullet per command, a fenced report command and escaped dollars", () => {
+  assert.ok(HELP_MARKDOWN.startsWith("## Cache Clock\n\n"));
+  for (const want of [
+    "### Commands", "### Keep-warm (off until you turn it on; it costs money)", "### VS Code",
+    "- `/cache-clock guard warn`: send it and print the price",
+    "- `/cache-clock keepwarm off`\n",
+    "```sh\nnode ~/.copilot/extensions/cache-clock/report.mjs --since 7d\n```",
+  ]) assert.ok(HELP_MARKDOWN.includes(want), want);
+  assert.doesNotMatch(HELP_MARKDOWN, /(^|[^\\])\$/);
+  assert.ok(HELP.includes("$0.25"), "the plaintext help keeps its dollars");
+});
+
+test("help does not say price notes reach only VS Code's log, because they show as error boxes", () => {
+  for (const text of [HELP, HELP_MARKDOWN]) {
+    assert.doesNotMatch(text, /price notes reach only/);
+    assert.match(text.replaceAll("\\", ""), /error box/);
+  }
 });

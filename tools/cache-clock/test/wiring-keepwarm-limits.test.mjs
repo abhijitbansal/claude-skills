@@ -153,6 +153,37 @@ test("in VS Code the daily-limit note is one card per 24 hours, however many tur
   assert.equal(h.asked.filter((q) => /daily limit/.test(q.message)).length, 1);
 });
 
+test("in VS Code a dismissed keep-warm card never becomes an error box", async () => {
+  const h = fakeHost({
+    env: { VSCODE_CANVAS_DATA_DIR: "/x" }, answer: null,
+    config: { ...KW, keepWarmHours: 12, keepWarmMaxUsd: 5, keepWarmPayback: false, keepWarmDailyMaxUsd: 0.1 },
+  });
+  await h.start();
+  await h.turn();
+  await h.run(HOUR);
+  for (let i = 0; i < 8; i += 1) {
+    await h.run(10 * MIN);
+    await h.turn("more");
+  }
+  assert.ok(h.asked.some((q) => /daily limit/.test(q.message)));
+  assert.equal(h.logs.filter((l) => l.level === "error" && /daily limit/.test(l.message)).length, 0);
+});
+
+test("in VS Code a keep-warm card the host cannot show says so in its own words", async () => {
+  const h = fakeHost({
+    env: { VSCODE_CANVAS_DATA_DIR: "/x" }, answer: new Error("no ui"),
+    config: { ...KW, keepWarmHours: 12, keepWarmMaxUsd: 5, keepWarmPayback: false, keepWarmDailyMaxUsd: 0.1 },
+  });
+  await h.start();
+  await h.turn();
+  await h.run(HOUR);
+  for (let i = 0; i < 8; i += 1) {
+    await h.run(10 * MIN);
+    await h.turn("more");
+  }
+  assert.ok(h.logs.some((l) => /could not show the question \(no ui\); the keep-warm note was not shown\./.test(l.message)));
+});
+
 test("two keep-warm instances in one process for one session: only one owns the lock and pings", async () => {
   const alive = new Set([7]);
   const A = fakeHost({ config: KW, pid: 7, alive });

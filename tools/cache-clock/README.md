@@ -20,13 +20,13 @@ and a [17-second video](../../docs/features/showcase/cache-clock/video.mp4).
 One line, no clone and no Node needed (the extension runs inside Copilot's own runtime):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.0/tools/cache-clock/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh
 ```
 
 That downloads a copy into `~/.copilot/extensions/cache-clock` (`COPILOT_HOME` moves
 `~/.copilot`). Install once per machine; every Copilot session loads it.
 
-The one-line install is pinned to the release tag `cache-clock-v1.2.0`, not to `main`, and
+The one-line install is pinned to the release tag `cache-clock-v1.2.1`, not to `main`, and
 checks a SHA-256 for every file it downloads against the list inside the script. A file that
 does not match stops the install and leaves nothing behind. After any edit under `extension/`, run
 `node tools/cache-clock/bin/checksums.mjs --write`; the tests fail on a stale list.
@@ -38,7 +38,7 @@ does not match stops the install and leaves nothing behind. After any edit under
   `~/.copilot/extensions`. Install it into each repo you use it in, from that repo:
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.0/tools/cache-clock/install.sh | sh -s -- --project
+  curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh -s -- --project
   ```
 
   That copies it into `<git root>/.github/extensions/cache-clock`; commit it to share it
@@ -389,7 +389,7 @@ from `~/.copilot/session-state/<id>/events.jsonl` and the screen:
 7. Whether `/clear` changes the session id (the window, budget and lock are keyed by it).
 8. Where the marker lands on `user.message` (`content` or `transformedContent`) and its
    `source`, and whether `session.rpc.send` existed or the `session.send` fallback ran.
-9. Whether our own card (the stop note or stalled-question card in VS Code) raises an elicitation
+9. Whether our own card (a command card, the stop note or stalled-question card in VS Code) raises an elicitation
    request that blocks pinging, and when it clears.
 10. Whether a reload replays `user.message` events (a replayed message must not start a window).
 11. Whether one process can attach to the same session twice (the lock then relies on its instance id).
@@ -445,7 +445,11 @@ prefix (tools, instructions, model routing), or the provider served it cold earl
 ## VS Code
 
 Measured on 11–12 October 2026 with VS Code's Copilot agent host (bundled runtime
-`1.0.92-4.unstable`):
+`1.0.92-4.unstable`). That host is the legacy one, detected by `VSCODE_CANVAS_DATA_DIR`. The
+wait-for-OK behaviour, the collapse to "Answered: OK" and the Markdown help were seen on
+VS Code 1.148 (Electron 43, `ELECTRON_RUN_AS_NODE=1`) in
+[issue #69](https://github.com/abhijitbansal/claude-skills/issues/69), not on the legacy host;
+the card that waits for OK is unverified there.
 
 - **It loads only with `"chat.canvases.enabled": true`.** VS Code asks its runtime for
   extensions only in canvas-enabled sessions.
@@ -456,7 +460,21 @@ Measured on 11–12 October 2026 with VS Code's Copilot agent host (bundled runt
 - **`/cache-clock` works typed in full**, but VS Code's `/` menu does not list it.
 - **Output comes as a question card.** VS Code's chat shows plain extension messages only
   as error boxes, so in VS Code the card, the help and setting changes appear as a card
-  with an OK button, and the cold-send question works as in the CLI.
+  with an OK button, and the cold-send question works as in the CLI. The command waits
+  for OK: VS Code cancels a card whose command has already returned. After you press OK
+  the card collapses to "Answered: OK"; the text is not kept as a message. If the card is
+  dismissed or cancelled, or the host cannot ask, the same text appears as an error box
+  instead. If VS Code reports the card as an open question (see live check 9, unverified),
+  keep-warm pings pause while it is open (up to 5 minutes per card). A keep-warm window
+  above 6 hours asks twice, and pressing Cancel on it still shows a second OK card that
+  says keep-warm is unchanged. Help is formatted as Markdown there; the CLI prints plain text.
+- **VS Code is detected by `VSCODE_CANVAS_DATA_DIR` or `ELECTRON_RUN_AS_NODE=1`.** The
+  second is a heuristic seen in VS Code 1.148 (Electron 43), not a host-identity contract.
+  `TERM_PROGRAM=vscode` is not used, so the CLI inside VS Code's terminal keeps plain output.
+  A child process inherits `ELECTRON_RUN_AS_NODE`, so a Copilot CLI started from an
+  Electron app's process (not from a terminal) would also get VS Code behaviour: cards
+  that wait for OK, Markdown help, and cold-send warnings and refusal notes as error-level
+  messages.
 - **Autopilot holds instead of asking.** VS Code's autopilot mode cancels extension
   questions (read from VS Code's code, not tested live); Cache Clock treats that as
   Don't send and says the send was held.
