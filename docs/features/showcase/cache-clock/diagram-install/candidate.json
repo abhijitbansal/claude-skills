@@ -517,7 +517,7 @@
       "dot": "cyan",
       "title": "Install once per machine",
       "items": [
-        "One line: curl -fsSL …/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh downloads a copy from that release tag, not main; each file must match its SHA-256, and a copy is staged and swapped in whole, so a failed download leaves nothing",
+        "One line: curl -fsSL …/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh downloads a copy from that release tag, not main; each file must match its SHA-256, and a copy is staged and swapped in whole, so a failed download leaves nothing",
         "From a clone: sh tools/cache-clock/install.sh links (git pull updates it), --copy copies, --uninstall removes; rerun either to update",
         "An existing target is replaced only if it holds cache-clock's own lib/wiring.mjs and lib/clock.mjs, or is a dangling link",
         "Not per repo: only the hooks permission is asked per repo"

@@ -94,13 +94,13 @@ with a per-repo install (`install.sh --project`) and `"chat.canvases.enabled": t
 VS Code settings.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.1/tools/cache-clock/install.sh | sh -s -- --project   # VS Code: run in each repo
+curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project   # VS Code: run in each repo
 node ~/.copilot/extensions/cache-clock/report.mjs --since 7d   # what cold sends already cost you
 ```
 
 Then run `/cache-clock help` in Copilot. The install is pinned to the release tag
-`cache-clock-v1.2.1` and checks a SHA-256 for every file. The guard never stops local commands such as
+`cache-clock-v1.2.2` and checks a SHA-256 for every file. The guard never stops local commands such as
 `/model`, or `!` shell escapes; every other `/name`, including `/compact` and skill commands,
 is guarded. A cold send on a model with no known price only warns once, then sends. Its files
 are owner-only (0600 in 0700 folders). Optional keep-warm is off until `/cache-clock keepwarm on` and it costs money: it
