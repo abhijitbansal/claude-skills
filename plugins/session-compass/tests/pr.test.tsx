@@ -281,3 +281,28 @@ test('git and gh are asked in the recorded worktree, wherever the session stands
   expect(at('gh')).toBe(WT)
   expect(at('git rev-parse --verify')).toBe(WT)
 })
+
+test('after a long run of checks, a PR GitHub has yet to judge is still looked at again', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  bottom(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = running()
+  await $.session.start(START)
+  await clock.settle()
+  await clock.advance(5 * 60_000)
+  world.git[GH] = JSON.stringify([row({ mergeable: 'UNKNOWN' })])
+  await clock.advance(60_000)
+  expect(await (await band($)).find({ text: /PR #42 open/ })).toBeDefined()
+  world.git[GH] = JSON.stringify([row()])
+  await clock.advance(61_000)
+  expect(await (await band($)).find({ text: /ready to merge/ })).toBeDefined()
+})
+
+test('a failed first look is tried twice more, then left alone', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  world.git[PUSHED] = 'abc\n'
+  await $.session.start(START)
+  await clock.settle()
+  await clock.advance(30 * 60_000)
+  expect(asked(world)).toBe(3)
+})

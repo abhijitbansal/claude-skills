@@ -72,6 +72,7 @@ const GIT_MOVE = /\bgit\s+(?:-C\s+\S+\s+)?(checkout|switch|worktree|commit|push)
 const PR_TOUCH = /\bgit\s+(?:-C\s+\S+\s+)?push\b|\bgh\s+pr\s+(create|ready|merge|close|reopen|edit|review)\b/
 const GH_TIMEOUT_MS = 10_000
 const PR_EVERY_MS = 60_000
+const FAILED_RETRIES = 2
 // Tools that move the session into or out of a worktree.
 const MOVE_TOOLS = new Set(['EnterWorktree', 'ExitWorktree'])
 
@@ -212,8 +213,12 @@ async function refreshPr($: EngineInterface, state: Chain): Promise<void> {
   if (turn !== state.prTurn) return
   if (found !== undefined) await update($, openPr, () => (found === null ? null : { ...found, at: whereKey(rec) }))
   const shown = await shownPr($, rec)
-  if (shown !== undefined && state.prRechecks < recheckLimit(shown.state)) {
-    state.prRechecks += 1
+  // Each state has its own count, so a long wait for checks leaves the next state its looks.
+  const kind = shown !== undefined && recheckLimit(shown.state) > 0 ? shown.state : found === undefined ? 'failed' : undefined
+  if (kind === undefined) return
+  const looks = state.prRechecks.get(kind) ?? 0
+  if (looks < (kind === 'failed' ? FAILED_RETRIES : recheckLimit(kind))) {
+    state.prRechecks.set(kind, looks + 1)
     await schedulePr($, state, PR_EVERY_MS)
   }
 }
@@ -231,13 +236,13 @@ async function schedulePr($: EngineInterface, state: Chain, delayMs: number): Pr
 // A start or a push begins a fresh run of looks; an answer still on its way is out of date.
 async function lookAgain($: EngineInterface, state: Chain, delayMs: number): Promise<void> {
   state.prTurn += 1
-  state.prRechecks = 0
+  state.prRechecks.clear()
   await schedulePr($, state, delayMs)
 }
 
 // After a turn: now, or when a minute has passed since the last look.
 async function lookAfterTurn($: EngineInterface, state: Chain): Promise<void> {
-  state.prRechecks = 0
+  state.prRechecks.clear()
   await schedulePr($, state, Math.max(0, state.prAt + PR_EVERY_MS - (await $.clock.now())))
 }
 
@@ -315,7 +320,7 @@ export type Chain = {
   // The pull request lookup: which one is newest, when it ran, how often it has looked again, and the next one.
   prTurn: number
   prAt: number
-  prRechecks: number
+  prRechecks: Map<string, number>
   prTimer?: { cancel: () => void }
   prDue?: number
 }
@@ -354,7 +359,7 @@ function logPane($: EngineInterface, what: string, err: unknown): void {
 
 export const register: Register = on => {
   // One promise chain per load: capture passes run one at a time.
-  const state: Chain = { chain: Promise.resolve(), isStoreUnverified: false, prTurn: 0, prAt: 0, prRechecks: 0 }
+  const state: Chain = { chain: Promise.resolve(), isStoreUnverified: false, prTurn: 0, prAt: 0, prRechecks: new Map() }
 
   on('session.start', async ($, e, next) => {
     await $.tool.register(STATUS_TOOL)
