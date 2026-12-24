@@ -6,32 +6,24 @@ source of the behavioral guidelines that `setup/setup.sh` merges into the
 
 @AGENTS.md
 
+If AGENTS.md is not in your context, read it before dispatching subagents,
+committing or opening a PR.
+
 ## Working in this repo
 
-- Plugins live under `plugins/`; the machine bootstrap is `setup/setup.sh`,
-  driven by `claude-setup.toml`. Tests are bats under `tests/bats/`.
-- Run `bats tests/bats` after touching anything in `setup/`.
-- **Process conventions — orchestration, model routing (tiers/effort), and the
-  branch/commit/CI workflow — live in [`AGENTS.md`](./AGENTS.md); read it before
-  dispatching subagents, before committing, and before opening a PR.** This
-  CLAUDE.md stays the source of truth for the *behavioral* guidelines below;
-  AGENTS.md owns *process*. (The
-  `AGENTS.md` pointer sits outside the guideline markers, so it is not merged
-  into other repos.)
 - The guideline block below (between the `claude-skills:guidelines` markers) is
   the single source of truth. `setup/merge_guidelines.py` extracts that region
   and additively merges each missing section into other `CLAUDE.md` files —
-  edit the guidelines here, nowhere else.
+  edit the guidelines here, nowhere else. The `@AGENTS.md` import above stays
+  outside the markers, so it is not merged into other repos.
 - Site pages (`docs/`, `site/`) that show CLI/plugin commands use **per-line
   copy buttons**: `.code.cmds` wraps one `<div class="cl"><code class="ct">
   cmd</code><button class="copy" data-copy="cmd">copy</button></div>` per
   command — one button per command, never one button spanning several. A
-  trailing `# comment` may stay in the visible `<code class="ct">` text for
-  readability, but must **never** appear in `data-copy` — strip it. The one
-  exception: full multi-line code *samples* (JSON/YAML/Swift snippets, not
-  command lists) keep a single copy-all button wrapped in `.code-body`. This
-  bit the site twice (PR #13) — a new page missed the per-line conversion,
-  and later edits baked comments straight into `data-copy`.
+  trailing `# comment` may stay in the visible `<code class="ct">` text but
+  must **never** appear in `data-copy`. The one exception: multi-line code
+  *samples* (JSON/YAML/Swift, not command lists) keep a single copy-all button
+  wrapped in `.code-body`. `tests/pytest/test_copy_buttons.py` enforces this.
 
 <!-- claude-skills:guidelines:begin -->
 Behavioral guidelines to reduce common LLM coding mistakes. Adapted from Andrej
