@@ -18,7 +18,7 @@ Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**,
 
 Beyond the plugins: a Copilot CLI cache guard (`tools/cache-clock`) and the companion `cartoon` project for token-lean CLI output.
 
-`linear-pm`, `prompt-craft`, `second-wind` (with the `wind` CLI) and `test-board` were retired in December 2026; their last versions are under the tag [`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12). If you installed one, remove it with `/plugin uninstall <name>@claude-skills`; the `~/.local/bin/wind` link can go too.
+`linear-pm`, `prompt-craft`, `second-wind` (with the `wind` CLI) and `test-board` were retired in December 2026; their last versions are under the tag [`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12). If you installed one, remove it with `claude plugin uninstall <name>@claude-skills`; the `~/.local/bin/wind` link can go too.
 
 ### Companion plugin: portable-artifacts
 

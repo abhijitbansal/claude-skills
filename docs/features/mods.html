@@ -277,7 +277,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
 var demo=document.getElementById('demo'),cap=document.getElementById('demo-cap'),btn=document.getElementById('demo-replay'),typed=document.getElementById('typed');
 if(!demo)return;
 var els=demo.querySelectorAll('.rv'),FULL='/compass',timers=[];
-var caps={1:'Scene 1: a commit. session-compass records it as an artifact and counts it in the band.',2:'Scene 2: compass_status sets the plan position, Now, Next and what waits on you.',3:'Scene 3: /compass opens the pane on the This session timeline, beside the All sessions tab.'};
+var caps={1:'Scene 1: a commit. The band counts what the session has made: 4 artifacts.',2:'Scene 2: compass_status is where the plan position, Now, Next and what waits on you come from.',3:'Scene 3: /compass opens the pane on the This session timeline, beside the All sessions tab.'};
 var final=cap.textContent;
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function show(s){for(var i=0;i<els.length;i++)if(els[i].getAttribute('data-s')==s)els[i].classList.add('on');cap.textContent=caps[s]}
