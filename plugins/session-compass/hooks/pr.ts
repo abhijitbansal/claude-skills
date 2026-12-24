@@ -1,13 +1,20 @@
 import type { OpenPr, PrState } from '../types'
 
 // The open pull request of the branch the session is on, read from `gh`. Pure, no `$`.
-export const PR_ARGS = (branch: string): string[] => [
-  'pr', 'list', '--head', branch, '--state', 'open', '--limit', '5',
-  '--json', 'number,url,isDraft,isCrossRepository,mergeable,reviewDecision,statusCheckRollup',
+export const PR_ARGS = (repo: string, branch: string): string[] => [
+  'pr', 'list', '--repo', repo, '--head', branch, '--state', 'open', '--limit', '20',
+  '--json', 'number,url,isDraft,isCrossRepository,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup',
 ]
 // Names of the pushed branches HEAD sits on, for a worktree with no branch checked out.
 export const AT_HEAD_ARGS = ['for-each-ref', '--points-at', 'HEAD', '--format=%(refname:lstrip=3)', 'refs/remotes/origin']
 const NOT_A_TOPIC = new Set(['', 'HEAD', 'main', 'master'])
+
+// `host/owner/name` from the URL of `origin`. Named outright because `gh` left to choose may ask
+// another remote, which never had the branch. An ssh alias (no dot) names no host, so it is skipped.
+export const repoOf = (url: string): string | undefined => {
+  const m = /^(?:https?:\/\/|ssh:\/\/)?(?:[^/\s@]+@)?([\w-]+(?:\.[\w-]+)+)(?::\d+\/|[/:])([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(url.trim())
+  return m === null ? undefined : `${m[1]}/${m[2]}/${m[3]}`
+}
 
 export const branchAtHead = (refs: string): string | undefined =>
   refs.split('\n').map(ref => ref.trim()).find(ref => !NOT_A_TOPIC.has(ref))
@@ -47,8 +54,15 @@ function stateOf(pr: Fields): PrState {
     case 'running': return 'checks running'
     // Checks take a moment to appear after a push, so none is not the same as passed.
     case 'none': return 'open'
-    case 'passed': return pr.reviewDecision === 'REVIEW_REQUIRED' ? 'needs review' : 'ready to merge'
+    case 'passed': return mergeState(pr)
   }
+}
+
+// GitHub works out whether a PR can merge in the background and says UNKNOWN until then.
+function mergeState(pr: Fields): PrState {
+  if (pr.reviewDecision === 'REVIEW_REQUIRED') return 'needs review'
+  if (pr.mergeStateStatus === 'BLOCKED' || pr.mergeStateStatus === 'BEHIND') return 'blocked'
+  return pr.mergeable === 'MERGEABLE' ? 'ready to merge' : 'open'
 }
 
 /** null: none is open. undefined: the answer could not be read, so nothing is known. */
@@ -70,5 +84,6 @@ export function parsePr(stdout: string): OpenPr | null | undefined {
 export const prLabel = (pr: OpenPr): string => `PR #${pr.number} ${pr.state}`
 
 // How often one push, turn or start may lead to another look, a minute apart: up to an hour while
-// checks run, twice while none has appeared.
-export const recheckLimit = (state: PrState): number => (state === 'checks running' ? 60 : state === 'open' ? 2 : 0)
+// checks run, twice while GitHub has yet to say.
+export const recheckLimit = (state: PrState): number =>
+  state === 'checks running' ? 60 : state === 'open' || state === 'blocked' ? 2 : 0

@@ -11,9 +11,15 @@ export type World = {
   id: string
   turns: number
   repoRoot: string | null
-  // stdout by arguments, for git and gh alike; anything missing fails.
+  // stdout by arguments, for git and gh alike; anything missing exits 1.
   git: Record<string, string>
   ran: string[][]
+  // Arguments of commands that cannot run at all (a timeout, say).
+  stuck: Set<string>
+  // Where each command ran.
+  cwds: (string | undefined)[]
+  // Set to hold gh answers back until it resolves.
+  ghGate?: Promise<unknown>
   isGhHanging: boolean
   copied: string[]
   opened: string[]
@@ -49,8 +55,10 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     id: 'sess-1',
     turns: 0,
     repoRoot: '/Users/me/projects/cubby',
-    git: { 'rev-parse --show-toplevel': `${WT}\n`, 'rev-parse --abbrev-ref HEAD': 'feature/scan\n' },
+    git: { 'remote get-url origin': 'git@github.com:me/cubby.git\n', 'rev-parse --show-toplevel': `${WT}\n`, 'rev-parse --abbrev-ref HEAD': 'feature/scan\n' },
     ran: [],
+    stuck: new Set(),
+    cwds: [],
     isGhHanging: false,
     copied: [],
     opened: [],
@@ -79,10 +87,12 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
   on('process.run', async (_$, e) => {
     world.ran.push([...e.argv])
     if (world.isGhHanging && e.argv[0] === 'gh') await new Promise(() => undefined)
-    const out = world.git[e.argv.slice(1).join(' ')]
-    return out === undefined
-      ? { deny: 'no such command in this test' }
-      : { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+    world.cwds.push(e.init?.cwd)
+    const args = e.argv.slice(1).join(' ')
+    if (world.stuck.has(args)) return { deny: 'timed out' }
+    const out = world.git[args]
+    if (e.argv[0] === 'gh') await world.ghGate
+    return { value: { exitCode: out === undefined ? 1 : 0, stdout: out ?? '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('tool.register', (_$, e) => {
     if (world.isToolRegisterFailing) throw new Error('register unavailable')

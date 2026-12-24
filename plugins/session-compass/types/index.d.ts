@@ -17,7 +17,7 @@ export type Row = {
 
 export type PrState =
   | 'draft' | 'open' | 'has conflicts' | 'changes requested'
-  | 'checks failing' | 'checks running' | 'needs review' | 'ready to merge'
+  | 'checks failing' | 'checks running' | 'needs review' | 'blocked' | 'ready to merge'
 export type OpenPr = { number: number; url: string; state: PrState }
 
 export type SessionRecord = {

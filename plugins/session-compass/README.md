@@ -28,12 +28,14 @@ step, or `next` with no plan or no following step.
   line one. Cuts end in `…`.
 - **Open pull request.** When the branch has one, the band names it after the branch with what
   decides its next move: `draft`, `has conflicts`, `changes requested`, `checks failing`,
-  `checks running`, `needs review`, `ready to merge`, or `open` while no check has reported.
-  It shows for a pull request made in any session or on the web, and goes away once merged or
-  closed. It is looked up at the start, after a push or a `gh pr` command, after a turn (at most
-  once a minute), and once a minute for up to an hour while checks run. A worktree with no branch
+  `checks running`, `needs review`, `blocked` (behind its base, or held by a branch rule),
+  `ready to merge`, or `open` while GitHub has yet to say.
+  It shows for a pull request made in any session or on the web, and goes away at the first look
+  after it is merged or closed. It is looked up at the start, after a commit, push, branch change
+  or `gh pr` command, after a turn (at most once a minute), and once a minute for up to an hour
+  while checks run; an idle session does not look otherwise. A worktree with no branch
   checked out uses the pushed branch at its HEAD, else the one it last pushed to. Needs the `gh`
-  CLI, signed in, and a remote named `origin`; without them nothing is shown. Pull requests from
+  CLI, signed in, and a remote named `origin` whose URL names its host (not an ssh alias); without them nothing is shown. Pull requests from
   a fork are not shown.
 - **Status behind.** After a pull request, or 3 commits, with no `compass_status` call,
   the band and pane say `status behind` and the pane dims Now, Next and Waiting.
@@ -149,7 +151,7 @@ are dropped.
 
 Records live in the plugin's local store and the plugin makes no model calls. One thing
 leaves the machine: `gh pr list` asks GitHub for the open pull request of the current branch,
-only for a branch that was already pushed. The answer is not stored.
+only for a branch that was already pushed to `origin`, and only that repo. The answer is not stored.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
 subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
 reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history

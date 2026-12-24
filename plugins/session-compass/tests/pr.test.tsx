@@ -2,14 +2,14 @@ import type { On } from 'claude-code'
 import { describe, expect, test, type Engine } from 'claude-code/testing'
 import { formatBand, fullLines } from '../hooks/band'
 import { cellWidth } from '../hooks/cells'
-import { PR_ARGS, branchAtHead, parsePr, prLabel } from '../hooks/pr'
+import { PR_ARGS, branchAtHead, parsePr, prLabel, repoOf } from '../hooks/pr'
 import { newRecord } from '../hooks/record'
 import { BAND_PROPS, PANE_PROPS, START, WT, startWorld } from './fixtures/world'
 
 const URL = 'https://github.com/me/cubby/pull/42'
 const check = (conclusion: string, over = {}) => ({ name: 'test', workflowName: 'ci', status: 'COMPLETED', conclusion, startedAt: '2026-12-01T00:00:00Z', ...over })
 const row = (over = {}) => ({
-  number: 42, url: URL, isDraft: false, isCrossRepository: false, mergeable: 'MERGEABLE', reviewDecision: '',
+  number: 42, url: URL, isDraft: false, isCrossRepository: false, mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: '',
   statusCheckRollup: [check('SUCCESS')], ...over,
 })
 const label = (over = {}): string | undefined => {
@@ -32,6 +32,12 @@ describe('parsePr', () => {
     expect(label({ statusCheckRollup: [] })).toBe('PR #42 open')
     expect(label({ statusCheckRollup: null })).toBe('PR #42 open')
   })
+  test('ready needs GitHub to say it can merge', () => {
+    expect(label({ mergeable: 'UNKNOWN', mergeStateStatus: 'UNKNOWN' })).toBe('PR #42 open')
+    expect(label({ mergeStateStatus: 'BLOCKED' })).toBe('PR #42 blocked')
+    expect(label({ mergeStateStatus: 'BEHIND' })).toBe('PR #42 blocked')
+    expect(label({ mergeStateStatus: 'BLOCKED', reviewDecision: 'REVIEW_REQUIRED' })).toBe('PR #42 needs review')
+  })
   test('commit statuses count like check runs', () => {
     expect(label({ statusCheckRollup: [{ context: 'ci/x', state: 'PENDING' }] })).toBe('PR #42 checks running')
     expect(label({ statusCheckRollup: [{ context: 'ci/x', state: 'ERROR' }] })).toBe('PR #42 checks failing')
@@ -53,6 +59,15 @@ test('a detached HEAD is matched to the pushed branch it sits on', () => {
   expect(branchAtHead('HEAD\nmain\n')).toBeUndefined()
 })
 
+test('the repo asked is the one origin names, without any login in the URL', () => {
+  for (const url of ['git@github.com:me/cubby.git', 'https://github.com/me/cubby', 'https://tok@github.com/me/cubby.git\n', 'ssh://git@github.com:22/me/cubby.git']) {
+    expect(repoOf(url)).toBe('github.com/me/cubby')
+  }
+  for (const url of ['', '/srv/git/cubby.git', '../cubby', 'git@work:me/cubby.git', 'https://gitlab.com/a/b/c.git']) {
+    expect(repoOf(url)).toBeUndefined()
+  }
+})
+
 const rec = {
   ...newRecord('s1', { repo: 'cubby', worktree: '/w/cubby', branch: 'feature/scan' }, 0),
   goal: 'g'.repeat(80), plan: ['a'.repeat(48), 'b'.repeat(48), 'c'.repeat(48)], at: 2, waiting: ['w'.repeat(60), 'x'],
@@ -71,7 +86,7 @@ test('the band names the PR beside its branch, and the key facts still fit from 
   expect(fullLines(rec, PR)).toContain(`PR #42 needs review · ${URL}`)
 })
 
-const GH = PR_ARGS('feature/scan').join(' ')
+const GH = PR_ARGS('github.com/me/cubby', 'feature/scan').join(' ')
 const PUSHED = 'rev-parse --verify --quiet refs/remotes/origin/feature/scan'
 const bottom = (on: On) => on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
   const { Box } = $.ui.resolve(e)
@@ -171,4 +186,98 @@ test('a slow GitHub never holds up the start of a session', async ($, on) => {
   await $.session.start(START)
   await clock.settle()
   expect(world.seen.get('record')).toMatchObject({ id: 'sess-1' })
+})
+
+const bash = (on: On) => on('tool.call', { tool: 'Bash' }, () => ({ result: { stdout: '', stderr: '', interrupted: false }, text: '' }) as never)
+const running = () => JSON.stringify([row({ statusCheckRollup: [check('', { status: 'QUEUED' })] })])
+const asked = (world: { ran: string[][] }) => world.ran.filter(argv => argv[0] === 'gh').length
+
+test('an answer from before a push neither shows nor delays the look the push asked for', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  bottom(on)
+  bash(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = running()
+  let release = (_: unknown) => {}
+  world.ghGate = new Promise(resolve => { release = resolve })
+  await $.session.start(START)
+  await clock.settle()
+  world.git[GH] = '[]'
+  await $.tool.call({ tool: 'Bash', command: 'gh pr merge 42' } as never)
+  world.ghGate = undefined
+  release(undefined)
+  await clock.settle()
+  expect(await (await band($)).find({ text: /PR #42/ })).toBeUndefined()
+  await clock.advance(2_000)
+  expect(asked(world)).toBe(2)
+})
+
+test('a detached worktree drops its PR once HEAD sits on no pushed branch', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  const AT = 'for-each-ref --points-at HEAD --format=%(refname:lstrip=3) refs/remotes/origin'
+  bottom(on)
+  world.git['rev-parse --abbrev-ref HEAD'] = 'HEAD\n'
+  world.git[AT] = 'feature/scan\n'
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = JSON.stringify([row()])
+  await $.session.start(START)
+  await clock.settle()
+  world.git[AT] = ''
+  await clock.advance(61_000)
+  await $.turn.complete(turnDone)
+  await clock.settle()
+  expect(await (await band($)).find({ text: /PR #42/ })).toBeUndefined()
+})
+
+test('a git check that cannot run keeps the PR', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  bottom(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = JSON.stringify([row()])
+  await $.session.start(START)
+  await clock.settle()
+  world.stuck.add(PUSHED)
+  await clock.advance(61_000)
+  await $.turn.complete(turnDone)
+  await clock.settle()
+  expect(await (await band($)).find({ text: /PR #42/ })).toBeDefined()
+})
+
+test('one failed look does not end the looking, and an hour does', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  bottom(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = running()
+  await $.session.start(START)
+  await clock.settle()
+  delete world.git[GH]
+  await clock.advance(61_000)
+  world.git[GH] = running()
+  await clock.advance(3 * 60 * 60_000)
+  expect(asked(world)).toBe(61)
+})
+
+test('a turn that ends soon after a look still gets one, when the minute is up', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  bottom(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = JSON.stringify([row()])
+  await $.session.start(START)
+  await clock.settle()
+  world.git[GH] = '[]'
+  await clock.advance(20_000)
+  await $.turn.complete(turnDone)
+  await clock.advance(41_000)
+  expect(await (await band($)).find({ text: /PR #42/ })).toBeUndefined()
+})
+
+test('git and gh are asked in the recorded worktree, wherever the session stands', async ($, on) => {
+  const { world, clock } = startWorld(on)
+  world.git[PUSHED] = 'abc\n'
+  world.git[GH] = '[]'
+  await $.session.start(START)
+  await clock.settle()
+  const at = (first: string) => world.cwds[world.ran.findIndex(argv => argv.join(' ').startsWith(first))]
+  expect(at('gh')).toBe(WT)
+  expect(at('git rev-parse --verify')).toBe(WT)
 })
