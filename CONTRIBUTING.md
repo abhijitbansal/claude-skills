@@ -17,7 +17,7 @@ any AGENTS.md-aware agent.
 | `plugins/` | the seven plugins (`ios-dev`, `linear-pm`, `core-workflow`, `prompt-craft`, `second-wind`, `test-board`, `session-compass`) — most ship skills, commands, agents and hooks; `test-board` and `session-compass` are function-hook mods. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
 | `tools/` | standalone CLIs (`second-wind`) |
 | `adapters/` | wire the skills into non-Claude tools |
-| `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (orchestration modes, model-tier/effort routing, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |
+| `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (repo shape, inventory counts, subagent rules, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |
 | `setup/`, `templates/`, `claude-setup.toml` | the owner's personal machine seed — safe to ignore |
 | `tests/` | bats + pytest suites |
 
