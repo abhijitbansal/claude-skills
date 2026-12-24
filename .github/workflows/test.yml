@@ -17,6 +17,7 @@ jobs:
           fetch-depth: 0
 
       # The macOS steps take about 9 minutes. A docs-only PR skips them; Ubuntu runs them all.
+      # If the script fails, tee hides it, the output stays empty and everything runs.
       - name: docs-only check
         id: scope
         if: runner.os == 'macOS' && github.event_name == 'pull_request'

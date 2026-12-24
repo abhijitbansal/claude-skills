@@ -2,7 +2,7 @@
 """Say whether a PR needs the slow macOS steps of .github/workflows/test.yml.
 
 Prints `heavy=false` when every file the PR changes is under docs/ or site/ or is
-a top-level .md file, else `heavy=true`. An empty or unreadable diff is heavy, so a
+a top-level .md file other than CLAUDE.md, else `heavy=true`. An empty or unreadable diff is heavy, so a
 mistake here costs minutes, never coverage. Ubuntu always runs everything: the
 docs have tests of their own.
 
@@ -12,7 +12,8 @@ import re
 import subprocess
 import sys
 
-DOCS = re.compile(r"(docs|site)/.+|[^/]+\.md")
+# setup.sh reads the root CLAUDE.md, so that one is code.
+DOCS = re.compile(r"(docs|site)/.+|(?!CLAUDE\.md)[^/]+\.md")
 
 
 def is_docs_only(base, head):

@@ -44,7 +44,7 @@ def test_docs_site_and_top_level_markdown_skip(repo):
 
 @pytest.mark.parametrize("name", [
     "setup/setup.sh", "plugins/x/README.md", "tests/bats/a.bats", ".github/workflows/test.yml",
-    "claude-setup.toml", "docsx/a.md", "scripts/docs/a.md",
+    "claude-setup.toml", "docsx/a.md", "CLAUDE.md", "scripts/docs/a.md",
 ])
 def test_anything_else_beside_docs_runs_everything(repo, name):
     assert _heavy(repo, "docs/a.html", name) == "heavy=true"
@@ -75,6 +75,7 @@ def test_the_workflow_skips_on_macos_only():
     scope = scope[:scope.index("\n\n")]
     assert "runner.os == 'macOS' && github.event_name == 'pull_request'" in scope
     assert "scripts/docs_only.py" in scope
-    for step in ("bats", "pytest", "shellcheck", "install bats + shellcheck (macOS)", "install pytest"):
+    for step in ("bats", "pytest", "shellcheck", "install bats + shellcheck (macOS)", "install pytest",
+                 "install uv"):
         body = text[text.index(f"- name: {step}\n"):]
         assert "steps.scope.outputs.heavy != 'false'" in body[:body.index("run:")], step
