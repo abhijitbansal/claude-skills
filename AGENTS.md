@@ -56,7 +56,7 @@ editing a skill for an unrelated reason.
     are) and its "N assets" total, in `docs/skills-catalog.md`, and in the
     "What's inside" list of `docs/features/<plugin>.html`;
   - plugin `README`s;
-  - a manual grep of the second-wind and mods feature pages and diagram nodes,
+  - a manual grep of the mods feature page and diagram nodes,
     the mods index row, word forms ("five"/"5"), `data-to`/`data-target`
     attributes, meta/OG descriptions (the plugin and skill counts in
     `og:image:alt` are swept), other diagram node lists,
@@ -177,9 +177,8 @@ branch, opens a PR, and merges once CI is green and review passes.
   screenshot) before committing. `scripts/site-preview.sh` stages `site/` and
   `docs/` as `pages.yml` does, serves them on a free loopback port and prints
   each page URL; `scripts/site-preview.sh --stop` stops it.
-- **Local gate for the two mods** (`session-compass`, `test-board`). CI does
-  not run their TypeScript tests or type check, so run before you push, from
-  the repo root:
+- **Local gate for the mod** (`session-compass`). CI does not run its
+  TypeScript tests or type check, so run before you push, from the repo root:
 
   ```
   claude plugin validate plugins/session-compass
@@ -188,8 +187,8 @@ branch, opens a PR, and merges once CI is green and review passes.
   claude plugin test plugins/session-compass
   ```
 
-  and the same four with `plugins/test-board`. The `claude --plugin-dir` run
-  lays the gitignored `.claude-plugin/types` that `tsc` needs. Whether
+  The `claude --plugin-dir` run lays the gitignored `.claude-plugin/types` that
+  `tsc` needs. Whether
   `claude plugin test` runs unauthenticated on a CI runner is unconfirmed, so
   there is no CI job for it yet.
 - **Test installs in a temp dir.** Run an installer (`adapters/install.sh`,

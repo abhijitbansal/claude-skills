@@ -2,7 +2,7 @@
 
 > Visual version: [searchable catalog](catalog.html) (open in a browser)
 
-Seven plugins, one CLI, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
+Three plugins, one Copilot extension, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
 
 ```
 /plugin marketplace add abhijitbansal/claude-skills
@@ -78,37 +78,19 @@ from real portfolio bugs. Needs `.claude/app.yml` (schema v2) in the target app 
 | `/preview` | command | One-shot build + launch + screenshot + deliver, with deep-link and `--no-build` options. |
 | `/fix` | command | Tight UI-bug loop: apply a focused Swift fix, rebuild, screenshot, deliver proof to your phone. |
 
-## linear-pm (plugin)
-
-Linear conventions an agent can execute: label vocabulary, status taxonomy, per-repo policy in `.claude/linear.yml`.
-
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `linear-pm` | skill | The conventions layer: `agent-ready`/`agent-blocked`/`needs-spec` labels, branch and PR naming, issue template, session-rename protocol. |
-| `/linear-init` | command | Bootstrap a repo: write `.claude/linear.yml`, create the standard labels. |
-| `/linear-new` | command | File an issue using the Why / What / Acceptance-criteria template. |
-| `/linear-pick` | command | The autonomous loop: fetch issue → validate → branch → implement → verify → PR → update Linear. Refuses to write code unless repo policy allows autonomy. |
-| `/linear-status` | command | Where everything stands, per the status taxonomy. |
-| `/linear-sync` | command | Reconcile Linear state with repo reality. |
-| `/linear-block` | command | Mark an issue `agent-blocked` with a reason comment. |
-
 ## core-workflow (plugin)
 
 The everyday glue, useful in any repo.
 
 | Name | Kind | What it does |
 | --- | --- | --- |
-| `commit` | skill | Stage, shellcheck-lint shell scripts, write a single conventional commit generated from the diff. Local only — never pushes uninvited. |
 | `contribute` | skill | Send improvements back to this repo from any working directory: branches, validates with the test suite, opens a PR. |
 | `learn-lesson` | skill | Capture a session lesson (symptom → root cause → fix → evidence) into the skills catalog: dedupes against existing skills, extends or creates, hands off to `contribute` for the PR. |
 | `/learn` | command | Invoke lesson capture from any repo — reports the dedupe verdict and PR URL. |
-| `branch-explainer` | skill | Generate a self-contained HTML explainer for the current branch/PR: what's implemented, an architecture diagram, key files, test evidence, next steps — scoped to one branch rather than the whole repo. |
 | `github-repo-go-public-preflight-scan` | skill | Scan working tree AND full git history for secrets before flipping a GitHub repo private → public. |
 | `github-solo-branch-protection-codeowners` | skill | Branch protection on a solo-owner repo: others' PRs need approval, owner can still self-merge. |
 | `repo-bootstrap` | skill | Set up a new or newly-opened GitHub repo in one idempotent pass: preflight, branch protection and CODEOWNERS (delegated), Claude PR review check, README skeleton, AGENTS.md and CLAUDE.md, go-public scan. Every outward action (remote settings, push, PR) is listed and confirmed in one question. |
-| `/explain-branch` | command | Invoke the branch explainer, diffing against a given base (default `main`); writes to `.scratch/branch-explainer/` and delivers it. |
 | `/cleanup-branches` | command | Delete branches whose pull request GitHub shows as merged, with the proof printed; list every other branch and never touch it. |
-| `/team` | command | Multi-agent team orchestration helper. |
 | `/contribute-skill` | command | Scaffold a new skill into a plugin and open the PR (`--plugin` picks the destination). |
 | `image-parser` | agent | Vision subagent: OCR, screenshot comparison, "is the title cut off?" checks. |
 | `web-researcher` | agent | Docs/API lookup subagent: tight synthesis with sources, not raw page dumps. |
@@ -129,42 +111,6 @@ The everyday glue, useful in any repo.
 | `chrome-form-widgets` | skill (mined) | Form_input reports success on react-select, Workday dropdowns, checkboxes and radios without committing the value — per-widget recipes and read-back checks for claude-in-chrome form filling. |
 | `skills-sh-audit-warn-socket-anomaly-trust-hub-tags` | skill (mined) | skills.sh shows Socket Warn, Trust Hub tags (OBFUSCATION, INDIRECT_PROMPT_INJECTION) or "isn't available in this repository" — flag-to-fix table, prompt-injection hardening, safe git reads of untrusted repos. |
 
-## second-wind (plugin + CLI)
-
-Claude Code pauses everything at the 5-hour usage limit. `wind` notices, waits, and resumes — including overnight.
-
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `wind` | CLI | Single-file, stdlib-only Python at `tools/second-wind/wind.py`. One tmux session per repo (`wind up`), a watcher that scans panes for the limit message (`wind watch`), one account-level reset clock, optional ntfy.sh notifications and macOS caffeinate. 16-test suite. |
-| `second-wind` | skill | Teaches the agent `wind init/add/up/watch/status/resume/down`, the config keys (incl. `scan_roots` and the `auto`/full-auto default preset), `wind add` for pulling in a repo without re-init, and how to self-install `wind` when missing from PATH. |
-
-CLI install without the plugin:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/main/tools/second-wind/wind.py -o ~/.local/bin/wind
-chmod +x ~/.local/bin/wind
-```
-
-## prompt-craft (plugin)
-
-Sharpen the ask before the work, surface the right next step after it. Zero config; guardrail hooks off by default. A command advisor — ranking next commands by keyword relevance, your command-history frequency, and git-state context — powers the prompt hint, Stop-hook follow-ups, and statusline segment (all user-only; never fed to the model).
-
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `improve-prompt` | skill | Rough ask → deterministic spec: restated goal, acceptance criteria, assumptions to confirm, recommended commands. High effort/model; stops before doing the work. |
-| `plan` | skill | Decompose a task → goals + per-step acceptance criteria → a TodoWrite plan. |
-| `debug` | skill (lens) | Reproduce → isolate → one hypothesis → failing test → fix. Auto-invokes on bug reports. |
-| `refactor` | skill (lens) | Behavior-preserving restructure, guarded by tests green before and after. |
-| `review` | skill (lens) | Diff/branch review: correctness + security first, then quality, by severity. |
-| `refresh` | skill | Rebuild `~/.claude/prompt-craft/registry.json` + `profile.json` on demand via `/prompt-craft:refresh`. Also wires the statusline. |
-| `suggest_next` | hook (Stop) | After each turn, routes through the advisor to suggest follow-up commands from git state. Silent on no match. |
-| `prompt_hint` | hook (UserPromptSubmit) | Before each prompt, surfaces the top advisor recommendation as a user-only `systemMessage`. Never feeds the model. |
-| `registry_freshness` | hook (SessionStart) | On session start, rebuilds the registry when stale (repo change, signature change, or Claude version change). |
-| `statusline_hint` | hook (statusLine) | Live `💡 next: /x` statusline segment; chains to your existing statusline command. Wire with `wire_statusline.py --wire`. |
-| `block_secrets` | hook (PreToolUse, opt-in) | Blocks reads/edits of secret-looking files. Enable via `PROMPT_CRAFT_BLOCK_SECRETS=1`. |
-| `format_on_edit` | hook (PostToolUse, opt-in) | Formats edited files with the installed formatter. Enable via `PROMPT_CRAFT_FORMAT_ON_EDIT=1`. |
-| `structured-output-adaptive-thinking-token-bloat` | skill (mined) | `json_schema`-constrained Claude API calls waste ~5x tokens on adaptive thinking that doesn't improve output quality — omit the `thinking` parameter for schema-constrained calls. |
-
 ## portable-artifacts (companion plugin, own repo)
 
 Dashboards, diagrams, explainer pages, 3D scenes and animated videos from a prompt, built locally and offline by any coding agent (`make-dashboard`, `make-diagram`, `make-explainer`, `make-motion`, `make-scene`). It moved to its own repo, [abhijitbansal/portable-artifacts](https://github.com/abhijitbansal/portable-artifacts), and its skills are not counted or listed here. This marketplace still lists it with a `git-subdir` source, so `portable-artifacts@claude-skills` keeps installing it.
@@ -176,17 +122,11 @@ Dashboards, diagrams, explainer pages, 3D scenes and animated videos from a prom
 
 Guide and gallery: [abhijitbansal.github.io/portable-artifacts](https://abhijitbansal.github.io/portable-artifacts/).
 
-## test-board (plugin)
-
-Test results band: passed/failed/skipped after every test run, next to the previous run of the same suite in the same worktree.
-
-Visual guide: [session mods](features/mods.html).
-
 ## session-compass (plugin)
 
 Session compass: a timeline of each session (done, now, next, waiting on you) and what it produced, as a compass band, a /compass pane and a compass_status tool.
 
-Visual guide: [session mods](features/mods.html).
+Visual guide: [session-compass](features/mods.html).
 
 ## adapters (multi-tool)
 

@@ -407,7 +407,7 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .term-body .dim{color:var(--text-dim)}
 .term-body .ok{color:var(--green)}.term-body .bad{color:var(--rose)}
 .term-body .band{border:1px solid var(--border-bright);padding:3px 8px;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:4px}
-.term-body .band.tb{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-dim)}.term-body .band.sc{border-color:color-mix(in srgb,var(--violet) 55%,transparent);background:var(--violet-dim)}
+.term-body .band.sc{border-color:color-mix(in srgb,var(--violet) 55%,transparent);background:var(--violet-dim)}
 .term-body .sep{height:1px;background:var(--border);margin:8px 0}
 .term-body .prompt{color:var(--text-faint)}
 .term-label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-dim);margin-top:10px}

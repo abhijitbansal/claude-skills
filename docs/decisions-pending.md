@@ -4,11 +4,16 @@ Owner calls an agent parked instead of asking. Each lists the options and the
 default the code ships with; change the code if you pick another.
 
 **Resolved 2026-11-15 (plan item G-73, decision D12):** the owner chose the
-shipped defaults for the four entries from PR #35 to the design-refresh branch
-below: test-board close (A), diagram legend overlay (A), the dashed legend word
+shipped defaults for four entries from PR #35 to the design-refresh branch:
+test-board close (A), diagram legend overlay (A), the dashed legend word
 "secondary" (A) and the two `@fontsource` deps kept (A). The entries stay as a
 record of what shipped and the other options. The fontsource recommendation (B)
 was not taken, so no lockfile change was made.
+
+**2026-12-24 (PR #78):** `test-board`, `prompt-craft`, `linear-pm` and `second-wind`
+were removed, so the test-board entry is gone from this list. The
+`docs/superpowers/` files named below are under the tag
+[`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12/docs/superpowers).
 
 ## Open: machine setup (plan item CAT-99, 2026-11-15)
 
@@ -31,10 +36,10 @@ project, and the owner's live file is that one.
 `claude-setup.toml` lists the plugins the seed installs. A 2026-11 comparison
 found 19 plugin specs enabled on the owner's machine that the file does not
 list (measured by the mining pass, not re-run here), and the self-marketplace
-step installs all eight of this repo's plugins.
+step installs all four plugins the marketplace lists.
 
 - **A (default, shipped):** the toml as it is; the self-marketplace step still
-  installs all eight.
+  installs all four.
 - **B:** refresh the toml from a scrubbed `capture.sh` run, then trim it to the
   set you want enabled.
 - **C:** install only what the toml names and make the self-marketplace step
@@ -58,21 +63,6 @@ installs, though `templates/` and `claude-setup.toml` are the owner's seed data.
   users can ignore `templates/` and the toml.
 - **B:** reword the site line so the seed reads as the owner's machine setup,
   and keep the plugin install as the public path.
-
-## test-board ✕ and session-compass's `tests` segment (PR #35, 2026-10-11)
-
-Pressing `✕` hides the test-board band but leaves `test-board.latest`
-intact, so session-compass's band and pane keep showing `tests N ✓ M ✗` until
-the runs expire at 60 minutes (expiry prunes `latest`, so both clear then).
-
-- **A (default, shipped):** `✕` hides the test-board band only. Compass keeps
-  the counts until the hour is up. Matches PR #35's stated intent.
-- **B:** `✕` also empties `latest`, so compass's segment clears at once. One
-  meaning of "closed" everywhere, but closing the band also drops the counts
-  from the compass line.
-- **C:** compass reads `test-board.dismissed` and hides its segment while the
-  newest run is dismissed. Keeps both, at the cost of compass knowing a second
-  test-board state key.
 
 ## make-diagram page: legend overlay vs the fit, and the legend in Play on phones (PR #39, 2026-10-14)
 

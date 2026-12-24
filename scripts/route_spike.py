@@ -24,9 +24,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "prompt-craft" / "scripts"))
-from registry_lib import parse_frontmatter as _frontmatter  # noqa: E402
-
 DEFAULT_THRESHOLD = 1  # min overlapping meaningful tokens to count as a match
 
 STOPWORDS = {
@@ -44,6 +41,28 @@ def tokenize(text: str) -> set:
     toks = re.split(r"[^a-z0-9]+", text.lower())
     return {t for t in toks if len(t) >= 3 and t not in STOPWORDS}
 
+
+
+def _frontmatter(path) -> dict:
+    """Parse a leading `---` frontmatter block into a flat {key: value} dict."""
+    text = Path(path).read_text(encoding="utf-8")
+    end = text.find("\n---", 3)
+    if not text.startswith("---") or end == -1:
+        return {}
+    out = {}
+    for line in text[3:end].splitlines():
+        if ":" not in line or line.lstrip().startswith("#"):
+            continue
+        key, _, value = line.partition(":")
+        value = value.strip()
+        # Strict-YAML-safe values are JSON-style double-quoted strings.
+        if len(value) > 1 and value[0] == value[-1] == '"':
+            try:
+                value = json.loads(value)
+            except ValueError:
+                pass
+        out[key.strip()] = value
+    return out
 
 
 def load_catalog(repo_root) -> list:

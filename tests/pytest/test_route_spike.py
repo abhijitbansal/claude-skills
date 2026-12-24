@@ -24,12 +24,12 @@ LABELED = REPO_ROOT / "tests" / "fixtures" / "intent-router" / "labeled-prompts.
 # `python3 scripts/route_spike.py` (no model is called). A description edit that
 # drops the number below the floor fails test_description_edit_does_not_regress.
 # Re-baseline in the same commit as an intended improvement or a labeled-set change.
-BASELINE_N = 60
-# Re-measured 2026-11-19 after portable-artifacts moved to its own repo: its make-* skills left this catalog, so
-# the 10 labeled prompts that expected them were dropped (n=70 -> 60). Measured 0.72824 at n=60 with
-# `python3 scripts/route_spike.py`; the floor is that number rounded down. (Before the move: 0.74802 at n=70.)
+BASELINE_N = 36
+# Re-measured 2026-12-24 after test-board, prompt-craft, linear-pm, second-wind and four core-workflow items were
+# removed: the 24 labeled prompts that expected them were dropped (n=60 -> 36). Measured 0.79977 at n=36 with
+# `python3 scripts/route_spike.py`; the floor is that number rounded down. (Before: 0.72824 at n=60.)
 # No model is called.
-DESCRIPTION_TIE_FAIR_FLOOR = 0.728
+DESCRIPTION_TIE_FAIR_FLOOR = 0.799
 FLOOR_EPSILON = 1e-9
 
 LOREM = "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor."
@@ -47,6 +47,15 @@ def test_tokenize_drops_stopwords_and_short_tokens():
     toks = rs.tokenize("Fix the bug in my app")
     assert "fix" in toks and "bug" in toks and "app" in toks
     assert "the" not in toks and "in" not in toks and "my" not in toks
+
+
+def test_frontmatter_unquotes_json_style_values_and_skips_comments(tmp_path):
+    rs = _load_module()
+    skill = tmp_path / "SKILL.md"
+    skill.write_text('---\nname: demo\n# note: skipped\ndescription: "Say \\"hi\\": now"\n---\nbody: no\n')
+    assert rs._frontmatter(skill) == {"name": "demo", "description": 'Say "hi": now'}
+    skill.write_text("no frontmatter")
+    assert rs._frontmatter(skill) == {}
 
 
 def test_predict_matches_an_obvious_command_on_a_tiny_catalog():
@@ -142,10 +151,8 @@ def test_labeled_set_has_one_prompt_per_gated_description():
         "app-preview", "async-enrichment-silent-loss-outcome-states",
         "avfoundation-capture-delivery-watchdog", "release-inapp-vs-asc-whatsnew-surfaces",
         "swift6-mainactor-compile-fixes", "vision-barcode-cidetector-fallback",
-        "commit", "structured-output-adaptive-thinking-token-bloat", "linear-pick",
         "launchd-git-automation-self-heal", "swiftdata-cloudkit-production-schema",
         "swiftdata-cloudkit-model-rules", "swiftdata-rollback-attribute-restore",
-        "explain-branch",
     }
     assert not (gated - expected), f"no labeled prompt for: {sorted(gated - expected)}"
 

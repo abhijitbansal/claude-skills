@@ -79,7 +79,6 @@
     <a href="#flags">Flags</a>
     <a href="#capture">Snapshot a machine</a>
     <a href="#contribute">Round-trip a change</a>
-    <a href="#secondwind">Second Wind</a>
     <a href="#troubleshooting">Troubleshooting</a>
   </aside>
   <main id="main" class="doc-main">
@@ -132,8 +131,8 @@
         <div class="gitem"><h3><code>skills_schedule</code> <span class="idem">idempotent · macOS</span></h3><p>When <code>[schedule] skills_weekly_update</code> is true, render a launchd agent (<code>com.claude-skills.skills-update</code>, Sundays 10:00) into <code>$HOME/Library/LaunchAgents</code> and load it with <code>launchctl bootstrap</code>. The job runs <code>setup/skills-update.sh</code>, which updates the global npx skills whose skills.sh security audits are clean, holds flagged ones until you accept them in <code>~/.config/claude-skills/accepted-skill-audits.txt</code>, shows a notification when it fails or something new needs review, and logs the <code>~/.agents/.skill-lock.json</code> changes to <code>~/Library/Logs/claude-skills/skills-update.log</code>. An unchanged, already-loaded agent is left alone; a changed one is booted out, waited for, then bootstrapped again. Setting the flag to false (or removing <code>[schedule]</code>) unloads the agent and deletes its plist. Skipped on non-macOS; <code>--dry-run</code> writes nothing.</p></div>
         <div class="gitem"><h3><code>dotfiles</code> <span class="idem write">writes + backup</span></h3><p>Copy <code>templates/home-CLAUDE.md → $HOME/CLAUDE.md</code> and <code>templates/user-settings.json → $HOME/.claude/settings.json</code>. Existing files are backed up to <code>*.bak.&lt;timestamp&gt;</code> first.</p></div>
         <div class="gitem"><h3><code>guidelines</code> <span class="idem">additive merge</span></h3><p>Run <code>merge_guidelines.py</code>: extract the region between the <code>claude-skills:guidelines</code> markers in <code>CLAUDE.md</code>, and append only the <code>##</code> sections not already present (heading match is case- and number-insensitive). Targets <code>$HOME/CLAUDE.md</code>, the current repo, and any <code>--merge-claude-md &lt;path&gt;</code>.</p></div>
-        <div class="gitem"><h3><code>local_plugins</code> <span class="idem">idempotent</span></h3><p>Register this repo itself as a marketplace (<code>.claude-plugin/marketplace.json</code>) and install/update its own seven plugins (plus portable-artifacts, listed from its own repo).</p></div>
-        <div class="gitem"><h3><code>symlinks</code> <span class="idem">safe</span></h3><p>Remove stale links into the repo from the pre-plugin layout, then link <code>$HOME/.local/bin/claude-skills-contribute</code> and <code>$HOME/.local/bin/wind</code>. Never clobbers a foreign symlink or real file.</p></div>
+        <div class="gitem"><h3><code>local_plugins</code> <span class="idem">idempotent</span></h3><p>Register this repo itself as a marketplace (<code>.claude-plugin/marketplace.json</code>) and install/update its own three plugins (plus portable-artifacts, listed from its own repo).</p></div>
+        <div class="gitem"><h3><code>symlinks</code> <span class="idem">safe</span></h3><p>Remove stale links into the repo from the pre-plugin layout, then link <code>$HOME/.local/bin/claude-skills-contribute</code>. Never clobbers a foreign symlink or real file.</p></div>
       </div>
       <div class="callout"><span class="ti">Exit codes</span><code>0</code> clean · <code>1</code> a step failed · <code>2</code> warnings only (e.g. an unsupported version pin). The loop never aborts early: failures are tallied and reported by the <code>summary</code> step.</div>
     </section>
@@ -194,18 +193,9 @@
       <p style="margin-top:6px">Under the hood: <code>gh</code> auth check → switch to <code>main</code> and pull → new <code>contrib/&lt;slug&gt;</code> branch → capture state or scaffold a skill → run <b>bats + pytest + shellcheck</b> → commit → push → <code>gh pr create</code>. If validation fails, the branch is left for you to fix.</p>
     </section>
 
-    <!-- SECOND WIND -->
-    <section id="secondwind" class="doc-section">
-      <h2><span class="ix">07</span> Long runs survive the move: Second Wind</h2>
-      <p><code>setup.sh</code> links <code>wind</code> onto your PATH. It orchestrates long Claude Code runs across the 5-hour usage limit so a relocated workflow keeps going.</p>
-      <div class="code cmds"><div class="cl"><code class="ct">bash tools/second-wind/install.sh</code><button class="copy" data-copy="bash tools/second-wind/install.sh">copy</button></div><div class="cl"><code class="ct"><span class="k">wind</span> init      <span class="c"># pick repos, set permissions</span></code><button class="copy" data-copy="wind init">copy</button></div><div class="cl"><code class="ct"><span class="k">wind</span> up        <span class="c"># start a tmux session per repo</span></code><button class="copy" data-copy="wind up">copy</button></div><div class="cl"><code class="ct"><span class="k">wind</span> watch     <span class="c"># auto-resume when the limit resets</span></code><button class="copy" data-copy="wind watch">copy</button></div><div class="cl"><code class="ct"><span class="k">wind</span> dash      <span class="c"># live dashboard on 127.0.0.1:8787</span></code><button class="copy" data-copy="wind dash">copy</button></div></div>
-      <p style="margin-top:6px">Config search order: <code>./second-wind.json</code> → <code>~/.wind/config.json</code>. State (paused sessions, reset time) lives in <code>~/.wind/state.json</code>. The dashboard is localhost-only and gates writes behind a per-run token.</p>
-      <p style="margin-top:6px"><a href="features/second-wind.html">Read the Second Wind feature guide →</a> · <a href="second-wind/index.html">full CLI reference →</a></p>
-    </section>
-
     <!-- TROUBLESHOOTING -->
     <section id="troubleshooting" class="doc-section" style="border-bottom:none">
-      <h2><span class="ix">08</span> Troubleshooting</h2>
+      <h2><span class="ix">07</span> Troubleshooting</h2>
       <table class="tbl reveal">
         <tr><th>Symptom</th><th>Fix</th></tr>
         <tr><td><code>python3 too old</code></td><td>Need ≥ 3.11. On macOS: <code>brew install python@3.11</code>, then re-run.</td></tr>
@@ -226,21 +216,17 @@
       <div><b>claude-skills</b>A Claude Code plugin marketplace<br>by Abhijit Bansal.</div>
       <div>
         <b>Features</b>
-        <a href="features/second-wind.html">Second Wind</a>
         <a href="features/cache-clock.html">Cache Clock</a>
-        <a href="features/prompt-craft.html">prompt-craft</a>
         <a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a>
-        <a href="features/mods.html">Session mods</a>
+        <a href="features/mods.html">session-compass</a>
         <a href="features/ios-dev.html">ios-dev</a>
         <a href="features/core-workflow.html">core-workflow</a>
-        <a href="features/linear-pm.html">linear-pm</a>
       </div>
       <div>
         <b>Explore</b>
         <a href="catalog.html">Skills &amp; tools catalog</a>
         <a href="architecture.html">Architecture</a>
         <a href="machine-setup.html">Machine-setup runbook</a>
-        <a href="second-wind/index.html">Second Wind CLI guide</a>
       </div>
       <div>
         <b>Project</b>
@@ -251,7 +237,7 @@
     </div>
     <div class="foot-meta">
       <span class="lic">MIT licensed</span>
-      <span>7 plugins · 89 skills · 18 commands · 2 agents · 8 hooks · 1 CLI · 1 Copilot extension</span>
+      <span>3 plugins · 78 skills · 9 commands · 2 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS &amp; Ubuntu</span>
     </div>
   </div>

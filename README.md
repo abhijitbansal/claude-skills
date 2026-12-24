@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
 
-**Plugins and tools for the daily dev loop on Claude Code: iOS builds and releases, Linear project management, workflow helpers, overnight resume after usage limits, prompt craft, test results and session status.**
+**Plugins and tools for the daily dev loop on Claude Code: iOS builds and releases, workflow helpers, session status, and a prompt-cache guard for Copilot.**
 
 ## Plugins
 
@@ -13,14 +13,12 @@ Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**,
 | Plugin | What you get |
 | --- | --- |
 | `ios-dev` | The iOS feedback loop: a simulator build and screenshot delivered to your phone, device builds, TestFlight and App Store release automation. |
-| `linear-pm` | Linear project-management conventions and six `/linear-*` commands, including `/linear-pick` for autonomous issue pickup. |
-| `core-workflow` | Commit flow, skill contribution, a branch-cleanup command, the image-parser and web-researcher agents, and a shellcheck-on-edit hook. |
-| `second-wind` | A usage-limit-aware overnight orchestrator (the `wind` CLI plus a skill wrapper). |
-| `prompt-craft` | Turns a rough ask into a deterministic spec (`/improve-prompt`, `/plan`), with debug, refactor and review lenses and opt-in secret and format guardrails. |
-| `test-board` | A band above the prompt with passed, failed and skipped counts after every test run, next to the previous run of the same suite. |
+| `core-workflow` | Lesson capture (`/learn`), skill contribution, a branch-cleanup command, the image-parser and web-researcher agents, and a shellcheck-on-edit hook. |
 | `session-compass` | A timeline of each session (done, now, next, waiting on you) and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
 
-Beyond the plugins: a standalone `wind` CLI (`tools/second-wind`), a Copilot CLI cache guard (`tools/cache-clock`), and the companion `cartoon` project for token-lean CLI output.
+Beyond the plugins: a Copilot CLI cache guard (`tools/cache-clock`) and the companion `cartoon` project for token-lean CLI output.
+
+`linear-pm`, `prompt-craft`, `second-wind` (with the `wind` CLI) and `test-board` were retired in December 2026; their last versions are under the tag [`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12).
 
 ### Companion plugin: portable-artifacts
 
@@ -34,11 +32,8 @@ Beyond the plugins: a standalone `wind` CLI (`tools/second-wind`), a Copilot CLI
 Other agents: `npx skills add abhijitbansal/portable-artifacts --skill make-dashboard make-diagram make-explainer make-motion make-scene` (`npx skills` does not install sibling skills for you: `make-explainer` needs `make-diagram` and `make-dashboard` beside it, and `make-scene` needs them to lift a diagram or a chart, so name all five as shown), or clone the repo and run `node portable-artifacts/plugins/portable-artifacts/bin/install.mjs codex` (also `copilot`, `gemini`, `agents`). If you already added this marketplace, `portable-artifacts@claude-skills` still works: it resolves to the new repo. [Changelog](https://github.com/abhijitbansal/portable-artifacts/blob/main/plugins/portable-artifacts/CHANGELOG.md).
 
 **Feature guides:** [portable-artifacts](https://abhijitbansal.github.io/portable-artifacts/) (own site) ·
-[Second Wind](https://abhijitbansal.github.io/claude-skills/features/second-wind.html) ·
-[prompt-craft](https://abhijitbansal.github.io/claude-skills/features/prompt-craft.html) ·
-[session mods](https://abhijitbansal.github.io/claude-skills/features/mods.html) ·
+[session-compass](https://abhijitbansal.github.io/claude-skills/features/mods.html) ·
 [ios-dev](https://abhijitbansal.github.io/claude-skills/features/ios-dev.html) ·
-[linear-pm](https://abhijitbansal.github.io/claude-skills/features/linear-pm.html) ·
 [core-workflow](https://abhijitbansal.github.io/claude-skills/features/core-workflow.html)
 
 **Docs:** [Architecture](docs/architecture.md) ([visual](https://abhijitbansal.github.io/claude-skills/architecture.html)) ·
@@ -54,36 +49,12 @@ Inside any Claude Code session:
 ```
 /plugin marketplace add abhijitbansal/claude-skills
 /plugin install ios-dev@claude-skills
-/plugin install linear-pm@claude-skills
-/plugin install second-wind@claude-skills
 /plugin install core-workflow@claude-skills
-/plugin install prompt-craft@claude-skills
-/plugin install test-board@claude-skills
 /plugin install session-compass@claude-skills
 ```
 
 Install only what you need — each plugin is self-contained. Skills, slash commands,
 agents, and hooks register automatically on install.
-
-### Second Wind (standalone CLI)
-
-No plugin required. Needs Python 3.9+, tmux, and the Claude Code CLI.
-Includes an interactive `wind init` wizard and a live `wind dash` web dashboard.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/main/tools/second-wind/install.sh | sh
-
-exec $SHELL
-wind init     # interactive wizard: scans for repos, writes config
-wind up       # one tmux session per repo + the detached auto-resume watcher
-wind dash     # live localhost dashboard: status, pane tails, actions
-```
-
-`wind up` auto-spawns the watcher (detects the 5-hour limit, resumes after
-reset) in its own detached tmux session — `--no-watch` skips it.
-
-Full reference: [tools/second-wind/README.md](tools/second-wind/README.md) ·
-[visual explainer](docs/second-wind/index.html)
 
 ### Cache Clock (Copilot CLI and VS Code Copilot chat)
 
@@ -194,11 +165,11 @@ users can ignore them entirely; plugins never touch them.
 | Path | What |
 | --- | --- |
 | `.claude-plugin/` | marketplace manifest |
-| `plugins/` | the seven plugins (skills, commands, agents, hooks); portable-artifacts lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts) |
-| `tools/` | standalone CLIs (second-wind) and the Copilot CLI extension (cache-clock) |
+| `plugins/` | the three plugins (skills, commands, agents, hooks); portable-artifacts lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts) |
+| `tools/` | the Copilot CLI extension (cache-clock) |
 | `adapters/` | wire skills into non-Claude tools |
 | `setup/`, `templates/`, `claude-setup.toml` | personal machine seed |
-| `docs/` | architecture + catalog docs, design specs, implementation plans |
+| `docs/` | architecture + catalog docs, plans |
 | `tests/` | bats + pytest suites |
 
 ## Development
@@ -206,13 +177,12 @@ users can ignore them entirely; plugins never touch them.
 ```bash
 bats tests/bats/                                  # shell suites (setup, adapters, skills, manifests)
 uv tool run pytest tests/pytest -q                # TOML round-trip
-uv tool run pytest tools/second-wind/tests -q     # wind CLI
 (cd tools/cache-clock && node --test "test/*.test.mjs")   # cache-clock
 shellcheck setup/*.sh adapters/*.sh
 ```
 
 CI runs all of the above plus manifest validation on macOS and Ubuntu.
-Design history lives in [docs/superpowers/specs/](docs/superpowers/specs/).
+Older design specs and plans are under the tag [`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12/docs/superpowers).
 
 ## Contributing
 

@@ -106,7 +106,7 @@ EOF
   [ "$status" -eq 0 ]
   grep -q "claude plugin marketplace" "${MOCK_CALL_LOG}"
   grep -q "claude plugin install ios-dev@claude-skills" "${MOCK_CALL_LOG}"
-  grep -q "claude plugin install linear-pm@claude-skills" "${MOCK_CALL_LOG}"
+  grep -q "claude plugin install session-compass@claude-skills" "${MOCK_CALL_LOG}"
   grep -q "claude plugin install core-workflow@claude-skills" "${MOCK_CALL_LOG}"
 }
 
@@ -155,13 +155,6 @@ EOF
   [ -z "$(ls "${HOME}" "${HOME}/.claude" | grep '\.bak\.' || true)" ]
   [ "$(cat "${HOME}/CLAUDE.md")" = "old" ]
   [ "$(cat "${HOME}/.claude/settings.json")" = '{"old":true}' ]
-}
-
-@test "setup.sh symlinks step installs wind onto PATH" {
-  run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only symlinks
-  [ "$status" -eq 0 ]
-  [ -L "${HOME}/.local/bin/wind" ]
-  [ "$(readlink "${HOME}/.local/bin/wind")" = "$(cd "${CLAUDE_SKILLS_HOME}" && pwd)/tools/second-wind/wind.py" ]
 }
 
 @test "setup.sh symlinks step removes stale links into this repo" {

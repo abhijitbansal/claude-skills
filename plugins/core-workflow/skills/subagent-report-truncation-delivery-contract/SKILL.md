@@ -115,7 +115,5 @@ resend of the tail.
 
 - `core-workflow:subagent-buildverify-tool-grant-check` — the other way a
   dispatched agent silently fails to deliver: a missing tool grant.
-- `core-workflow:team` (the `/team` command) — when parallel agents are worth
-  it at all.
 - `superpowers:dispatching-parallel-agents` — dispatch prompts that should
   all carry the contract above.

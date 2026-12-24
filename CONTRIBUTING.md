@@ -14,8 +14,8 @@ any AGENTS.md-aware agent.
 
 | Path | What |
 | --- | --- |
-| `plugins/` | the seven plugins (`ios-dev`, `linear-pm`, `core-workflow`, `prompt-craft`, `second-wind`, `test-board`, `session-compass`) — most ship skills, commands, agents and hooks; `test-board` and `session-compass` are function-hook mods. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
-| `tools/` | standalone CLIs (`second-wind`) |
+| `plugins/` | the three plugins (`ios-dev`, `core-workflow`, `session-compass`) — most ship skills, commands, agents and hooks; `session-compass` is a function-hook mod. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
+| `tools/` | the Copilot CLI extension (`cache-clock`) |
 | `adapters/` | wire the skills into non-Claude tools |
 | `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (repo shape, inventory counts, subagent rules, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |
 | `setup/`, `templates/`, `claude-setup.toml` | the owner's personal machine seed — safe to ignore |
@@ -36,7 +36,6 @@ any AGENTS.md-aware agent.
 ```bash
 bats tests/bats/                              # shell suites
 uv tool run pytest tests/pytest -q            # TOML round-trip
-uv tool run pytest tools/second-wind/tests -q # wind CLI
 shellcheck setup/*.sh adapters/*.sh plugins/**/*.sh
 bash -n <any-changed-shell-script>            # quick syntax gate
 ```
