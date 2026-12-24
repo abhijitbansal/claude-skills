@@ -33,9 +33,9 @@ which claude-skills-contribute   # → ~/.local/bin/claude-skills-contribute
 claude plugin list               # the plugins from the manifest and from this repo
 ```
 
-End state: Claude Code installed and updated, the manifest's marketplaces registered, its plugins installed at user scope, this repo's own marketplace added from the checkout with the three plugins plus portable-artifacts (from its own repo) installed, npx-skills installed, `~/CLAUDE.md` and `~/.claude/settings.json` copied from `templates/` (a different existing file is backed up as `<name>.bak.<timestamp>` first; `--dry-run` only reports "would back up"), the shared behavioral guidelines merged into `~/CLAUDE.md`, and the `claude-skills-contribute` shim on PATH. The `symlinks` step also removes links in `~/.claude/{skills,agents,commands}` that point into this repo, left over from the pre-plugin layout.
+End state: Claude Code installed and updated, the manifest's marketplaces registered, its plugins installed at user scope, this repo's own marketplace added from the checkout with the three plugins plus portable-artifacts (from its own repo) installed, npx-skills installed, `~/.claude/settings.json` copied from `templates/` (a different existing file is backed up as `<name>.bak.<timestamp>` first; `--dry-run` only reports "would back up"), `~/.claude/CLAUDE.md` copied from `templates/` only when there is none, the shared behavioral guidelines merged into `~/.claude/CLAUDE.md`, and the `claude-skills-contribute` shim on PATH. The `symlinks` step also removes links in `~/.claude/{skills,agents,commands}` that point into this repo, left over from the pre-plugin layout.
 
-Which `CLAUDE.md` the setup writes, which plugins it enables, whether the self marketplace is a folder or a GitHub source, and the site wording are open owner decisions: see [`docs/decisions-pending.md`](docs/decisions-pending.md).
+Whether the self marketplace is a folder or a GitHub source and the site wording are open owner decisions: see [`docs/decisions-pending.md`](docs/decisions-pending.md).
 
 ### Flags
 
@@ -142,7 +142,7 @@ shellcheck setup/*.sh adapters/*.sh
         │                                            │
         ▼                                            ▼
   claude plugin install ...                   Live machine state
-  ~/CLAUDE.md, ~/.claude/settings.json        (settings.json,
+  ~/.claude/{CLAUDE.md,settings.json}         (settings.json,
   ~/.local/bin shims                           installed_plugins.json, …)
         │
         ▼

@@ -373,7 +373,13 @@ step_dotfiles() {
   user_settings="$(python3 -c "import json,sys; print(json.loads(sys.argv[1]).get('user_settings',''))" "${dotfiles_json}")"
 
   mkdir -p "${HOME}/.claude"
-  [[ -n "${home_md}" ]]       && install_one "${home_md}"       "${HOME}/CLAUDE.md"
+  # Claude Code reads ~/.claude/CLAUDE.md in every project. A live one is never copied over;
+  # the guidelines step only adds the sections it lacks.
+  if [[ -n "${home_md}" && -e "${HOME}/.claude/CLAUDE.md" ]]; then
+    info "kept ${HOME}/.claude/CLAUDE.md"
+  elif [[ -n "${home_md}" ]]; then
+    install_one "${home_md}" "${HOME}/.claude/CLAUDE.md"
+  fi
   [[ -n "${user_settings}" ]] && install_one "${user_settings}" "${HOME}/.claude/settings.json"
 }
 # _merge_into <source-claude-md> <target-claude-md>
@@ -395,7 +401,7 @@ step_guidelines() {
   [[ -f "${source}" ]] || { warn "no ${source}; skipping guideline merge"; return 0; }
 
   # Always: the machine-global file.
-  _merge_into "${source}" "${HOME}/CLAUDE.md"
+  _merge_into "${source}" "${HOME}/.claude/CLAUDE.md"
 
   # The repo the user invoked setup from, if it's a git repo other than this one.
   local cur_repo

@@ -19,31 +19,11 @@ were removed, so the test-board entry is gone from this list. The
 
 `setup/setup.sh` was fixed where the fix is mechanical: the self-marketplace
 check matches the name line exactly, and a `--dry-run` writes no backup. These
-four calls are the owner's. Until you pick, setup does what it did before.
+calls are the owner's. Until you pick, setup does what it did before.
 
-### Which CLAUDE.md the `dotfiles` and `guidelines` steps write
-
-The steps use `~/CLAUDE.md`. Claude Code reads `~/.claude/CLAUDE.md` for every
-project, and the owner's live file is that one.
-
-- **A (default, shipped):** keep `~/CLAUDE.md`. No behaviour change.
-- **B:** write `~/.claude/CLAUDE.md` and leave `~/CLAUDE.md` alone. Matches where
-  Claude Code looks; an existing file there gets the additive guideline merge
-  only, never a copy over it.
-
-### Which plugins a fresh machine enables
-
-`claude-setup.toml` lists the plugins the seed installs. A 2026-11 comparison
-found 19 plugin specs enabled on the owner's machine that the file does not
-list (measured by the mining pass, not re-run here), and the self-marketplace
-step installs all four plugins the marketplace lists.
-
-- **A (default, shipped):** the toml as it is; the self-marketplace step still
-  installs all four.
-- **B:** refresh the toml from a scrubbed `capture.sh` run, then trim it to the
-  set you want enabled.
-- **C:** install only what the toml names and make the self-marketplace step
-  respect it.
+**Resolved 2026-12-24 (PR #78):** two of the four were decided by the approved plan.
+Setup writes `~/.claude/CLAUDE.md` (never over an existing one), and
+`claude-setup.toml` lists the plugins and cleared skills enabled on the owner's Mac.
 
 ### Folder or GitHub source for this repo's own marketplace
 

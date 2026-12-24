@@ -14,7 +14,7 @@ bold "1/4  Dotfiles"
 # have ${HOME} rewritten to $HOME; both files are scanned for secret-like
 # values first, and any hit stops the capture before anything is written.
 python3 - "${HOME}/.claude/settings.json" "${REPO_ROOT}/templates/user-settings.json" \
-  "${HOME}/CLAUDE.md" "${REPO_ROOT}/templates/home-CLAUDE.md" <<'PY'
+  "${HOME}/.claude/CLAUDE.md" "${REPO_ROOT}/templates/home-CLAUDE.md" <<'PY'
 import json, os, re, sys
 
 settings_src, settings_out, md_src, md_out = sys.argv[1:5]
@@ -93,7 +93,7 @@ if os.path.isfile(settings_src):
 md = None
 if os.path.isfile(md_src):
     md = open(md_src).read()
-    scan_text("~/CLAUDE.md", md)
+    scan_text("~/.claude/CLAUDE.md", md)
 
 if hits:
     print("  ✗ capture stopped: secret-like values found; nothing written:", file=sys.stderr)

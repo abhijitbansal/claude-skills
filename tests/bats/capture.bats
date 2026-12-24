@@ -9,7 +9,7 @@ setup() {
   cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/known_marketplaces.json" "${HOME}/.claude/plugins/"
   cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/installed_plugins.json"  "${HOME}/.claude/plugins/"
   cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/skill-lock.json"         "${HOME}/.agents/.skill-lock.json"
-  cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/CLAUDE.md"               "${HOME}/CLAUDE.md"
+  cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/CLAUDE.md"               "${HOME}/.claude/CLAUDE.md"
   cp "${BATS_TEST_DIRNAME}/../fixtures/live-state/settings.json"           "${HOME}/.claude/settings.json"
   export CLAUDE_SKILLS_HOME="${TMP}/repo"
   mkdir -p "${CLAUDE_SKILLS_HOME}/templates"

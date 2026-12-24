@@ -145,7 +145,7 @@ bash ~/projects/claude-skills/setup/setup.sh
 Useful flags: `--dry-run`, `--only <step>`, `--skip-<step>`, `--merge-claude-md <path>`.
 Steps: `preflight claude marketplaces plugins skills skills_schedule dotfiles guidelines local_plugins symlinks`.
 
-The `guidelines` step evaluates the `CLAUDE.md` on the machine (`~/CLAUDE.md`) and on the
+The `guidelines` step evaluates the `CLAUDE.md` on the machine (`~/.claude/CLAUDE.md`) and on the
 repo you run setup from, then additively merges in any missing behavioral-guideline section
 from this repo's [`CLAUDE.md`](CLAUDE.md) (adapted from Andrej Karpathy's). It never clobbers
 your own content — sections already present are skipped. Point it at any other file with

@@ -7,10 +7,6 @@ name = "claude-plugins-official"
 repo = "anthropics/claude-plugins-official"
 
 [[marketplaces]]
-name = "claude-code-skills"
-repo = "alirezarezvani/claude-skills"
-
-[[marketplaces]]
 name = "caveman"
 repo = "JuliusBrussee/caveman"
 
@@ -18,61 +14,47 @@ repo = "JuliusBrussee/caveman"
 name = "cartoon"
 repo = "abhijitbansal/cartoon"
 
-# User-scope plugin installs.
+[[marketplaces]]
+name = "claude-code-filetree"
+repo = "data-goblin/claude-code-filetree"
+
+[[marketplaces]]
+name = "claude-code-mods"
+repo = "karanb192/claude-code-mods"
+
+[[marketplaces]]
+name = "claude-kit"
+repo = "johnnyvizz/claude-kit"
+
+[[marketplaces]]
+name = "impeccable"
+repo = "pbakaus/impeccable"
+
+[[marketplaces]]
+name = "scrolltide"
+repo = "scrolltide/ai-studio-skill"
+
+# User-scope plugin installs: the ones enabled on the owner's Mac on 2026-12-24.
+# This repo's own marketplace (local_plugins step) brings its plugins and portable-artifacts.
+# templates/user-settings.json enables the same list.
 [[plugins]]
-name = "claude-code-setup"
-marketplace = "claude-plugins-official"
+name = "ai-studio"
+marketplace = "scrolltide"
 
 [[plugins]]
-name = "engineering-advanced-skills"
-marketplace = "claude-code-skills"
+name = "cache-tax"
+marketplace = "claude-code-mods"
 
 [[plugins]]
-name = "engineering-skills"
-marketplace = "claude-code-skills"
+name = "cartoon"
+marketplace = "cartoon"
 
 [[plugins]]
-name = "huggingface-skills"
-marketplace = "claude-plugins-official"
+name = "caveman"
+marketplace = "caveman"
 
 [[plugins]]
-name = "linear"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "llm-wiki"
-marketplace = "claude-code-skills"
-
-[[plugins]]
-name = "mcp-server-dev"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "plugin-dev"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "pyright-lsp"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "qodo-skills"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "security-guidance"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "skill-creator"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "superpowers"
-marketplace = "claude-plugins-official"
-
-[[plugins]]
-name = "frontend-design"
+name = "claude-security"
 marketplace = "claude-plugins-official"
 
 [[plugins]]
@@ -80,41 +62,103 @@ name = "code-review"
 marketplace = "claude-plugins-official"
 
 [[plugins]]
-name = "claude-md-management"
+name = "context7"
 marketplace = "claude-plugins-official"
 
 [[plugins]]
-name = "caveman"
-marketplace = "caveman"
+name = "filetree"
+marketplace = "claude-code-filetree"
 
 [[plugins]]
-name = "cartoon"
-marketplace = "cartoon"
+name = "imessage"
+marketplace = "claude-plugins-official"
 
-# npx-skills entries.
+[[plugins]]
+name = "impeccable"
+marketplace = "impeccable"
+
+[[plugins]]
+name = "savvy-progress"
+marketplace = "claude-kit"
+
+[[plugins]]
+name = "superpowers"
+marketplace = "claude-plugins-official"
+
+[[plugins]]
+name = "swift-lsp"
+marketplace = "claude-plugins-official"
+
+# npx-skills entries. setup.sh installs these without reading their audits, so list only skills
+# whose skills.sh audits are clean or accepted (checked 2026-12-24). Left out for a flag:
+# find-skills, swift-concurrency, diagnosing-bugs, chrome-extensions, video-shotcraft.
 [[skills]]
-source = "vercel-labs/skills"
-name = "find-skills"
+source = "emilkowalski/skills"
+name = "animation-vocabulary"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "apple-design"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "emil-design-eng"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "find-animation-opportunities"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "improve-animations"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "pick-ui-library"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "review-animations"
+
+[[skills]]
+source = "emilkowalski/skills"
+name = "write-swift"
+
+[[skills]]
+source = "mattpocock/skills"
+name = "ask-matt"
+
+[[skills]]
+source = "mattpocock/skills"
+name = "claude-handoff"
+
+[[skills]]
+source = "mattpocock/skills"
+name = "codebase-design"
+
+[[skills]]
+source = "mattpocock/skills"
+name = "setup-matt-pocock-skills"
+
+[[skills]]
+source = "mankidev/antialgorithm"
+name = "antialgorithm"
+
+[[skills]]
+source = "astrolicious/agent-skills"
+name = "astro"
 
 [[skills]]
 source = "remotion-dev/skills"
 name = "remotion-best-practices"
 
 [[skills]]
-source = "avdlee/swift-concurrency-agent-skill"
-name = "swift-concurrency"
+source = "twostraws/Swift-Testing-Agent-Skill"
+name = "swift-testing-pro"
 
 [[skills]]
 source = "avdlee/swiftui-agent-skill"
 name = "swiftui-expert-skill"
-
-[[skills]]
-source = "avdlee/xcode-build-optimization-agent-skill"
-name = "xcode-build-fixer"
-
-[[skills]]
-source = "abhijitbansal/cartoon"
-name = "cartoon"
 
 # Weekly launchd job (Sunday 10:00) that updates npx skills whose
 # skills.sh audits are clean or accepted in
