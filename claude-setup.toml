@@ -113,14 +113,12 @@ source = "avdlee/xcode-build-optimization-agent-skill"
 name = "xcode-build-fixer"
 
 [[skills]]
-source = "zyuapp/agent-skills"
-name = "xcodegen-cli"
-
-[[skills]]
 source = "abhijitbansal/cartoon"
 name = "cartoon"
 
-# Weekly launchd job (Sunday 10:00) that runs `npx skills update -g -y`.
+# Weekly launchd job (Sunday 10:00) that updates npx skills whose
+# skills.sh audits are clean or accepted in
+# ~/.config/claude-skills/accepted-skill-audits.txt.
 # macOS only. Set false (or remove this table) and the next setup run unloads
 # the agent and deletes its plist.
 [schedule]

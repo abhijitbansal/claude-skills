@@ -64,6 +64,16 @@ EOF
   grep -q "npx -y skills add" "${MOCK_CALL_LOG}"
 }
 
+@test "setup.sh skills step never updates without the audit gate, nor re-adds an installed skill" {
+  mkdir -p "${HOME}/.agents/skills/find-skills"
+  CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" SKILLS_NPX="${BATS_TEST_DIRNAME}/mocks/npx" \
+    run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only skills
+  [ "$status" -eq 0 ]
+  grep -q "npx -y skills check -g --json" "${MOCK_CALL_LOG}"
+  [ "$(grep -c "skills update" "${MOCK_CALL_LOG}")" -eq 0 ]
+  [ "$(grep -c "@find-skills" "${MOCK_CALL_LOG}")" -eq 0 ]
+}
+
 @test "setup.sh --only dotfiles copies templates with backup" {
   echo "old" > "${HOME}/CLAUDE.md"
   mkdir -p "${HOME}/.claude"

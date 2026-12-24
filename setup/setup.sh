@@ -161,12 +161,18 @@ for e in json.loads(sys.argv[1]):
     print(e['source'] + '@' + e['name'])
 " "${entries}" \
     | while IFS= read -r spec; do
+      # An add reinstalls the latest version, so leave updates to the audited job below.
+      if [[ -e "${HOME}/.agents/skills/${spec##*@}" ]]; then
+        info "npx skill ${spec}: already installed"
+        continue
+      fi
       info "npx skill: ${spec}"
       [[ "${DRY_RUN}" -eq 1 ]] || npx -y skills add "${spec}" -g -y || warn "skills add ${spec} failed"
     done
-  [[ "${DRY_RUN}" -eq 1 ]] || npx -y skills update -g -y 2>/dev/null || true
+  [[ "${DRY_RUN}" -eq 1 ]] || bash "${SCRIPT_DIR}/skills-update.sh" \
+    || warn "skills update failed; see ~/Library/Logs/claude-skills/skills-update.log"
 }
-# Weekly launchd job that runs setup/skills-update.sh (npx skills update -g -y).
+# Weekly launchd job that runs setup/skills-update.sh (updates audited npx skills).
 # Gated by [schedule] skills_weekly_update in the TOML; macOS only.
 SKILLS_UPDATE_LABEL="com.claude-skills.skills-update"
 _launchctl() { "${LAUNCHCTL:-launchctl}" "$@"; }
