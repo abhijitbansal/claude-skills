@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import type { Artifact, SessionRecord } from '../types'
-import { bandView, formatBand, fullLines, goalKey, hintLabel, tally } from './band'
+import { bandView, formatBand, fullLines, goalKey, hintLabel } from './band'
 import { capture } from './capture'
 import { PANE_ID, paneView, type Tab } from './pane'
 import { addPromptRow, endTurn, statusReply } from './timeline'
@@ -170,18 +170,6 @@ export async function locate($: EngineInterface, prev?: Where, startCwd?: string
   return { repo, worktree, branch }
 }
 
-// Test Board's latest runs, when Test Board is installed (U14 decides whether
-// this read needs a `dependencies` entry). Never throws.
-export async function readTestBoard($: EngineInterface): Promise<unknown[] | undefined> {
-  try {
-    const held = await $.state.get({ plugin: 'test-board', key: 'latest' } as never)
-    const value = (held as { value?: unknown }).value
-    return Array.isArray(value) ? value : undefined
-  } catch {
-    return undefined
-  }
-}
-
 // The model supplies the input; a field of the wrong type counts as left out.
 function parseStatus(input: Record<string, unknown>): StatusInput {
   const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
@@ -337,7 +325,7 @@ export const register: Register = on => {
     if (e.props.hasSurvey || rec === null) return next(e)
     if ((await read($, hidden)) === goalKey(rec)) return next(e)
     const columns = e.props.bodyColumns
-    const line = formatBand(rec, tally(await readTestBoard($)), columns)
+    const line = formatBand(rec, columns)
     const controls = {
       isOpen: await read($, expanded),
       full: fullLines(rec),
@@ -383,9 +371,8 @@ export const register: Register = on => {
           return []
         })
       : []
-    const tests = shown === 'this' ? tally(await readTestBoard($)) : undefined
     return paneView($.ui.resolve(e), {
-      tab: shown, rec, others, isOthersUnreadable, tests, now: await $.clock.now(), columns: e.props.bodyColumns,
+      tab: shown, rec, others, isOthersUnreadable, now: await $.clock.now(), columns: e.props.bodyColumns,
       isEarlierOpen: await read($, earlier),
     }, {
       onTab: next => { update($, tab, () => next).catch(err => logPane($, 'tab change', err)) },

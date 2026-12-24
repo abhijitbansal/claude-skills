@@ -12,7 +12,7 @@ Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mod
 ### Compass band
 
 Up to two lines above the prompt:
-`repo · worktree (branch) · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts · tests`.
+`repo · worktree (branch) · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts`.
 `Now` is the current plan step, or `step` with no plan. `Next` is the following plan
 step, or `next` with no plan or no following step.
 
@@ -39,23 +39,10 @@ step, or `next` with no plan or no following step.
   and an expanded band are kept for this session only: they are not stored, so they do
   not carry into another session.
 - With no goal set, it shows your first prompt dimmed and `(no goal set)`.
-- `tests` appears when [test-board](../test-board) is installed and has recent runs. It
-  clears when those runs leave test-board 60 minutes after they finished; closing the
-  test-board band with `✕` leaves it up. A run test-board restored from history at
-  session start is not counted.
-- With failing tests, `tests N ✓ M ✗` moves to the front of line one so the failed count
-  survives any terminal width.
-- Narrow terminals drop the artifact count, then `tests`, then shorten the worktree path;
-  only when the goal still does not fit on one line does the band take a second line.
+- Narrow terminals drop the artifact count, then shorten the worktree path; only when
+  the goal still does not fit on one line does the band take a second line.
   Widths are counted in terminal cells, so wide characters cannot overflow a line.
 - Outside a branch (no branch name) the `(branch)` part is left out.
-- Runs with a tool error, an interruption, a reported nonzero exit, incomplete output,
-  or unavailable/invalid/conflicting counts carry a warning. Failed tests already show
-  in the `✗` count, an unknown command status is the normal case for a live run, and
-  restored history is not trouble, so none of those warn. Counts are
-  summed separately; malformed counts do not contribute. The warning count is
-  placed first so dropping optional segments cannot hide it on narrow terminals.
-  The `/compass` pane also shows the warnings; Test Board provides the details.
 
 ### `/compass` pane
 
@@ -66,7 +53,7 @@ band (above); any other argument is refused with the accepted list.
 tree, say): the host shows one pane at a time.
 
 - **This session** tab: repo, worktree and branch; goal; plan position; how long ago
-  the status was set; Test Board's pass/fail tally; then the timeline:
+  the status was set; then the timeline:
   - **Done**: the newest 8 history rows (`▸ N earlier` unfolds the rest, up to 30
     kept), each with the commits, pushes, PRs and files made while it ran.
   - **Now**, with how long it has run and the current `step`.
@@ -151,7 +138,7 @@ are dropped.
 ## Data
 
 Records live in the plugin's local store. Nothing leaves the machine and the plugin
-makes no model calls. It reads Test Board's latest runs when Test Board is installed.
+makes no model calls.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
 subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
 reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history

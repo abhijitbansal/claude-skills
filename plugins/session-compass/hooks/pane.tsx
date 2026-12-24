@@ -1,6 +1,5 @@
 import type { EngineInterface } from 'claude-code'
 import type { Artifact, SessionRecord } from '../types'
-import type { Tally } from './band'
 import { ago, basename, truncate } from './record'
 import { timelineView } from './timeline-view'
 import { statusBehind } from './timeline'
@@ -16,7 +15,6 @@ export type PaneData = {
   rec: SessionRecord | null
   others: readonly SessionRecord[]
   isOthersUnreadable: boolean
-  tests: Tally | undefined
   now: number
   columns: number
   isEarlierOpen: boolean
@@ -101,7 +99,6 @@ export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActio
     return <Box flexDirection="column">{tabs}<Text dimColor>No record for this session yet.</Text></Box>
   }
   const status = rec.statusAt === undefined ? 'status never set' : `status set ${ago(d.now, rec.statusAt)}`
-  const warnings = d.tests?.warnings ?? 0
   const kinds = KINDS.filter(k => rec.artifacts.some(a => a.kind === k))
   const behind = statusBehind(rec)
   const progress = planProgress(rec)
@@ -113,8 +110,6 @@ export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActio
       {progress !== undefined && <Text>{progress}</Text>}
       <Text dimColor>{status}</Text>
       {behind !== undefined && <Text>{behind}</Text>}
-      {d.tests !== undefined && <Text>{`Tests: ${d.tests.passed} ✓ ${d.tests.failed} ✗`}</Text>}
-      {warnings > 0 && <Text>{`Tests: ${warnings} warning${warnings === 1 ? '' : 's'}; see Test Board for details`}</Text>}
       {timelineView({ Box, Text, Button }, {
         rec, isEarlierOpen: d.isEarlierOpen, now: d.now, columns: d.columns,
       }, act.onToggleEarlier)}
