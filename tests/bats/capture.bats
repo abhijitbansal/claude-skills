@@ -75,9 +75,9 @@ expect_capture_stops_on_env() {
   expect_capture_stops_on_env SOME_SETTING "sk-proj-$(printf 'a%.0s' {1..40})"
 }
 
-@test "capture.sh stops on a Bearer token inside a hook command" {
+@test "capture.sh stops on a Bearer token inside a permission rule" {
   tok="$(printf 'b%.0s' {1..24})"
-  printf '{"hooks": {"PostToolUse": [{"hooks": [{"type": "command", "command": "curl -H \\"Authorization: Bearer %s\\" https://x.invalid"}]}]}}\n' "${tok}" > "${HOME}/.claude/settings.json"
+  printf '{"permissions": {"allow": ["Bash(curl -H \\"Authorization: Bearer %s\\" https://x.invalid)"]}}\n' "${tok}" > "${HOME}/.claude/settings.json"
   run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
   [ "$status" -ne 0 ]
   [[ "$output" == *"bearer-token"* ]] || false
@@ -100,6 +100,8 @@ expect_capture_stops_on_env() {
   cat > "${HOME}/.claude/settings.json" <<EOF
 {
   "statusLine": {"type": "command", "command": "bash ${HOME}/.claude/hooks/status.sh"},
+  "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "/opt/only-here"}]}]},
+  "permissions": {"allow": ["Read(${HOME}/notes/**)"], "additionalDirectories": ["/work/client-project"]},
   "apiKeyHelper": "${HOME}/bin/print-key",
   "effortLevel": "max"
 }
@@ -107,7 +109,9 @@ EOF
   run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
   [ "$status" -eq 0 ]
   out="${CLAUDE_SKILLS_HOME}/templates/user-settings.json"
-  grep -qF 'bash $HOME/.claude/hooks/status.sh' "${out}"
+  grep -qF 'Read($HOME/notes/**)' "${out}"
+  # Scripts and folders only this machine has; a folder can also name a private project.
+  ! grep -qE 'statusLine|only-here|client-project' "${out}" || false
   ! grep -qF "${HOME}" "${out}" || false
   ! grep -q apiKeyHelper "${out}" || false
   grep -q '"effortLevel": "max"' "${out}"
@@ -118,16 +122,16 @@ EOF
   echo '{"plugins": [{"name": "mine"}]}' > "${CLAUDE_SKILLS_HOME}/.claude-plugin/marketplace.json"
   cat > "${HOME}/.claude/plugins/known_marketplaces.json" <<EOF
 {"alpha": {"source": {"source": "github", "repo": "owner/alpha"}},
- "self": {"source": {"source": "github", "repo": "owner/self"}},
+ "claude-skills": {"source": {"source": "github", "repo": "owner/self"}},
  "unused": {"source": {"source": "github", "repo": "owner/unused"}},
  "local": {"source": {"source": "directory", "path": "/x"}}}
 EOF
   cat > "${HOME}/.claude/plugins/installed_plugins.json" <<EOF
 {"plugins": {"p1@alpha": [{"scope": "user"}], "off@alpha": [{"scope": "user"}],
- "mine@self": [{"scope": "user"}], "here@local": [{"scope": "user"}]}}
+ "mine@claude-skills": [{"scope": "user"}], "retired@claude-skills": [{"scope": "user"}], "here@local": [{"scope": "user"}]}}
 EOF
   cat > "${HOME}/.claude/settings.json" <<EOF
-{"enabledPlugins": {"p1@alpha": true, "off@alpha": false, "mine@self": true, "here@local": true, "gone@alpha": true},
+{"enabledPlugins": {"p1@alpha": true, "off@alpha": false, "mine@claude-skills": true, "here@local": true, "gone@alpha": true},
  "extraKnownMarketplaces": {"alpha": {"source": {}}, "local": {"source": {}}}}
 EOF
   run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
@@ -136,7 +140,7 @@ EOF
   [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${toml}" plugins | jq -r '.[].name')" = "p1" ]
   [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${toml}" marketplaces | jq -r '.[].name')" = "alpha" ]
   settings="${CLAUDE_SKILLS_HOME}/templates/user-settings.json"
-  [ "$(jq -c .enabledPlugins "${settings}")" = '{"p1@alpha":true,"mine@self":true}' ]
+  [ "$(jq -c .enabledPlugins "${settings}")" = '{"p1@alpha":true,"mine@claude-skills":true}' ]
   [ "$(jq -c '.extraKnownMarketplaces | keys' "${settings}")" = '["alpha"]' ]
 }
 
@@ -146,4 +150,16 @@ EOF
   [ "$status" -eq 0 ]
   out_has "find-skills"
   [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${CLAUDE_SKILLS_HOME}/claude-setup.toml" skills)" = "[]" ]
+}
+
+@test "capture.sh keeps this repo's plugins enabled when setup added it as a folder" {
+  mkdir -p "${CLAUDE_SKILLS_HOME}/.claude-plugin"
+  echo '{"plugins": [{"name": "mine"}, {"name": "other"}]}' > "${CLAUDE_SKILLS_HOME}/.claude-plugin/marketplace.json"
+  echo '{"claude-skills": {"source": {"source": "directory", "path": "/x"}}}' > "${HOME}/.claude/plugins/known_marketplaces.json"
+  echo '{"plugins": {"mine@claude-skills": [{"scope": "user"}]}}' > "${HOME}/.claude/plugins/installed_plugins.json"
+  echo '{"enabledPlugins": {"mine@claude-skills": true}}' > "${HOME}/.claude/settings.json"
+  run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
+  [ "$status" -eq 0 ]
+  [ "$(jq -c .enabledPlugins "${CLAUDE_SKILLS_HOME}/templates/user-settings.json")" = '{"mine@claude-skills":true,"other@claude-skills":true}' ]
+  [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${CLAUDE_SKILLS_HOME}/claude-setup.toml" plugins)" = "[]" ]
 }

@@ -10,7 +10,7 @@ source "${SCRIPT_DIR}/_lib.sh"
 TOML="${REPO_ROOT}/claude-setup.toml"
 
 # What setup can install again: enabled user-scope plugins from a GitHub marketplace. This repo's
-# own come from setup's local_plugins step, so only the settings template names them.
+# own come from setup's local_plugins step, so only the settings template names them, all of them.
 KEPT="$(python3 - "${HOME}/.claude" "${REPO_ROOT}/.claude-plugin/marketplace.json" <<'PY'
 import json, os, sys
 home, manifest = sys.argv[1:3]
@@ -19,14 +19,15 @@ def load(path):
 enabled = load(f"{home}/settings.json").get("enabledPlugins", {})
 repos = {name: m["source"]["repo"] for name, m in load(f"{home}/plugins/known_marketplaces.json").items()
          if m.get("source", {}).get("source") == "github" and m["source"].get("repo")}
-own = {p["name"] for p in load(manifest).get("plugins", [])}
-plugins, mine = [], []
+own = [p["name"] for p in load(manifest).get("plugins", [])]
+plugins = []
 for full, scopes in sorted(load(f"{home}/plugins/installed_plugins.json").get("plugins", {}).items()):
     name, _, market = full.partition("@")
-    if market in repos and enabled.get(full, True) and any(s.get("scope") == "user" for s in scopes):
-        (mine if name in own else plugins).append({"name": name, "marketplace": market})
+    if name not in own and market != "claude-skills" and market in repos \
+            and enabled.get(full, True) and any(s.get("scope") == "user" for s in scopes):
+        plugins.append({"name": name, "marketplace": market})
 used = {p["marketplace"] for p in plugins}
-print(json.dumps({"plugins": plugins, "own": mine,
+print(json.dumps({"plugins": plugins, "own": own,
                   "marketplaces": [{"name": n, "repo": r} for n, r in sorted(repos.items()) if n in used]}))
 PY
 )"
@@ -43,8 +44,9 @@ settings_src, settings_out = sys.argv[1:3]
 kept = json.loads(sys.argv[3])
 home = os.environ["HOME"].rstrip("/")
 
+# hooks and statusLine stay out: they run scripts only this machine has.
 ALLOWED_KEYS = {
-    "env", "permissions", "hooks", "statusLine", "enabledPlugins",
+    "env", "permissions", "enabledPlugins",
     "extraKnownMarketplaces", "model", "advisorModel", "effortLevel",
     "alwaysThinkingEnabled", "outputStyle", "includeGitInstructions",
     "awaySummaryEnabled", "autoUpdatesChannel", "tui", "showThinkingSummaries",
@@ -110,9 +112,13 @@ if os.path.isfile(settings_src):
     raw = json.load(open(settings_src))
     dropped = sorted(k for k in raw if k not in ALLOWED_KEYS)
     settings = normalise({k: v for k, v in raw.items() if k in ALLOWED_KEYS})
+    # These folders exist only here, and their names can be private.
+    if isinstance(settings.get("permissions"), dict):
+        settings["permissions"].pop("additionalDirectories", None)
     if "enabledPlugins" in settings:
-        names = {f"{p['name']}@{p['marketplace']}" for p in kept["plugins"] + kept["own"]}
-        settings["enabledPlugins"] = {k: v for k, v in settings["enabledPlugins"].items() if k in names}
+        names = [f"{p['name']}@{p['marketplace']}" for p in kept["plugins"]]
+        names += [f"{name}@claude-skills" for name in kept["own"]]
+        settings["enabledPlugins"] = {name: True for name in names}
     if "extraKnownMarketplaces" in settings:
         names = {m["name"] for m in kept["marketplaces"]}
         settings["extraKnownMarketplaces"] = {
