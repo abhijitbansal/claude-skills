@@ -1,6 +1,7 @@
 import type { EngineInterface, RenderElement } from 'claude-code'
-import type { SessionRecord } from '../types'
+import type { OpenPr, SessionRecord } from '../types'
 import { cellWidth, sliceCells } from './cells'
+import { prLabel } from './pr'
 import { basename } from './record'
 import { nextText, nowText, position, statusBehind } from './timeline'
 
@@ -94,7 +95,7 @@ function goalText(rec: SessionRecord): string {
 }
 
 // Every field in full, one row each: what the expanded band shows. Nothing is shortened here.
-export function fullLines(rec: SessionRecord): string[] {
+export function fullLines(rec: SessionRecord, pr?: OpenPr): string[] {
   const behind = statusBehind(rec)
   const done = (rec.log ?? []).filter(row => row.endedAt !== undefined).slice(-DONE_ROWS_IN_FULL)
   const now = nowText(rec)
@@ -102,6 +103,7 @@ export function fullLines(rec: SessionRecord): string[] {
   return [
     `${rec.repo} · ${rec.worktree} (${rec.branch})`,
     goalText(rec),
+    ...(pr !== undefined ? [`${prLabel(pr)} · ${pr.url}`] : []),
     ...(behind !== undefined ? [behind] : []),
     ...done.map(row => `✓ ${row.title}`),
     ...(now !== undefined ? [`Now: ${now}`] : []),
@@ -156,14 +158,16 @@ function splitBand(rec: SessionRecord, head: string, columns: number, isDim: boo
 
 const lastTwo = (path: string): string => path.split('/').filter(Boolean).slice(-2).join('/')
 
-export function formatBand(rec: SessionRecord, bodyColumns: number): BandLine {
+export function formatBand(rec: SessionRecord, bodyColumns: number, pr?: OpenPr): BandLine {
   const columns = safeColumns(bodyColumns)
   const isDim = rec.goal === undefined
   const goal = goalText(rec)
   const key = facts(rec)
   const count = rec.artifacts.length
   const artifacts = `${count} artifact${count === 1 ? '' : 's'}`
-  const where = (wt: string): string => (rec.branch === '' ? `${rec.repo} · ${wt}` : `${rec.repo} · ${wt} (${rec.branch})`)
+  // The pull request belongs to the branch, so it stays beside it on line one.
+  const where = (wt: string): string =>
+    `${rec.repo} · ${wt}${rec.branch === '' ? '' : ` (${rec.branch})`}${pr === undefined ? '' : ` · ${prLabel(pr)}`}`
   const attempts = [
     { wt: lastTwo(rec.worktree), hasArtifacts: true },
     { wt: lastTwo(rec.worktree), hasArtifacts: false },

@@ -4,7 +4,7 @@ A Claude Code mod. See what a session has done, what it is doing, what comes nex
 what is waiting on you, without scrolling back or asking.
 
 ```
-Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mods · 4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
+Cubby · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: Ship the session mods · 4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
 ```
 
 ## What it adds
@@ -12,7 +12,7 @@ Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mod
 ### Compass band
 
 Up to two lines above the prompt:
-`repo · worktree (branch) · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts`.
+`repo · worktree (branch) · PR · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts`.
 `Now` is the current plan step, or `step` with no plan. `Next` is the following plan
 step, or `next` with no plan or no following step.
 
@@ -26,11 +26,20 @@ step, or `next` with no plan or no following step.
   you, Now and Next, shortening Now, then Waiting, then Next. From 100 columns up all
   of them stay visible, though a very long repo or branch name can push the goal off
   line one. Cuts end in `…`.
+- **Open pull request.** When the branch has one, the band names it after the branch with what
+  decides its next move: `draft`, `has conflicts`, `changes requested`, `checks failing`,
+  `checks running`, `needs review`, `ready to merge`, or `open` while no check has reported.
+  It shows for a pull request made in any session or on the web, and goes away once merged or
+  closed. It is looked up at the start, after a push or a `gh pr` command, after a turn (at most
+  once a minute), and once a minute for up to an hour while checks run. A worktree with no branch
+  checked out uses the pushed branch at its HEAD, else the one it last pushed to. Needs the `gh`
+  CLI, signed in, and a remote named `origin`; without them nothing is shown. Pull requests from
+  a fork are not shown.
 - **Status behind.** After a pull request, or 3 commits, with no `compass_status` call,
   the band and pane say `status behind` and the pane dims Now, Next and Waiting.
 - **Full text.** When line two is cut, it ends in `▸ /compass more` (`▸ more` on narrow
   terminals; nothing under 24 columns). Press it, or type `/compass more`, to show the
-  repo, worktree, branch, goal, the newest 5 done steps, Now, Next and every waiting
+  repo, worktree, branch, goal, pull request with its URL, the newest 5 done steps, Now, Next and every waiting
   item, wrapped and unshortened. Press `▾ fold` or type `/compass more` again to fold
   it. `/compass more` works even when nothing is cut. An expanded band
   taller than the space above the prompt scrolls: focus it with ctrl+x tab.
@@ -52,7 +61,8 @@ band (above); any other argument is refused with the accepted list.
 `/compass` asks for a 50-column pane. It is a tab beside any other open pane (a file
 tree, say): the host shows one pane at a time.
 
-- **This session** tab: repo, worktree and branch; goal; plan position; how long ago
+- **This session** tab: repo, worktree and branch; goal; the open pull request (press it to
+  copy its URL); plan position; how long ago
   the status was set; then the timeline:
   - **Done**: the newest 8 history rows (`▸ N earlier` unfolds the rest, up to 30
     kept), each with the commits, pushes, PRs and files made while it ran.
@@ -137,8 +147,9 @@ are dropped.
 
 ## Data
 
-Records live in the plugin's local store. Nothing leaves the machine and the plugin
-makes no model calls.
+Records live in the plugin's local store and the plugin makes no model calls. One thing
+leaves the machine: `gh pr list` asks GitHub for the open pull request of the current branch,
+only for a branch that was already pushed. The answer is not stored.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
 subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
 reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history

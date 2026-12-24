@@ -11,7 +11,10 @@ export type World = {
   id: string
   turns: number
   repoRoot: string | null
+  // stdout by arguments, for git and gh alike; anything missing fails.
   git: Record<string, string>
+  ran: string[][]
+  isGhHanging: boolean
   copied: string[]
   opened: string[]
   openedColumns: (number | undefined)[]
@@ -47,6 +50,8 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
     turns: 0,
     repoRoot: '/Users/me/projects/cubby',
     git: { 'rev-parse --show-toplevel': `${WT}\n`, 'rev-parse --abbrev-ref HEAD': 'feature/scan\n' },
+    ran: [],
+    isGhHanging: false,
     copied: [],
     opened: [],
     openedColumns: [],
@@ -71,7 +76,9 @@ export function startWorld(on: On, over: Partial<World> = {}, seed: Record<strin
   on('session.repo', () => ({
     value: world.repoRoot === null ? null : { root: world.repoRoot, remote: null, internal: false, name: null },
   }))
-  on('process.run', (_$, e) => {
+  on('process.run', async (_$, e) => {
+    world.ran.push([...e.argv])
+    if (world.isGhHanging && e.argv[0] === 'gh') await new Promise(() => undefined)
     const out = world.git[e.argv.slice(1).join(' ')]
     return out === undefined
       ? { deny: 'no such command in this test' }
