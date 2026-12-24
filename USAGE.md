@@ -12,7 +12,7 @@ Single-source dev environment seed. Cloned on every machine, referenced by every
 - **`tools/`** — `cache-clock` (a Copilot CLI extension).
 - **`adapters/install.sh`** — links plugin skills into Codex, Copilot CLI and `AGENTS.md`-aware tools.
 - **`templates/`** — `home-CLAUDE.md`, `user-settings.json`, `app.yml.example`, `skill.md.example`: sources for the `setup.sh` dotfile copy and for `contribute.sh` scaffolding.
-- **`tests/bats/`, `tests/pytest/`** — the suites CI runs on macOS and Ubuntu.
+- **`tests/bats/`, `tests/pytest/`** — the suites CI runs on macOS and Ubuntu (a docs-only PR skips them on macOS: `scripts/docs_only.py`).
 - **`docs/`** — architecture and catalog pages, plans. `site/` is the public landing page.
 
 ## Bootstrap a fresh machine
