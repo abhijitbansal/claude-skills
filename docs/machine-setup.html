@@ -142,9 +142,9 @@
       <h2><span class="ix">03</span> The manifest: <code>claude-setup.toml</code></h2>
       <p>One declarative file is the source of truth. <code>parse_toml.py</code> reads it for <code>setup.sh</code>; <code>write_toml.py</code> rewrites it (preserving comments) for <code>capture.sh</code>.</p>
       <div class="inv reveal">
-        <div class="row"><span class="nm">[[marketplaces]]</span><span class="dc"><b>×8</b>: git sources to register (official + community)</span></div>
-        <div class="row"><span class="nm">[[plugins]]</span><span class="dc"><b>×13</b>: user-scope plugin installs, each <code>name</code> + <code>marketplace</code></span></div>
-        <div class="row"><span class="nm">[[skills]]</span><span class="dc"><b>×17</b>: npx-installed skills, each <code>source</code> + <code>name</code></span></div>
+        <div class="row"><span class="nm">[[marketplaces]]</span><span class="dc">Git sources to register (official + community)</span></div>
+        <div class="row"><span class="nm">[[plugins]]</span><span class="dc">User-scope plugin installs, each <code>name</code> + <code>marketplace</code></span></div>
+        <div class="row"><span class="nm">[[skills]]</span><span class="dc">Npx-installed skills, each <code>source</code> + <code>name</code></span></div>
         <div class="row"><span class="nm">[schedule]</span><span class="dc"><b>table</b>: <code>skills_weekly_update</code> (bool), installs the weekly launchd skills update on macOS</span></div>
         <div class="row"><span class="nm">[dotfiles]</span><span class="dc"><b>table</b>: <code>home_claude_md</code>, <code>user_settings</code> → template paths</span></div>
         <div class="row"><span class="nm">[meta]</span><span class="dc"><b>v1</b>: <code>schema_version</code>, rejected if unknown, which leaves room to change the format later</span></div>
@@ -171,7 +171,7 @@
       <p>The reverse direction. Run it on a well-configured machine to fold its live state back into the TOML and templates, then commit.</p>
       <div class="grid cols-2">
         <div class="card reveal"><h3>Four sources it reads</h3><ul>
-          <li><span class="srcnum">1</span> <code>$HOME/.claude/CLAUDE.md</code> + <code>settings.json</code> → <code>templates/</code> &amp; <code>[dotfiles]</code></li>
+          <li><span class="srcnum">1</span> <code>~/.claude/settings.json</code> → <code>templates/user-settings.json</code>, allowlisted keys only; your <code>CLAUDE.md</code> is never read</li>
           <li><span class="srcnum">2</span> <code>~/.claude/plugins/known_marketplaces.json</code> → <code>[[marketplaces]]</code></li>
           <li><span class="srcnum">3</span> <code>~/.claude/plugins/installed_plugins.json</code> → <code>[[plugins]]</code></li>
           <li><span class="srcnum">4</span> <code>~/.agents/.skill-lock.json</code> → <code>[[skills]]</code></li>

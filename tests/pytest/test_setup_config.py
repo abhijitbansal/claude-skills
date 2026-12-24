@@ -1,6 +1,5 @@
-"""claude-setup.toml, templates/user-settings.json and the page that counts them agree."""
+"""claude-setup.toml and templates/user-settings.json agree."""
 import json
-import re
 import tomllib
 from pathlib import Path
 
@@ -24,18 +23,18 @@ def test_the_toml_leaves_this_repos_plugins_to_the_local_plugins_step():
     assert [p["name"] for p in TOML["plugins"] if p["name"] in SELF] == []
 
 
-def test_the_settings_template_enables_exactly_the_plugins_setup_installs_from_the_toml():
-    # The dotfiles step copies the template after the plugins are installed, so a stale list turns them off.
+def test_the_settings_template_enables_every_plugin_setup_installs():
+    # The dotfiles step copies the template after the plugins are installed, and local_plugins only
+    # updates what is there, so a plugin missing from this list ends up off.
     enabled = {name for name, on in SETTINGS["enabledPlugins"].items() if on}
-    assert enabled == {f"{p['name']}@{p['marketplace']}" for p in TOML["plugins"]}
+    listed = {f"{p['name']}@{p['marketplace']}" for p in TOML["plugins"]}
+    assert enabled == listed | {f"{name}@claude-skills" for name in SELF}
+
+
+def test_the_skills_left_out_for_an_audit_flag_stay_out():
+    left_out = set(TOML["capture"]["left_out_skills"])
+    assert left_out and left_out.isdisjoint(s["name"] for s in TOML["skills"])
 
 
 def test_the_settings_template_names_no_home_directory():
     assert "/Users/" not in json.dumps(SETTINGS)
-
-
-def test_the_machine_setup_page_counts_match_the_toml():
-    html = (ROOT / "docs" / "machine-setup.html").read_text()
-    for section in ("marketplaces", "plugins", "skills"):
-        found = re.search(rf"\[\[{section}\]\]</span><span class=\"dc\"><b>×(\d+)</b>", html)
-        assert found and int(found.group(1)) == len(TOML[section]), section

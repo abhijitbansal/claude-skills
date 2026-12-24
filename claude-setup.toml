@@ -1,6 +1,10 @@
 [meta]
 schema_version = 1
 
+# Skills capture.sh never lists, because a skills.sh audit flagged them (checked 2026-12-24).
+[capture]
+left_out_skills = ["chrome-extensions", "diagnosing-bugs", "find-skills", "swift-concurrency", "video-shotcraft"]
+
 # Marketplaces — re-added idempotently by setup.sh.
 [[marketplaces]]
 name = "claude-plugins-official"
@@ -90,8 +94,7 @@ name = "swift-lsp"
 marketplace = "claude-plugins-official"
 
 # npx-skills entries. setup.sh installs these without reading their audits, so list only skills
-# whose skills.sh audits are clean or accepted (checked 2026-12-24). Left out for a flag:
-# find-skills, swift-concurrency, diagnosing-bugs, chrome-extensions, video-shotcraft.
+# whose skills.sh audits are clean or accepted (checked 2026-12-24).
 [[skills]]
 source = "emilkowalski/skills"
 name = "animation-vocabulary"

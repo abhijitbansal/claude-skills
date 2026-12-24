@@ -9,15 +9,38 @@ source "${SCRIPT_DIR}/_lib.sh"
 
 TOML="${REPO_ROOT}/claude-setup.toml"
 
+# What setup can install again: enabled user-scope plugins from a GitHub marketplace. This repo's
+# own come from setup's local_plugins step, so only the settings template names them.
+KEPT="$(python3 - "${HOME}/.claude" "${REPO_ROOT}/.claude-plugin/marketplace.json" <<'PY'
+import json, os, sys
+home, manifest = sys.argv[1:3]
+def load(path):
+    return json.load(open(path)) if os.path.isfile(path) else {}
+enabled = load(f"{home}/settings.json").get("enabledPlugins", {})
+repos = {name: m["source"]["repo"] for name, m in load(f"{home}/plugins/known_marketplaces.json").items()
+         if m.get("source", {}).get("source") == "github" and m["source"].get("repo")}
+own = {p["name"] for p in load(manifest).get("plugins", [])}
+plugins, mine = [], []
+for full, scopes in sorted(load(f"{home}/plugins/installed_plugins.json").get("plugins", {}).items()):
+    name, _, market = full.partition("@")
+    if market in repos and enabled.get(full, True) and any(s.get("scope") == "user" for s in scopes):
+        (mine if name in own else plugins).append({"name": name, "marketplace": market})
+used = {p["marketplace"] for p in plugins}
+print(json.dumps({"plugins": plugins, "own": mine,
+                  "marketplaces": [{"name": n, "repo": r} for n, r in sorted(repos.items()) if n in used]}))
+PY
+)"
+
 bold "1/4  Dotfiles"
-# The templates land in a public repo. Settings keep only allowlisted keys and
-# have ${HOME} rewritten to $HOME; both files are scanned for secret-like
-# values first, and any hit stops the capture before anything is written.
-python3 - "${HOME}/.claude/settings.json" "${REPO_ROOT}/templates/user-settings.json" \
-  "${HOME}/.claude/CLAUDE.md" "${REPO_ROOT}/templates/home-CLAUDE.md" <<'PY'
+# The template lands in a public repo. Settings keep only allowlisted keys and
+# have ${HOME} rewritten to $HOME, and are scanned for secret-like values first;
+# any hit stops the capture before anything is written. ~/.claude/CLAUDE.md is
+# never read: it is prose about private work, which no scan can clear.
+python3 - "${HOME}/.claude/settings.json" "${REPO_ROOT}/templates/user-settings.json" "${KEPT}" <<'PY'
 import json, os, re, sys
 
-settings_src, settings_out, md_src, md_out = sys.argv[1:5]
+settings_src, settings_out = sys.argv[1:3]
+kept = json.loads(sys.argv[3])
 home = os.environ["HOME"].rstrip("/")
 
 ALLOWED_KEYS = {
@@ -87,13 +110,16 @@ if os.path.isfile(settings_src):
     raw = json.load(open(settings_src))
     dropped = sorted(k for k in raw if k not in ALLOWED_KEYS)
     settings = normalise({k: v for k, v in raw.items() if k in ALLOWED_KEYS})
+    if "enabledPlugins" in settings:
+        names = {f"{p['name']}@{p['marketplace']}" for p in kept["plugins"] + kept["own"]}
+        settings["enabledPlugins"] = {k: v for k, v in settings["enabledPlugins"].items() if k in names}
+    if "extraKnownMarketplaces" in settings:
+        names = {m["name"] for m in kept["marketplaces"]}
+        settings["extraKnownMarketplaces"] = {
+            k: v for k, v in settings["extraKnownMarketplaces"].items() if k in names}
     scan_tree("~/.claude/settings.json", settings)
     if dropped:
         print(f"  → settings keys not captured: {', '.join(dropped)}")
-md = None
-if os.path.isfile(md_src):
-    md = open(md_src).read()
-    scan_text("~/.claude/CLAUDE.md", md)
 
 if hits:
     print("  ✗ capture stopped: secret-like values found; nothing written:", file=sys.stderr)
@@ -104,9 +130,6 @@ if settings is not None:
     with open(settings_out, "w") as f:
         json.dump(settings, f, indent=2)
         f.write("\n")
-if md is not None:
-    with open(md_out, "w") as f:
-        f.write(md)
 PY
 
 write_section() {
@@ -114,55 +137,28 @@ write_section() {
   printf '%s' "${payload}" | uv run --quiet "${SCRIPT_DIR}/write_toml.py" "${TOML}" "${section}"
 }
 
+kept() { python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])[sys.argv[2]]))' "${KEPT}" "$1"; }
+
 bold "2/4  Marketplaces"
-MARKETS_JSON="${HOME}/.claude/plugins/known_marketplaces.json"
-if [[ -f "${MARKETS_JSON}" ]]; then
-  payload="$(python3 - "${MARKETS_JSON}" <<'PY'
-import json, sys
-src = sys.argv[1]
-data = json.load(open(src))
-out = []
-for name, entry in sorted(data.items()):
-    src = entry.get("source", {})
-    if src.get("source") != "github":
-        continue
-    repo = src.get("repo")
-    if repo:
-        out.append({"name": name, "repo": repo})
-print(json.dumps(out))
-PY
-)"
-  write_section marketplaces "${payload}"
-fi
+[[ -f "${HOME}/.claude/plugins/known_marketplaces.json" ]] && write_section marketplaces "$(kept marketplaces)"
 
 bold "3/4  Plugins (user scope)"
-INSTALLED_JSON="${HOME}/.claude/plugins/installed_plugins.json"
-if [[ -f "${INSTALLED_JSON}" ]]; then
-  payload="$(python3 - "${INSTALLED_JSON}" <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1]))
-out = []
-for full, scopes in sorted(data.get("plugins", {}).items()):
-    if not any(s.get("scope") == "user" for s in scopes):
-        continue
-    name, _, market = full.partition("@")
-    out.append({"name": name, "marketplace": market})
-print(json.dumps(out))
-PY
-)"
-  write_section plugins "${payload}"
-fi
+[[ -f "${HOME}/.claude/plugins/installed_plugins.json" ]] && write_section plugins "$(kept plugins)"
 
 bold "4/4  npx-skills"
 LOCK="${HOME}/.agents/.skill-lock.json"
 if [[ -f "${LOCK}" ]]; then
-  payload="$(python3 - "${LOCK}" <<'PY'
-import json, sys
+  payload="$(python3 - "${LOCK}" "${TOML}" <<'PY'
+import json, sys, tomllib
 data = json.load(open(sys.argv[1]))
+left_out = set(tomllib.load(open(sys.argv[2], "rb")).get("capture", {}).get("left_out_skills", []))
 out = []
 for name, meta in sorted(data.get("skills", {}).items()):
     src = meta.get("source")
     if not src:
+        continue
+    if name in left_out:
+        print(f"  → {name}: left out (see [capture] in the TOML)", file=sys.stderr)
         continue
     out.append({"source": src, "name": name})
 print(json.dumps(out))

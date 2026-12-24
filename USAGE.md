@@ -78,7 +78,7 @@ The skills find the config by walking up from `$PWD`; `plugins/ios-dev/skills/_l
 claude-skills-contribute --message "chore: sync from <machine>"
 ```
 
-This runs `capture.sh` on a fresh `contrib/*` branch, shows the diff and stops. Read it for secrets and private names. To keep it, pass `--commit` (commit only) or `--push` (commit, push and open a PR); nothing is staged except the three files capture writes. Capture only upserts — it never deletes entries. To remove a plugin, hand-edit `claude-setup.toml` and commit.
+This runs `capture.sh` on a fresh `contrib/*` branch, shows the diff and stops. Read it for secrets and private names. To keep it, pass `--commit` (commit only) or `--push` (commit, push and open a PR); nothing is staged except the two files capture writes, `claude-setup.toml` and `templates/user-settings.json`. Your `~/.claude/CLAUDE.md` is never read. Each list is replaced with what is enabled now, so a plugin you removed or disabled drops out.
 
 ```bash
 bash setup/capture.sh && git diff    # the same capture, in the current checkout

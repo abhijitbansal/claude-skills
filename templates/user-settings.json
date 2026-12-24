@@ -55,7 +55,11 @@
     "impeccable@impeccable": true,
     "savvy-progress@claude-kit": true,
     "superpowers@claude-plugins-official": true,
-    "swift-lsp@claude-plugins-official": true
+    "swift-lsp@claude-plugins-official": true,
+    "ios-dev@claude-skills": true,
+    "core-workflow@claude-skills": true,
+    "portable-artifacts@claude-skills": true,
+    "session-compass@claude-skills": true
   },
   "extraKnownMarketplaces": {
     "caveman": {

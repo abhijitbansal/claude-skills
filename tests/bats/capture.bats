@@ -28,9 +28,9 @@ teardown() { rm -rf "${TMP}"; }
   diff -u "${BATS_TEST_DIRNAME}/../fixtures/expected/claude-setup.toml" "${CLAUDE_SKILLS_HOME}/claude-setup.toml"
 }
 
-@test "capture.sh copies dotfiles" {
+@test "capture.sh copies the settings and never the private CLAUDE.md" {
   bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
-  [ -f "${CLAUDE_SKILLS_HOME}/templates/home-CLAUDE.md" ]
+  [ ! -e "${CLAUDE_SKILLS_HOME}/templates/home-CLAUDE.md" ]
   [ -f "${CLAUDE_SKILLS_HOME}/templates/user-settings.json" ]
 }
 
@@ -111,4 +111,39 @@ EOF
   ! grep -qF "${HOME}" "${out}" || false
   ! grep -q apiKeyHelper "${out}" || false
   grep -q '"effortLevel": "max"' "${out}"
+}
+
+@test "capture.sh lists only what setup can install, the same in the TOML and the template" {
+  mkdir -p "${CLAUDE_SKILLS_HOME}/.claude-plugin"
+  echo '{"plugins": [{"name": "mine"}]}' > "${CLAUDE_SKILLS_HOME}/.claude-plugin/marketplace.json"
+  cat > "${HOME}/.claude/plugins/known_marketplaces.json" <<EOF
+{"alpha": {"source": {"source": "github", "repo": "owner/alpha"}},
+ "self": {"source": {"source": "github", "repo": "owner/self"}},
+ "unused": {"source": {"source": "github", "repo": "owner/unused"}},
+ "local": {"source": {"source": "directory", "path": "/x"}}}
+EOF
+  cat > "${HOME}/.claude/plugins/installed_plugins.json" <<EOF
+{"plugins": {"p1@alpha": [{"scope": "user"}], "off@alpha": [{"scope": "user"}],
+ "mine@self": [{"scope": "user"}], "here@local": [{"scope": "user"}]}}
+EOF
+  cat > "${HOME}/.claude/settings.json" <<EOF
+{"enabledPlugins": {"p1@alpha": true, "off@alpha": false, "mine@self": true, "here@local": true, "gone@alpha": true},
+ "extraKnownMarketplaces": {"alpha": {"source": {}}, "local": {"source": {}}}}
+EOF
+  run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
+  [ "$status" -eq 0 ]
+  toml="${CLAUDE_SKILLS_HOME}/claude-setup.toml"
+  [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${toml}" plugins | jq -r '.[].name')" = "p1" ]
+  [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${toml}" marketplaces | jq -r '.[].name')" = "alpha" ]
+  settings="${CLAUDE_SKILLS_HOME}/templates/user-settings.json"
+  [ "$(jq -c .enabledPlugins "${settings}")" = '{"p1@alpha":true,"mine@self":true}' ]
+  [ "$(jq -c '.extraKnownMarketplaces | keys' "${settings}")" = '["alpha"]' ]
+}
+
+@test "capture.sh never lists a skill the TOML leaves out" {
+  printf '\n[capture]\nleft_out_skills = ["find-skills"]\n' >> "${CLAUDE_SKILLS_HOME}/claude-setup.toml"
+  run bash "${BATS_TEST_DIRNAME}/../../setup/capture.sh"
+  [ "$status" -eq 0 ]
+  out_has "find-skills"
+  [ "$(python3 "${BATS_TEST_DIRNAME}/../../setup/parse_toml.py" "${CLAUDE_SKILLS_HOME}/claude-setup.toml" skills)" = "[]" ]
 }

@@ -375,7 +375,7 @@ step_dotfiles() {
   mkdir -p "${HOME}/.claude"
   # Claude Code reads ~/.claude/CLAUDE.md in every project. A live one is never copied over;
   # the guidelines step only adds the sections it lacks.
-  if [[ -n "${home_md}" && -e "${HOME}/.claude/CLAUDE.md" ]]; then
+  if [[ -n "${home_md}" && ( -e "${HOME}/.claude/CLAUDE.md" || -L "${HOME}/.claude/CLAUDE.md" ) ]]; then
     info "kept ${HOME}/.claude/CLAUDE.md"
   elif [[ -n "${home_md}" ]]; then
     install_one "${home_md}" "${HOME}/.claude/CLAUDE.md"

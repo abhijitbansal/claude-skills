@@ -360,3 +360,5 @@ The what's new film (`plugins/portable-artifacts/skills/make-motion/references/e
 ## Install path after the move to its own repo (2026-11-19)
 
 Install path after the move: the user did not answer; default taken = both marketplaces (new repo is its own marketplace; claude-skills keeps a git-subdir entry). Alternative: drop the claude-skills entry.
+- **session-compass asks GitHub for the open pull request.** `gh pr list` runs for a branch already on `origin`, because a merge made elsewhere is invisible locally. Default taken: on, disclosed in the plugin README. The alternative is no network call and a PR that goes stale.
+- **`setup.sh` still replaces a live `~/.claude/settings.json`** with the template, after a backup, so hooks added by hand go. Default taken: unchanged. The alternative is to keep a live file, as for `CLAUDE.md`.
