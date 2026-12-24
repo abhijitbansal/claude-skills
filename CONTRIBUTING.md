@@ -14,7 +14,7 @@ any AGENTS.md-aware agent.
 
 | Path | What |
 | --- | --- |
-| `plugins/` | the three plugins (`ios-dev`, `core-workflow`, `session-compass`) — most ship skills, commands, agents and hooks; `session-compass` is a function-hook mod. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
+| `plugins/` | the three plugins (`ios-dev`, `core-workflow`, `session-compass`) — `ios-dev` ships skills and commands, `core-workflow` adds agents and hooks, and `session-compass` is a function-hook mod. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
 | `tools/` | the Copilot CLI extension (`cache-clock`) |
 | `adapters/` | wire the skills into non-Claude tools |
 | `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (repo shape, inventory counts, subagent rules, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |

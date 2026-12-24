@@ -23,7 +23,6 @@ Run the scaffolder, then verify and finish the config with me:
    - `release.asc_app_id` — the numeric App Store Connect app id, if the app is already registered.
    - `release.testflight_bump` — `build` (default) or `patch`: which version-bump kind a TestFlight release offers by default in the release skill's Stage 2.
    - `site.repo` / `site.domain` — if a marketing site exists or is planned.
-   - If the repo uses Linear, also offer `linear.team_key`.
    Apply my answers by editing the file directly.
 
 4. **Validate + confirm.** Run `bash "${CLAUDE_PLUGIN_ROOT}/skills/_lib/validate_app_config.sh"` and report the result. A `WARN: build script ...` line means the repo has no `build.sh`: offer to run `/ios-scaffold` to generate one. Once it prints `ok:` with no ERROR lines, tell me the plugin is ready and that I can now run `/preview`, `/fix`, or `/release`.

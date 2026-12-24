@@ -282,12 +282,6 @@ YAML
   section_release
   section_site
   section_ci
-  cat <<'YAML'
-
-linear:
-  team_key:                             # optional, for /linear-* commands
-  agent_user_id:                        # optional, for /linear-pick assignment
-YAML
 } >> "$OUT"
 
 echo "==> wrote $OUT (detected via: ${SOURCE})"

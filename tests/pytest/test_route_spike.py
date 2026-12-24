@@ -54,8 +54,11 @@ def test_frontmatter_unquotes_json_style_values_and_skips_comments(tmp_path):
     skill = tmp_path / "SKILL.md"
     skill.write_text('---\nname: demo\n# note: skipped\ndescription: "Say \\"hi\\": now"\n---\nbody: no\n')
     assert rs._frontmatter(skill) == {"name": "demo", "description": 'Say "hi": now'}
-    skill.write_text("no frontmatter")
-    assert rs._frontmatter(skill) == {}
+    skill.write_text('---\ndescription: say "hi" then go\nbad: "a\\q"\n---\n')
+    assert rs._frontmatter(skill) == {"description": 'say "hi" then go', "bad": '"a\\q"'}
+    for text in ("no frontmatter", "---\nname: never closed\n"):
+        skill.write_text(text)
+        assert rs._frontmatter(skill) == {}
 
 
 def test_predict_matches_an_obvious_command_on_a_tiny_catalog():

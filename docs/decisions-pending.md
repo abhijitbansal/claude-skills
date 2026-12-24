@@ -12,8 +12,8 @@ was not taken, so no lockfile change was made.
 
 **2026-12-24 (PR #78):** `test-board`, `prompt-craft`, `linear-pm` and `second-wind`
 were removed, so the test-board entry is gone from this list. The
-`docs/superpowers/` files named below are under the tag
-[`pre-slim-2026-12`](https://github.com/abhijitbansal/claude-skills/tree/pre-slim-2026-12/docs/superpowers).
+`pa2` files named below moved with that plugin to
+[portable-artifacts](https://github.com/abhijitbansal/portable-artifacts/tree/main/docs/superpowers).
 
 ## Open: machine setup (plan item CAT-99, 2026-11-15)
 

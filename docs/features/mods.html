@@ -119,7 +119,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
           <div class="ln rv dim" data-s="1">  [feat/session-mods 9c04f1e] feat: barcode fallback</div>
           <div class="ln rv dim" data-s="2" style="margin-top:6px">— compass_status updates the plan —</div>
           <div class="sep"></div>
-          <div class="ln rv band sc" data-s="2"><span class="bt">claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback</span><span class="bt">3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</span></div>
+          <div class="ln band sc"><span class="bt">claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback</span><span class="bt">3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</span></div>
           <div class="sep"></div>
           <div class="ln">❯ <span id="typed">/compass</span></div>
           <div class="pane rv" data-s="3">
@@ -277,7 +277,7 @@ table.t th{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text
 var demo=document.getElementById('demo'),cap=document.getElementById('demo-cap'),btn=document.getElementById('demo-replay'),typed=document.getElementById('typed');
 if(!demo)return;
 var els=demo.querySelectorAll('.rv'),FULL='/compass',timers=[];
-var caps={1:'Scene 1: a commit. session-compass records it as an artifact.',2:'Scene 2: the compass band picks up the plan update from compass_status.',3:'Scene 3: /compass opens the pane on the This session timeline, beside the All sessions tab.'};
+var caps={1:'Scene 1: a commit. session-compass records it as an artifact and counts it in the band.',2:'Scene 2: compass_status sets the plan position, Now, Next and what waits on you.',3:'Scene 3: /compass opens the pane on the This session timeline, beside the All sessions tab.'};
 var final=cap.textContent;
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function show(s){for(var i=0;i<els.length;i++)if(els[i].getAttribute('data-s')==s)els[i].classList.add('on');cap.textContent=caps[s]}
