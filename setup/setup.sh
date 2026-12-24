@@ -110,7 +110,7 @@ step_marketplaces() {
   existing="$(claude plugin marketplace list 2>/dev/null || true)"
   python3 -c "import json,sys; [print(e['name']+'\t'+e['repo']) for e in json.loads(sys.argv[1])]" "${entries}" \
     | while IFS=$'\t' read -r name repo; do
-      if printf '%s\n' "${existing}" | grep -qwF "${name}"; then
+      if grep -qwF "${name}" <<<"${existing}"; then
         info "marketplace ${name}: update"
         [[ "${DRY_RUN}" -eq 1 ]] || claude plugin marketplace update "${name}" || warn "update ${name} failed"
       else
@@ -133,7 +133,7 @@ for e in json.loads(sys.argv[1]):
 " "${entries}" \
     | while IFS=$'\t' read -r name market pin; do
       local spec="${name}@${market}"
-      if printf '%s\n' "${installed}" | grep -qwF "${name}"; then
+      if grep -qwF "${name}" <<<"${installed}"; then
         info "plugin ${name}: update"
         [[ "${DRY_RUN}" -eq 1 ]] || claude plugin update "${spec}" || warn "update ${spec} failed"
       else
@@ -408,7 +408,7 @@ step_local_plugins() {
   existing="$(claude plugin marketplace list 2>/dev/null || true)"
   # Match the marketplace name line exactly ("❯ claude-skills"); a word match
   # also hits another marketplace's "Source: GitHub (someone/claude-skills)".
-  if printf '%s\n' "${existing}" | sed -E 's/^[[:space:]]*(❯[[:space:]]*)?//; s/[[:space:]]+$//' | grep -qxF "claude-skills"; then
+  if grep -qxF "claude-skills" < <(sed -E 's/^[[:space:]]*(❯[[:space:]]*)?//; s/[[:space:]]+$//' <<<"${existing}"); then
     info "self marketplace: update"
     [[ "${DRY_RUN}" -eq 1 ]] || claude plugin marketplace update claude-skills || warn "marketplace update failed"
   else
@@ -419,7 +419,7 @@ step_local_plugins() {
   installed="$(claude plugin list 2>/dev/null || true)"
   python3 -c "import json,sys; [print(p['name']) for p in json.load(open(sys.argv[1]))['plugins']]" "${manifest}" \
     | while IFS= read -r name; do
-      if printf '%s\n' "${installed}" | grep -qwF "${name}"; then
+      if grep -qwF "${name}" <<<"${installed}"; then
         info "local plugin ${name}: update"
         [[ "${DRY_RUN}" -eq 1 ]] || claude plugin update "${name}@claude-skills" || warn "update ${name} failed"
       else
