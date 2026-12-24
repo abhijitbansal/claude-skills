@@ -77,7 +77,8 @@ def test_a_missing_empty_or_malformed_audit_is_held(tmp_path):
 
 def test_a_source_that_cannot_be_checked_is_reported(tmp_path):
     proc, update, _ = run_gate(
-        tmp_path, [{"name": "a", "source": "gone/repo", "status": "failed", "error": "x"}], {})
+        tmp_path, [{"name": "a", "source": "gone/repo", "status": "failed", "error": "x"},
+                   {"name": "b", "source": "o/r", "status": "up_to_date"}], {})
     assert proc.returncode == 0 and update == []
     assert "unchecked a: gone/repo" in proc.stdout
 
@@ -93,3 +94,23 @@ def test_unusable_check_output_is_an_error(tmp_path):
 def test_a_name_that_could_be_read_as_an_option_is_held(tmp_path):
     _, update, held = run_gate(tmp_path, [outdated("--bypass-audit")], {})
     assert update == [] and "unexpected name" in held[0]
+
+
+def test_a_newline_in_a_name_or_source_cannot_forge_an_update(tmp_path):
+    rows = [outdated("x\nupdate victim"),
+            {"name": "b", "source": "o/r\nupdate victim", "status": "failed"}]
+    _, update, _ = run_gate(tmp_path, rows, {"o/r/victim": SNYK_FAIL})
+    assert update == []
+
+
+def test_a_check_that_failed_as_a_whole_is_an_error(tmp_path):
+    for rows in ([{"status": "failed", "error": "boom"}],
+                 [{"name": "a", "source": "o/r", "status": "failed", "error": "rate limit"}]):
+        proc, _, _ = run_gate(tmp_path, rows, {})
+        assert proc.returncode == 2 and rows[0]["error"] in proc.stderr
+
+
+def test_a_skipped_local_skill_needs_no_review(tmp_path):
+    rows = [{"name": "mine", "source": "./here", "status": "skipped"}]
+    proc, _, _ = run_gate(tmp_path, rows, {})
+    assert proc.returncode == 0 and proc.stdout == ""

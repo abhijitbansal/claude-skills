@@ -78,8 +78,8 @@ def test_a_branch_with_a_commit_after_the_merge_is_kept(repo):
     git(work, "commit", "-q", "--allow-empty", "-m", "more")
     git(work, "checkout", "-q", "main")
     proc = run(repo, "--delete")
-    # The remote copy still equals the merged head; the local one has new work.
-    assert branches(work) == ({"main", "done"}, {"main"})
+    # Work goes on locally, so the merged copy on origin stays as its upstream.
+    assert branches(work) == ({"main", "done"}, {"main", "done"})
     assert "keep   local  done" in proc.stdout
 
 
@@ -142,3 +142,88 @@ def test_a_gh_failure_deletes_nothing(repo):
     proc = run(repo, "--delete")
     assert proc.returncode != 0
     assert branches(repo[0]) == ({"main", "done"}, {"main", "done"})
+
+
+def test_a_long_lived_branch_is_kept_after_a_release_pr(repo):
+    work, env = repo
+    git(work, "branch", "-m", "done", "develop")
+    git(work, "push", "-q", "origin", "develop")
+    env["GH_MERGED"] = env["GH_MERGED"].replace('"done"', '"develop"')
+    run(repo, "--delete")
+    assert "develop" in branches(work)[0] and "develop" in branches(work)[1]
+
+
+def test_a_branch_other_prs_were_merged_into_is_kept(repo):
+    env = repo[1]
+    env["GH_MERGED"] = json.dumps([*json.loads(env["GH_MERGED"]), {
+        "number": 5, "headRefName": "child", "headRefOid": "0" * 40, "baseRefName": "done"}])
+    run(repo, "--delete")
+    assert branches(repo[0]) == ({"main", "done"}, {"main", "done"})
+
+
+def test_the_default_branch_of_origin_is_kept_when_gh_names_another(repo):
+    work, env = repo
+    git(work, "remote", "set-head", "origin", "main")
+    git(work, "checkout", "-q", "--detach")
+    env["GH_REPO_JSON"] = json.dumps({"defaultBranchRef": {"name": "trunk"}})
+    env["GH_MERGED"] = json.dumps([{"number": 1, "headRefName": "main", "baseRefName": "trunk",
+                                    "headRefOid": git(work, "rev-parse", "main")}])
+    run(repo, "--delete")
+    assert "main" in branches(work)[0] and "main" in branches(work)[1]
+
+
+def git_shim(repo, when, action):
+    """Run `action` once, just before the script's first git call that contains `when`."""
+    work, env = repo
+    real = subprocess.run(["which", "git"], capture_output=True, text=True, check=True).stdout.strip()
+    shim, flag = work.parent / "bin" / "git", work.parent / "shimmed"
+    shim.write_text(f"""#!/bin/sh
+case "$*" in *"{when}"*)
+  if [ ! -e "{flag}" ]; then : > "{flag}"; {action.replace('GIT', real)}; fi;;
+esac
+exec {real} "$@"
+""")
+    shim.chmod(0o755)
+    return flag
+
+
+def new_commit(work, ref):
+    return git(work, "commit-tree", f"{ref}^{{tree}}", "-p", ref, "-m", "late")
+
+
+def test_a_push_that_lands_just_before_the_delete_is_not_lost(repo):
+    work, _ = repo
+    late = new_commit(work, "done")
+    flag = git_shim(repo, "force-with-lease", f"GIT -C {work} push -q origin {late}:refs/heads/done")
+    proc = run(repo, "--delete")
+    assert flag.exists() and proc.returncode != 0
+    assert late in git(work, "ls-remote", "origin", "refs/heads/done")
+
+
+def test_a_local_commit_that_lands_just_before_the_delete_is_not_lost(repo):
+    work, _ = repo
+    late = new_commit(work, "done")
+    flag = git_shim(repo, "branch -D", f"GIT -C {work} update-ref refs/heads/done {late}")
+    proc = run(repo, "--delete")
+    assert flag.exists()
+    assert git(work, "rev-parse", "done") == late
+    assert "gone   local" not in proc.stdout
+    assert "done" in branches(work)[1]
+
+
+def test_a_branch_git_refuses_to_delete_is_kept_and_the_run_goes_on(repo):
+    work, _ = repo
+    wt = work.parent / "wt"
+    git(work, "worktree", "add", "-q", str(wt), "done")
+    git(wt, "bisect", "start", "HEAD", "HEAD~1")
+    proc = run(repo, "--delete")
+    assert proc.returncode == 0, proc.stderr
+    assert branches(work) == ({"main", "done"}, {"main", "done"})
+
+
+def test_a_missing_gh_stops_with_one_line(repo):
+    work, env = repo
+    (work.parent / "bin" / "gh").unlink()
+    env["PATH"] = f"{work.parent / 'bin'}:/usr/bin:/bin"
+    proc = run(repo, "--delete")
+    assert proc.returncode != 0 and "Traceback" not in proc.stderr

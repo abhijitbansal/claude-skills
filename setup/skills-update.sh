@@ -39,7 +39,7 @@ log() { printf '[%s] %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*" >> "${LOG}"; }
 
 # The text travels as argv, never inside the AppleScript source.
 notify() {
-  [[ -x "${NOTIFIER}" ]] || return 0
+  [[ -x "${NOTIFIER}" ]] || { log "no notifier at ${NOTIFIER}"; return 0; }
   "${NOTIFIER}" -e 'on run argv' \
     -e 'display notification (item 1 of argv) with title "Weekly skills update"' \
     -e 'end run' "$1" > /dev/null 2>&1 || log "notification failed"
@@ -184,7 +184,7 @@ log_file gate "${DECISIONS}"
 
 names=()
 while read -r verdict name; do
-  [[ "${verdict}" == "update" ]] && names+=("${name}")
+  [[ "${verdict}" == "update" && "${name}" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] && names+=("${name}")
 done < "${DECISIONS}"
 
 rc=0

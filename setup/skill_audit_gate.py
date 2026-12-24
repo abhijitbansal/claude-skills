@@ -15,10 +15,16 @@ A skill is held when a provider fails it, rates it HIGH or CRITICAL, when Socket
 does anything but pass it, or when its audit cannot be read. ACCEPTED_FILE lists
 flags the owner reviewed, one skill per line: `owner/repo/name provider...`.
 Only the named providers are accepted, so a new flag from another one still holds.
+Exits 2 when the check itself failed or no skill could be checked.
+
+Limits: skills.sh dates an audit but does not name the version it read, so a
+commit pushed after the audit is judged by the older result. A skill from a host
+other than GitHub is looked up by owner/repo only.
 
 Env: SKILLS_AUDIT_URL overrides the audit API base (tests).
 """
 
+import http.client
 import json
 import os
 import re
@@ -52,7 +58,7 @@ def fetch_audits(source, name):
     try:
         with urlopen(Request(url, headers={"User-Agent": "skills-update"}), timeout=TIMEOUT_SECONDS) as r:
             rows = json.load(r)["audits"]
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
         return None
     usable = isinstance(rows, list) and rows and all(isinstance(r, dict) for r in rows)
     return rows if usable else None
@@ -73,10 +79,11 @@ def flags(rows, accepted):
 
 def decide(row, accepted):
     name, source = str(row.get("name")), str(row.get("source"))
+    # First, because the caller reads these lines: a newline here could forge one.
+    if not SAFE_NAME.fullmatch(name) or not SAFE_SOURCE.fullmatch(source):
+        return f"held {json.dumps(name)}: unexpected name or source {json.dumps(source)}"
     if row.get("status") == "failed":
         return f"unchecked {name}: {source}"
-    if not SAFE_NAME.fullmatch(name) or not SAFE_SOURCE.fullmatch(source):
-        return f"held {name}: unexpected name or source"
     page = f"https://skills.sh/{source}/{name}"
     rows = fetch_audits(source, name)
     if rows is None:
@@ -93,12 +100,16 @@ def main(argv):
         rows = json.loads(Path(argv[1]).read_text())
         if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
             raise ValueError("not a list of skills")
+        errors = [str(r.get("error", "no reason given")) for r in rows if r.get("status") == "failed"]
+        if any(r.get("status") == "failed" and not r.get("name") for r in rows) \
+                or (errors and len(errors) == len(rows)):
+            raise ValueError("; ".join(sorted(set(errors))))
     except (OSError, ValueError) as err:
         print(f"unusable check output: {err}", file=sys.stderr)
         return 2
     accepted = read_accepted(Path(argv[2]))
     for row in rows:
-        if row.get("status") != "up_to_date":
+        if row.get("status") not in ("up_to_date", "skipped"):
             print(decide(row, accepted))
     return 0
 

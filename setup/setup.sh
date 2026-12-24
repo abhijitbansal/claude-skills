@@ -162,7 +162,7 @@ for e in json.loads(sys.argv[1]):
 " "${entries}" \
     | while IFS= read -r spec; do
       # An add reinstalls the latest version, so leave updates to the audited job below.
-      if [[ -e "${HOME}/.agents/skills/${spec##*@}" ]]; then
+      if [[ -e "${HOME}/.agents/skills/${spec##*@}" || -e "${HOME}/.claude/skills/${spec##*@}" ]]; then
         info "npx skill ${spec}: already installed"
         continue
       fi

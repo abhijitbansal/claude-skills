@@ -66,11 +66,21 @@ EOF
 
 @test "setup.sh skills step never updates without the audit gate, nor re-adds an installed skill" {
   mkdir -p "${HOME}/.agents/skills/find-skills"
-  CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" SKILLS_NPX="${BATS_TEST_DIRNAME}/mocks/npx" \
+  mkdir -p "${TMP}/bin" "${TMP}/audit/o%2Fr"
+  cat > "${TMP}/bin/npx" <<EOF
+#!/bin/sh
+echo "npx \$*" >> "${MOCK_CALL_LOG}"
+[ "\$3" = check ] && echo '[{"name":"good","source":"o/r","status":"outdated"},{"name":"bad","source":"o/r","status":"outdated"}]'
+exit 0
+EOF
+  chmod +x "${TMP}/bin/npx"
+  echo '{"audits":[{"slug":"snyk","status":"pass"}]}' > "${TMP}/audit/o%2Fr/good"
+  echo '{"audits":[{"slug":"snyk","status":"fail","riskLevel":"CRITICAL"}]}' > "${TMP}/audit/o%2Fr/bad"
+  CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" PATH="${TMP}/bin:${PATH}" SKILLS_AUDIT_URL="file://${TMP}/audit" \
     run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only skills
   [ "$status" -eq 0 ]
   grep -q "npx -y skills check -g --json" "${MOCK_CALL_LOG}"
-  [ "$(grep -c "skills update" "${MOCK_CALL_LOG}")" -eq 0 ]
+  [ "$(grep "skills update" "${MOCK_CALL_LOG}")" = "npx -y skills update good -g -y" ]
   [ "$(grep -c "@find-skills" "${MOCK_CALL_LOG}")" -eq 0 ]
 }
 
