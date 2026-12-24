@@ -104,7 +104,7 @@ def normalise(node):
     if isinstance(node, list):
         return [normalise(v) for v in node]
     if isinstance(node, str):
-        return re.sub(re.escape(home) + r"(?=/|$|[\s\"'])", "$HOME", node)
+        return re.sub(re.escape(home) + r"(?![\w.-])", "$HOME", node)
     return node
 
 settings = None

@@ -101,7 +101,7 @@ expect_capture_stops_on_env() {
 {
   "statusLine": {"type": "command", "command": "bash ${HOME}/.claude/hooks/status.sh"},
   "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "/opt/only-here"}]}]},
-  "permissions": {"allow": ["Read(${HOME}/notes/**)"], "additionalDirectories": ["/work/client-project"]},
+  "permissions": {"allow": ["Read(${HOME}/notes/**)", "Read(${HOME})", "Bash(ls ${HOME}:*)"], "additionalDirectories": ["/work/client-project"]},
   "apiKeyHelper": "${HOME}/bin/print-key",
   "effortLevel": "max"
 }
