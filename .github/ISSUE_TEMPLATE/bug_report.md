@@ -9,7 +9,7 @@ labels: bug
 <!-- A clear description of the bug. -->
 
 **Which plugin / skill / tool**
-<!-- e.g. ios-dev /preview, second-wind wind watch, setup.sh step_plugins -->
+<!-- e.g. ios-dev /preview, session-compass band, setup.sh step_plugins -->
 
 **Steps to reproduce**
 1.

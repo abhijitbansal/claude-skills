@@ -44,14 +44,10 @@ _FOOTER_FILES = [
     "docs/architecture.html",
     "docs/catalog.html",
     "docs/machine-setup.html",
-    "docs/second-wind/index.html",
     "docs/features/cache-clock.html",
     "docs/features/core-workflow.html",
     "docs/features/ios-dev.html",
-    "docs/features/linear-pm.html",
     "docs/features/mods.html",
-    "docs/features/prompt-craft.html",
-    "docs/features/second-wind.html",
     "site/index.html",
 ]
 
@@ -78,27 +74,17 @@ SITES = (
         ("site/index.html", PLUGINS_SCOPE, r"(\d+) plugins, \d+ skills,"),
         # mermaid labels (architecture.html uses <br/><small>, architecture.md a dash)
         ("docs/architecture.html", "ios-dev", r"ios-dev<br/><small>(\d+) skills? ·"),
-        ("docs/architecture.html", "linear-pm", r"linear-pm<br/><small>(\d+) skills? ·"),
         ("docs/architecture.html", "core-workflow", r"core-workflow<br/><small>(\d+) skills? ·"),
-        ("docs/architecture.html", "prompt-craft", r"prompt-craft<br/><small>(\d+) skills? ·"),
         ("docs/architecture.md", "ios-dev", r"ios-dev — (\d+) skills? ·"),
-        ("docs/architecture.md", "linear-pm", r"linear-pm — (\d+) skills? ·"),
         ("docs/architecture.md", "core-workflow", r"core-workflow — (\d+) skills? ·"),
-        ("docs/architecture.md", "prompt-craft", r"prompt-craft — (\d+) skills? ·"),
         # feature-page stat bands
         ("docs/features/ios-dev.html", "ios-dev", _stat_band()),
         ("docs/features/core-workflow.html", "core-workflow", _stat_band()),
-        ("docs/features/prompt-craft.html", "prompt-craft", _stat_band()),
-        ("docs/features/linear-pm.html", "linear-pm", _stat_band()),
         # feature-page kickers
         ("docs/features/ios-dev.html", "ios-dev", r"plugin · (\d+) skills?"),
-        ("docs/features/prompt-craft.html", "prompt-craft", r"plugin · (\d+) skills?"),
         # site index plugin rows
         ("site/index.html", "ios-dev", _index_meta("ios-dev")),
         ("site/index.html", "core-workflow", _index_meta("core-workflow")),
-        ("site/index.html", "prompt-craft", _index_meta("prompt-craft")),
-        ("site/index.html", "second-wind", _index_meta("second-wind")),
-        ("site/index.html", "linear-pm", _index_meta("linear-pm")),
     ]
 )
 

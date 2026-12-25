@@ -191,7 +191,6 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 .card,.prob,.feat,.crow,.callout,.inv .row,.tree,.code{box-shadow:var(--lift)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px;position:relative;overflow:hidden}
-.card.pad-lg{padding:30px 26px;box-shadow:var(--shadow)}
 
 /* problem → solution cards */
 .prob{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px;position:relative;overflow:hidden}
@@ -311,17 +310,6 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .inv .row .dc{color:var(--text-dim)}
 @media(max-width:560px){.inv .row{grid-template-columns:1fr;gap:3px}}
 
-/* ── timeline (second wind loop) ────────────────────────────────────────── */
-.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:26px 0 8px}
-.tl{position:relative;padding:0 10px;text-align:center}
-.tl .dot{width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);margin:0 auto 12px;position:relative;z-index:2}
-.tl.hot .dot{background:var(--accent);box-shadow:0 0 0 5px var(--accent-dim)}
-.tl::before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:var(--border-bright);z-index:1}
-.tl:first-child::before{display:none}
-.tl .tt{font-family:var(--font-head);font-weight:600;font-size:14px}
-.tl .td{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);margin-top:4px}
-@media(max-width:680px){.timeline{grid-template-columns:1fr}.tl{text-align:left;padding:0 0 18px 28px}.tl .dot{position:absolute;left:0;margin:0}.tl::before{top:0;left:7px;width:2px;height:100%}.tl:first-child::before{display:block}}
-
 /* ── architecture diagram nodes ─────────────────────────────────────────── */
 .arch{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:30px 26px;box-shadow:var(--shadow)}
 .arch-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
@@ -405,9 +393,8 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .term-body{padding:14px 16px 16px;font-family:var(--font-mono);font-size:13px;line-height:1.75;color:var(--text);overflow:hidden}
 .term-body .ln{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-height:1.75em}
 .term-body .dim{color:var(--text-dim)}
-.term-body .ok{color:var(--green)}.term-body .bad{color:var(--rose)}
 .term-body .band{border:1px solid var(--border-bright);padding:3px 8px;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:4px}
-.term-body .band.tb{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-dim)}.term-body .band.sc{border-color:color-mix(in srgb,var(--violet) 55%,transparent);background:var(--violet-dim)}
+.term-body .band.sc{border-color:color-mix(in srgb,var(--violet) 55%,transparent);background:var(--violet-dim)}
 .term-body .sep{height:1px;background:var(--border);margin:8px 0}
 .term-body .prompt{color:var(--text-faint)}
 .term-label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-dim);margin-top:10px}

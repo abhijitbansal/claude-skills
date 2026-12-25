@@ -14,6 +14,9 @@ export PYTHONUSERBASE="${PYTHONUSERBASE:-$(python3 -c 'import site; print(site.g
 export MOCK_CALL_LOG="${BATS_TEST_TMPDIR:-${BATS_TMPDIR}}/mock-calls.$$.log"
 : > "${MOCK_CALL_LOG}"
 
+# The weekly update job notifies through osascript; no test may show a real notification.
+export SKILLS_NOTIFIER=/usr/bin/true
+
 make_png() {  # $1 path, $2 width, $3 height — minimal valid PNG
   python3 - "$1" "$2" "$3" <<'PY'
 import struct, zlib, sys

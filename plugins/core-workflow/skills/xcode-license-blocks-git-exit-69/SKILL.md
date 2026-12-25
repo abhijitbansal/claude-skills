@@ -50,7 +50,6 @@ above are the tool outputs.
 
 ## Related skills
 
-- `core-workflow:commit` — the commit conventions to resume once git works.
 - `core-workflow:subagent-buildverify-tool-grant-check` — other ways a
   dispatched implementer ends up stalled with unsaved work.
 - `core-workflow:worktree-isolation-guard-refuses-complex-bash` — another

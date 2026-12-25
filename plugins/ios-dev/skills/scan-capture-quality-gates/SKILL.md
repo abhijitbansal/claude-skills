@@ -99,7 +99,7 @@ from becoming an item name.
   ("Complete the form below and") became an item name.
 - **a private document-scanner app** — shares the auto-naming discipline; had *no*
   sharpness gate at all (the gap this skill closes for new scanning apps).
-- Mining report Themes 3.3–3.4 (`docs/superpowers/specs/2026-07-01-ios-mining-report.md`).
+- Mining report Themes 3.3–3.4 ([2026-07-01 iOS mining report](https://github.com/abhijitbansal/claude-skills/blob/pre-slim-2026-12/docs/superpowers/specs/2026-07-01-ios-mining-report.md)).
 
 ## Related skills
 

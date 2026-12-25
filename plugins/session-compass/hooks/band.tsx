@@ -1,6 +1,7 @@
 import type { EngineInterface, RenderElement } from 'claude-code'
-import type { SessionRecord } from '../types'
+import type { OpenPr, SessionRecord } from '../types'
 import { cellWidth, sliceCells } from './cells'
+import { prLabel } from './pr'
 import { basename } from './record'
 import { nextText, nowText, position, statusBehind } from './timeline'
 
@@ -8,7 +9,6 @@ import { nextText, nowText, position, statusBehind } from './timeline'
 export { cellWidth }
 
 // Pure view builders: no `$` here (the host does not follow it out of register.tsx).
-export type Tally = { passed: number; failed: number; warnings?: number }
 // `text` is line one. `second` is line two, present only when line one could not hold it all.
 // `isCut` is set when line two ends in an ellipsis, so the full text is worth opening.
 // `isSplit`: line two holds the key facts, so the hint takes its short form to leave them room.
@@ -95,7 +95,7 @@ function goalText(rec: SessionRecord): string {
 }
 
 // Every field in full, one row each: what the expanded band shows. Nothing is shortened here.
-export function fullLines(rec: SessionRecord): string[] {
+export function fullLines(rec: SessionRecord, pr?: OpenPr): string[] {
   const behind = statusBehind(rec)
   const done = (rec.log ?? []).filter(row => row.endedAt !== undefined).slice(-DONE_ROWS_IN_FULL)
   const now = nowText(rec)
@@ -103,6 +103,7 @@ export function fullLines(rec: SessionRecord): string[] {
   return [
     `${rec.repo} · ${rec.worktree} (${rec.branch})`,
     goalText(rec),
+    ...(pr !== undefined ? [`${prLabel(pr)} · ${pr.url}`] : []),
     ...(behind !== undefined ? [behind] : []),
     ...done.map(row => `✓ ${row.title}`),
     ...(now !== undefined ? [`Now: ${now}`] : []),
@@ -155,66 +156,29 @@ function splitBand(rec: SessionRecord, head: string, columns: number, isDim: boo
   return { text: first, second: fitCells(join(), room), isDim, isCut: true, isSplit: true }
 }
 
-export function tally(runs: readonly unknown[] | undefined): Tally | undefined {
-  if (runs === undefined) return undefined
-  let passed = 0
-  let failed = 0
-  let isAny = false
-  let warnings = 0
-  for (const run of runs) {
-    // A run restored from history (test-board marks it stale) is not this session's: it neither counts nor warns.
-    if (run !== null && typeof run === 'object' && (run as Record<string, unknown>).stale === true) continue
-    isAny = true
-    if (run === null || typeof run !== 'object') { warnings += 1; continue }
-    const r = run as Record<string, unknown>
-    const countValues = [r.total, r.passed, r.failed, r.skipped]
-    const valid = r.parsed === true && countValues.every(n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0)
-      && r.total === (r.passed as number) + (r.failed as number) + (r.skipped as number)
-      && Number.isSafeInteger(passed + (r.passed as number)) && Number.isSafeInteger(failed + (r.failed as number))
-      && r.countsIssue === undefined
-    if (valid) {
-      passed += r.passed as number
-      failed += r.failed as number
-    }
-    // A warning is evidence of trouble. An unknown status is the normal live shape; failed tests show as ✗; restored history is not trouble.
-    if (!valid || r.commandStatus === 'tool-error' || r.commandStatus === 'interrupted' || r.outputIncomplete === true
-      || (Number.isSafeInteger(r.exitCode) && r.exitCode !== 0)) warnings += 1
-  }
-  return isAny ? { passed, failed, warnings } : undefined
-}
-
 const lastTwo = (path: string): string => path.split('/').filter(Boolean).slice(-2).join('/')
 
-export function formatBand(rec: SessionRecord, tests: Tally | undefined, bodyColumns: number): BandLine {
+export function formatBand(rec: SessionRecord, bodyColumns: number, pr?: OpenPr): BandLine {
   const columns = safeColumns(bodyColumns)
   const isDim = rec.goal === undefined
   const goal = goalText(rec)
   const key = facts(rec)
   const count = rec.artifacts.length
   const artifacts = `${count} artifact${count === 1 ? '' : 's'}`
-  const testText = tests ? `tests ${tests.passed} ✓ ${tests.failed} ✗` : undefined
-  const isFailing = (tests?.failed ?? 0) > 0
-  const warnings = tests?.warnings ?? 0
-  // Reserve failed tests and warnings first: dropping optional segments must not erase a failed/unknown run.
-  const warning = warnings > 0 ? `tests: ${warnings} warning${warnings === 1 ? '' : 's'}` : undefined
-  const reserved = [isFailing ? testText : undefined, warning].filter((s): s is string => s !== undefined).join(' · ')
-  const prefix = reserved === '' ? '' : `${reserved} · `
-  // The reserved part alone fills the line: the goal is dropped, so the full text is still worth opening.
-  if (cellWidth(prefix) >= columns) return { text: fitCells(reserved, columns), isDim, second: '', isCut: true }
-  const where = (wt: string): string => (rec.branch === '' ? `${rec.repo} · ${wt}` : `${rec.repo} · ${wt} (${rec.branch})`)
+  // The pull request belongs to the branch, so it stays beside it on line one.
+  const where = (wt: string): string =>
+    `${rec.repo} · ${wt}${rec.branch === '' ? '' : ` (${rec.branch})`}${pr === undefined ? '' : ` · ${prLabel(pr)}`}`
   const attempts = [
-    { wt: lastTwo(rec.worktree), hasArtifacts: true, hasTests: true },
-    { wt: lastTwo(rec.worktree), hasArtifacts: false, hasTests: true },
-    { wt: lastTwo(rec.worktree), hasArtifacts: false, hasTests: false },
-    { wt: basename(rec.worktree), hasArtifacts: false, hasTests: false },
+    { wt: lastTwo(rec.worktree), hasArtifacts: true },
+    { wt: lastTwo(rec.worktree), hasArtifacts: false },
+    { wt: basename(rec.worktree), hasArtifacts: false },
   ]
-  const texts = attempts.map(a => prefix + [
+  const texts = attempts.map(a => [
     where(a.wt),
     goal,
     ...key.fixed,
     ...[key.waiting, key.now, key.next].map(f => f && factText(f)),
     a.hasArtifacts ? artifacts : undefined,
-    a.hasTests && !isFailing ? testText : undefined,
   ].filter((s): s is string => s !== undefined).join(' · '))
   // One line while any form fits: optional segments drop first, as before.
   const oneLine = texts.find(t => cellWidth(t) <= columns)
@@ -224,7 +188,7 @@ export function formatBand(rec: SessionRecord, tests: Tally | undefined, bodyCol
     const wrapped = wrapTwo(t, columns)
     if (!wrapped.isCut) return { text: wrapped.first, isDim, ...(wrapped.second === undefined ? {} : { second: wrapped.second }) }
   }
-  if (key.isWorthSplitting) return splitBand(rec, `${prefix}${where(basename(rec.worktree))} · ${goal}`, columns, isDim)
+  if (key.isWorthSplitting) return splitBand(rec, `${where(basename(rec.worktree))} · ${goal}`, columns, isDim)
   const cut = wrapTwo(texts[texts.length - 1] ?? '', columns, hintReserve(columns))
   return { text: cut.first, isDim, second: cut.second ?? '', isCut: true }
 }

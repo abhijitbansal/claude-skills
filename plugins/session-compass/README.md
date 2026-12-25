@@ -4,7 +4,7 @@ A Claude Code mod. See what a session has done, what it is doing, what comes nex
 what is waiting on you, without scrolling back or asking.
 
 ```
-Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mods · 4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
+Cubby · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: Ship the session mods · 4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
 ```
 
 ## What it adds
@@ -12,7 +12,7 @@ Cubby · worktrees/claude-mods (feat/session-mods) · Goal: Ship the session mod
 ### Compass band
 
 Up to two lines above the prompt:
-`repo · worktree (branch) · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts · tests`.
+`repo · worktree (branch) · PR · Goal · 4/6 · ! waiting (+N) · Now · Next · N artifacts`.
 `Now` is the current plan step, or `step` with no plan. `Next` is the following plan
 step, or `next` with no plan or no following step.
 
@@ -26,11 +26,22 @@ step, or `next` with no plan or no following step.
   you, Now and Next, shortening Now, then Waiting, then Next. From 100 columns up all
   of them stay visible, though a very long repo or branch name can push the goal off
   line one. Cuts end in `…`.
+- **Open pull request.** When the branch has one, the band names it after the branch with what
+  decides its next move: `draft`, `has conflicts`, `changes requested`, `checks failing`,
+  `checks running`, `needs review`, `blocked` (behind its base, or held by a branch rule),
+  `ready to merge`, or `open` while GitHub has yet to say.
+  It shows for a pull request made in any session or on the web, and goes away at the first look
+  after it is merged or closed. It is looked up at the start, after a commit, push, branch change
+  or `gh pr` command, after a turn (at most once a minute), and once a minute for up to an hour
+  while checks run; an idle session does not look otherwise. A worktree with no branch
+  checked out uses the pushed branch at its HEAD, else the one it last pushed to. Needs the `gh`
+  CLI, signed in, and a remote named `origin` whose URL names its host (not an ssh alias); without them nothing is shown. Pull requests from
+  a fork are not shown.
 - **Status behind.** After a pull request, or 3 commits, with no `compass_status` call,
   the band and pane say `status behind` and the pane dims Now, Next and Waiting.
 - **Full text.** When line two is cut, it ends in `▸ /compass more` (`▸ more` on narrow
   terminals; nothing under 24 columns). Press it, or type `/compass more`, to show the
-  repo, worktree, branch, goal, the newest 5 done steps, Now, Next and every waiting
+  repo, worktree, branch, goal, pull request with its URL, the newest 5 done steps, Now, Next and every waiting
   item, wrapped and unshortened. Press `▾ fold` or type `/compass more` again to fold
   it. `/compass more` works even when nothing is cut. An expanded band
   taller than the space above the prompt scrolls: focus it with ctrl+x tab.
@@ -39,23 +50,10 @@ step, or `next` with no plan or no following step.
   and an expanded band are kept for this session only: they are not stored, so they do
   not carry into another session.
 - With no goal set, it shows your first prompt dimmed and `(no goal set)`.
-- `tests` appears when [test-board](../test-board) is installed and has recent runs. It
-  clears when those runs leave test-board 60 minutes after they finished; closing the
-  test-board band with `✕` leaves it up. A run test-board restored from history at
-  session start is not counted.
-- With failing tests, `tests N ✓ M ✗` moves to the front of line one so the failed count
-  survives any terminal width.
-- Narrow terminals drop the artifact count, then `tests`, then shorten the worktree path;
-  only when the goal still does not fit on one line does the band take a second line.
+- Narrow terminals drop the artifact count, then shorten the worktree path; only when
+  the goal still does not fit on one line does the band take a second line.
   Widths are counted in terminal cells, so wide characters cannot overflow a line.
 - Outside a branch (no branch name) the `(branch)` part is left out.
-- Runs with a tool error, an interruption, a reported nonzero exit, incomplete output,
-  or unavailable/invalid/conflicting counts carry a warning. Failed tests already show
-  in the `✗` count, an unknown command status is the normal case for a live run, and
-  restored history is not trouble, so none of those warn. Counts are
-  summed separately; malformed counts do not contribute. The warning count is
-  placed first so dropping optional segments cannot hide it on narrow terminals.
-  The `/compass` pane also shows the warnings; Test Board provides the details.
 
 ### `/compass` pane
 
@@ -65,8 +63,9 @@ band (above); any other argument is refused with the accepted list.
 `/compass` asks for a 50-column pane. It is a tab beside any other open pane (a file
 tree, say): the host shows one pane at a time.
 
-- **This session** tab: repo, worktree and branch; goal; plan position; how long ago
-  the status was set; Test Board's pass/fail tally; then the timeline:
+- **This session** tab: repo, worktree and branch; goal; the open pull request (press it to
+  copy its URL); plan position; how long ago
+  the status was set; then the timeline:
   - **Done**: the newest 8 history rows (`▸ N earlier` unfolds the rest, up to 30
     kept), each with the commits, pushes, PRs and files made while it ran.
   - **Now**, with how long it has run and the current `step`.
@@ -150,8 +149,9 @@ are dropped.
 
 ## Data
 
-Records live in the plugin's local store. Nothing leaves the machine and the plugin
-makes no model calls. It reads Test Board's latest runs when Test Board is installed.
+Records live in the plugin's local store and the plugin makes no model calls. One thing
+leaves the machine: `gh pr list` asks GitHub for the open pull request of the current branch,
+only for a branch that was already pushed to `origin`, and only that repo. The answer is not stored.
 The store keeps the first 80 characters of a session's first prompt, worktree paths, commit
 subjects and artifact URLs until the session ages out of the 50-session cap. Until a session first
 reports a status it also keeps an excerpt (48 characters) of each typed prompt as a history

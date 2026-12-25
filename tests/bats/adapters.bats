@@ -23,9 +23,9 @@ teardown() { rm -rf "${TMP}"; }
   mkdir -p "${HOME}/.codex"
   run bash "${INSTALL}" codex
   [ "$status" -eq 0 ]
-  [ -L "${HOME}/.agents/skills/commit" ]
-  [ -L "${HOME}/.agents/skills/linear-pm" ]
-  [ -L "${HOME}/.agents/skills/second-wind" ]
+  [ -L "${HOME}/.agents/skills/contribute" ]
+  [ -L "${HOME}/.agents/skills/release" ]
+  [ -L "${HOME}/.agents/skills/xcodegen-test-targets" ]
   [ ! -e "${HOME}/.agents/skills/_lib" ]
 }
 
@@ -44,14 +44,14 @@ teardown() { rm -rf "${TMP}"; }
 @test "codex mode warns and skips a real directory already in ~/.agents/skills" {
   # Another installer (the portable-artifacts repo's, or npx skills) can leave a real
   # dir with a repo skill's name; the rest of the skills must still link and exit 0.
-  mkdir -p "${HOME}/.codex" "${HOME}/.agents/skills/debug"
-  echo "other tool's copy" > "${HOME}/.agents/skills/debug/SKILL.md"
+  mkdir -p "${HOME}/.codex" "${HOME}/.agents/skills/contribute"
+  echo "other tool's copy" > "${HOME}/.agents/skills/contribute/SKILL.md"
   run bash "${INSTALL}" codex
   [ "$status" -eq 0 ]
-  [[ "$output" == *"debug"* ]] || false
-  [ -d "${HOME}/.agents/skills/debug" ] && [ ! -L "${HOME}/.agents/skills/debug" ]
-  grep -q "other tool's copy" "${HOME}/.agents/skills/debug/SKILL.md"
-  [ -L "${HOME}/.agents/skills/second-wind" ]   # sorts after the collision
+  [[ "$output" == *"contribute"* ]] || false
+  [ -d "${HOME}/.agents/skills/contribute" ] && [ ! -L "${HOME}/.agents/skills/contribute" ]
+  grep -q "other tool's copy" "${HOME}/.agents/skills/contribute/SKILL.md"
+  [ -L "${HOME}/.agents/skills/xcodegen-test-targets" ]   # sorts after the collision
 }
 
 @test "codex mode exits non-zero when ln itself fails (read-only dest dir)" {
@@ -71,7 +71,7 @@ teardown() { rm -rf "${TMP}"; }
   mkdir -p "${COPILOT_SKILLS_DIR}"
   run bash "${INSTALL}" copilot
   [ "$status" -eq 0 ]
-  [ -L "${COPILOT_SKILLS_DIR}/commit" ]
+  [ -L "${COPILOT_SKILLS_DIR}/contribute" ]
 }
 
 @test "agents-md mode writes managed block into target file" {
@@ -81,7 +81,7 @@ teardown() { rm -rf "${TMP}"; }
   [ "$status" -eq 0 ]
   grep -q "BEGIN claude-skills" "${target}"
   grep -q "END claude-skills" "${target}"
-  grep -q "second-wind" "${target}"
+  grep -q "xcodegen-test-targets" "${target}"
   grep -q "# My agents file" "${target}"   # pre-existing content preserved
 }
 

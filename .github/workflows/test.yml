@@ -13,39 +13,54 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The macOS steps take about 9 minutes. A docs-only PR skips them; Ubuntu runs them all.
+      # If the script fails, tee hides it, the output stays empty and everything runs.
+      - name: docs-only check
+        id: scope
+        if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/docs_only.py "$BASE_SHA" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
 
       - name: validate plugin manifests
         run: python3 scripts/validate_manifests.py .
 
       - name: install bats + shellcheck (macOS)
-        if: runner.os == 'macOS'
-        run: brew install bats-core shellcheck tmux
+        if: runner.os == 'macOS' && steps.scope.outputs.heavy != 'false'
+        run: brew install bats-core shellcheck
 
       - name: install bats + shellcheck (Ubuntu)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y bats shellcheck tmux
+        run: sudo apt-get update && sudo apt-get install -y bats shellcheck
 
       - name: install uv
+        if: steps.scope.outputs.heavy != 'false'
         uses: astral-sh/setup-uv@v3
 
       - uses: actions/setup-python@v5
+        if: steps.scope.outputs.heavy != 'false'
         with:
           python-version: '3.11'
 
       - name: install pytest
+        if: steps.scope.outputs.heavy != 'false'
         run: uv tool install pytest
 
       - name: shellcheck
-        run: shellcheck setup/*.sh plugins/ios-dev/skills/_lib/*.sh adapters/*.sh plugins/prompt-craft/hooks/*.sh plugins/core-workflow/hooks/*.sh tools/cache-clock/install.sh scripts/check_trailers.sh scripts/site-preview.sh
+        if: steps.scope.outputs.heavy != 'false'
+        run: shellcheck setup/*.sh plugins/ios-dev/skills/_lib/*.sh adapters/*.sh plugins/core-workflow/hooks/*.sh tools/cache-clock/install.sh scripts/check_trailers.sh scripts/site-preview.sh
 
       - name: bats
+        if: steps.scope.outputs.heavy != 'false'
         run: bats tests/bats/
 
       - name: pytest
+        if: steps.scope.outputs.heavy != 'false'
         run: uv tool run pytest tests/pytest/ -q
-
-      - name: pytest (second-wind)
-        run: uv tool run pytest tools/second-wind/tests/ -q
 
   # cache-clock's Copilot CLI extension is a plain Node package with no dependencies.
   # (portable-artifacts moved to its own repo, which runs its own Node jobs.)

@@ -108,16 +108,13 @@ What to do:
    parent merges (`gh pr edit <child> --base main`). Merging the parent with
    `--delete-branch` auto-closes a child that still points at it, and a closed
    PR's base cannot be changed afterwards.
-3. The agent never deletes branches itself. The `--delete-branch` flag in
-   the line above covers the remote; the user runs `git branch -d <name>`
-   locally.
-4. List what is merged with plain `git branch --merged` (and, for squash
-   merges, `gh pr list --state merged --head <branch>`: a squash-merged branch
-   is not an ancestor, so `--merged` misses it), then hand over ONE `!` delete
-   line per branch. To clean up all merged branches, local and remote, not only
-   this session's, use the `/cleanup-branches` command: it prints the table and
-   the lines and deletes nothing. Detach any worktree still holding a branch
-   before handing off, so the user's delete succeeds.
+3. After the merge, use the `/cleanup-branches` command for the local and
+   remote branches. It deletes only a branch whose tip GitHub shows as the head
+   of a merged PR (a squash-merged branch is not an ancestor, so
+   `git branch --merged` misses it), and lists the rest.
+4. Where the user has not allowed agents to delete branches, run it without
+   the delete step and hand over one line. A branch held by a worktree is kept;
+   say which worktree holds it.
 5. State plainly that the merge is pending the user, and continue with
    independent work.
 6. Read the protection back instead of trusting the PUT response:

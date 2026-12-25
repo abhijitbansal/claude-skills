@@ -42,63 +42,66 @@
     ],
     "defaultMode": "auto"
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/opt/homebrew/Cellar/node/24.7.0/bin/node\" \"/Users/abhijitbansal/.claude/hooks/caveman-activate.js\"",
-            "timeout": 5,
-            "statusMessage": "Loading caveman mode..."
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/opt/homebrew/Cellar/node/24.7.0/bin/node\" \"/Users/abhijitbansal/.claude/hooks/caveman-mode-tracker.js\"",
-            "timeout": 5,
-            "statusMessage": "Tracking caveman mode..."
-          }
-        ]
-      }
-    ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "bash \"/Users/abhijitbansal/.claude/hooks/caveman-statusline.sh\""
-  },
   "enabledPlugins": {
-    "security-guidance@claude-plugins-official": true,
-    "claude-code-setup@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true,
-    "engineering-skills@claude-code-skills": true,
-    "engineering-advanced-skills@claude-code-skills": true,
+    "ai-studio@scrolltide": true,
+    "cache-tax@claude-code-mods": true,
+    "cartoon@cartoon": true,
+    "caveman@caveman": true,
+    "claude-security@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "filetree@claude-code-filetree": true,
+    "imessage@claude-plugins-official": true,
+    "impeccable@impeccable": true,
+    "savvy-progress@claude-kit": true,
     "superpowers@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "plugin-dev@claude-plugins-official": true,
-    "mcp-server-dev@claude-plugins-official": true,
-    "huggingface-skills@claude-plugins-official": true,
-    "qodo-skills@claude-plugins-official": true,
-    "linear@claude-plugins-official": true,
-    "llm-wiki@claude-code-skills": true,
-    "caveman@caveman": true
+    "swift-lsp@claude-plugins-official": true,
+    "ios-dev@claude-skills": true,
+    "core-workflow@claude-skills": true,
+    "portable-artifacts@claude-skills": true,
+    "session-compass@claude-skills": true
   },
   "extraKnownMarketplaces": {
-    "claude-code-skills": {
-      "source": {
-        "source": "github",
-        "repo": "alirezarezvani/claude-skills"
-      }
-    },
     "caveman": {
       "source": {
         "source": "github",
         "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "cartoon": {
+      "source": {
+        "source": "github",
+        "repo": "abhijitbansal/cartoon"
+      }
+    },
+    "claude-code-filetree": {
+      "source": {
+        "source": "github",
+        "repo": "data-goblin/claude-code-filetree"
+      }
+    },
+    "claude-code-mods": {
+      "source": {
+        "source": "github",
+        "repo": "karanb192/claude-code-mods"
+      }
+    },
+    "claude-kit": {
+      "source": {
+        "source": "github",
+        "repo": "johnnyvizz/claude-kit"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "scrolltide": {
+      "source": {
+        "source": "github",
+        "repo": "scrolltide/ai-studio-skill"
       }
     }
   },

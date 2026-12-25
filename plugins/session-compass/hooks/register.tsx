@@ -1,9 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import type { Artifact, SessionRecord } from '../types'
-import { bandView, formatBand, fullLines, goalKey, hintLabel, tally } from './band'
+import type { Artifact, OpenPr, SessionRecord } from '../types'
+import { bandView, formatBand, fullLines, goalKey, hintLabel } from './band'
 import { capture } from './capture'
 import { PANE_ID, paneView, type Tab } from './pane'
+import { AT_HEAD_ARGS, PR_ARGS, branchAtHead, parsePr, recheckLimit, repoOf } from './pr'
 import { addPromptRow, endTurn, statusReply } from './timeline'
 import { GIT_TIMEOUT_MS, INDEX, PREFIX, isPartialRecord, isRecord, recordKey } from './io'
 import {
@@ -20,6 +21,8 @@ const expanded = atom({ plugin: 'session-compass', key: 'expanded' } as const, f
 const hidden = atom({ plugin: 'session-compass', key: 'hidden' } as const, null as string | null)
 // Whether the pane shows every done row, not only the newest ones.
 const earlier = atom({ plugin: 'session-compass', key: 'earlier' } as const, false)
+// The branch's open pull request as GitHub last told it; never stored.
+const openPr = atom({ plugin: 'session-compass', key: 'pr' } as const, null as (OpenPr & { at: string }) | null)
 const BAND_USAGE = 'more (open or fold the full text), hide, show'
 
 export const STATUS_TOOL_ID = 'mcp__session-compass__compass_status'
@@ -65,6 +68,11 @@ const REMINDER = {
 } as const
 const CAPTURED = new Set(['Artifact', 'SendUserFile', 'Write', 'Bash'])
 const GIT_MOVE = /\bgit\s+(?:-C\s+\S+\s+)?(checkout|switch|worktree|commit|push)\b|\bgh\s+pr\s+checkout\b/
+// Commands after which the branch's pull request may read differently.
+const PR_TOUCH = /\bgit\s+(?:-C\s+\S+\s+)?push\b|\bgh\s+pr\s+(create|ready|merge|close|reopen|edit|review)\b/
+const GH_TIMEOUT_MS = 10_000
+const PR_EVERY_MS = 60_000
+const FAILED_RETRIES = 2
 // Tools that move the session into or out of a worktree.
 const MOVE_TOOLS = new Set(['EnterWorktree', 'ExitWorktree'])
 
@@ -151,14 +159,96 @@ export async function listSessions($: EngineInterface, excludeId: string): Promi
   return sortByActive(recs.filter(isRecord)).slice(0, LIMITS.sessions)
 }
 
-async function git($: EngineInterface, args: readonly string[]): Promise<string | undefined> {
+// What a command printed and how it exited; undefined when it could not run at all.
+async function exec(
+  $: EngineInterface, argv: readonly string[], timeoutMs: number, cwd?: string,
+): Promise<{ isOk: boolean; out: string } | undefined> {
   try {
-    const ran = await $.process.run(['git', ...args], { timeoutMs: GIT_TIMEOUT_MS })
-    const out = ran.stdout.trim()
-    return ran.exitCode === 0 && out !== '' ? out : undefined
+    const ran = await $.process.run([...argv], { timeoutMs, ...(cwd === undefined ? {} : { cwd }) })
+    return { isOk: ran.exitCode === 0, out: ran.stdout.trim() }
   } catch {
     return undefined
   }
+}
+
+async function git($: EngineInterface, args: readonly string[]): Promise<string | undefined> {
+  const ran = await exec($, ['git', ...args], GIT_TIMEOUT_MS)
+  return ran?.isOk === true && ran.out !== '' ? ran.out : undefined
+}
+
+const whereKey = (rec: Where): string => `${rec.worktree}\n${rec.branch}`
+
+// The open pull request of the branch this session works on: null when there is none, undefined
+// when that could not be found out. With no branch checked out it is the pushed one HEAD sits on,
+// or the one last pushed to. Only a branch that is on origin is asked about, and only there.
+async function lookUpPr($: EngineInterface, rec: SessionRecord): Promise<OpenPr | null | undefined> {
+  const at = (args: readonly string[]) => exec($, ['git', ...args], GIT_TIMEOUT_MS, rec.worktree)
+  let branch: string | undefined = rec.branch
+  if (branch === 'HEAD') {
+    const refs = await at(AT_HEAD_ARGS)
+    if (refs?.isOk !== true) return undefined
+    const pushed = rec.artifacts.find(a => a.kind === 'push')
+    branch = branchAtHead(refs.out) ?? (pushed?.kind === 'push' ? pushed.branch : undefined)
+  }
+  if (branch === undefined) return null
+  const ref = await at(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`])
+  const origin = await at(['remote', 'get-url', 'origin'])
+  if (ref === undefined || origin === undefined) return undefined
+  const repo = repoOf(origin.out)
+  if (!ref.isOk || repo === undefined) return null
+  const ran = await exec($, ['gh', ...PR_ARGS(repo, branch)], GH_TIMEOUT_MS, rec.worktree)
+  return ran?.isOk === true ? parsePr(ran.out) : undefined
+}
+
+// A failed lookup keeps what is shown.
+async function refreshPr($: EngineInterface, state: Chain): Promise<void> {
+  const turn = ++state.prTurn
+  state.prDue = undefined
+  await state.chain
+  const rec = await read($, record)
+  if (rec === null || rec.branch === '' || rec.worktree === '') return
+  state.prAt = await $.clock.now()
+  const found = await lookUpPr($, rec)
+  // A newer lookup answers for itself.
+  if (turn !== state.prTurn) return
+  if (found !== undefined) await update($, openPr, () => (found === null ? null : { ...found, at: whereKey(rec) }))
+  const shown = await shownPr($, rec)
+  // Each state has its own count, so a long wait for checks leaves the next state its looks.
+  const kind = shown !== undefined && recheckLimit(shown.state) > 0 ? shown.state : found === undefined ? 'failed' : undefined
+  if (kind === undefined) return
+  const looks = state.prRechecks.get(kind) ?? 0
+  if (looks < (kind === 'failed' ? FAILED_RETRIES : recheckLimit(kind))) {
+    state.prRechecks.set(kind, looks + 1)
+    await schedulePr($, state, PR_EVERY_MS)
+  }
+}
+
+// Runs on the clock, outside the hook that asked, so nothing ever waits for GitHub.
+async function schedulePr($: EngineInterface, state: Chain, delayMs: number): Promise<void> {
+  const due = (await $.clock.now()) + delayMs
+  // One is already coming sooner.
+  if (state.prDue !== undefined && state.prDue <= due) return
+  state.prTimer?.cancel()
+  state.prDue = due
+  state.prTimer = $.clock.after(delayMs, () => refreshPr($, state).catch(err => logPane($, 'pull request', err)))
+}
+
+// A start or a push begins a fresh run of looks; an answer still on its way is out of date.
+async function lookAgain($: EngineInterface, state: Chain, delayMs: number): Promise<void> {
+  state.prTurn += 1
+  state.prRechecks.clear()
+  await schedulePr($, state, delayMs)
+}
+
+// After a turn: now, or when a minute has passed since the last look.
+async function lookAfterTurn($: EngineInterface, state: Chain): Promise<void> {
+  state.prRechecks.clear()
+  await schedulePr($, state, Math.max(0, state.prAt + PR_EVERY_MS - (await $.clock.now())))
+}
+
+async function shownPr($: EngineInterface, rec: SessionRecord | null): Promise<OpenPr | undefined> {
+  const pr = await read($, openPr)
+  return pr !== null && rec !== null && pr.at === whereKey(rec) ? pr : undefined
 }
 
 export async function locate($: EngineInterface, prev?: Where, startCwd?: string): Promise<Where> {
@@ -168,18 +258,6 @@ export async function locate($: EngineInterface, prev?: Where, startCwd?: string
   const branch = (await git($, ['rev-parse', '--abbrev-ref', 'HEAD'])) ?? prev?.branch ?? ''
   const repo = repoRoot !== undefined ? basename(repoRoot) : prev?.repo ?? basename(worktree)
   return { repo, worktree, branch }
-}
-
-// Test Board's latest runs, when Test Board is installed (U14 decides whether
-// this read needs a `dependencies` entry). Never throws.
-export async function readTestBoard($: EngineInterface): Promise<unknown[] | undefined> {
-  try {
-    const held = await $.state.get({ plugin: 'test-board', key: 'latest' } as never)
-    const value = (held as { value?: unknown }).value
-    return Array.isArray(value) ? value : undefined
-  } catch {
-    return undefined
-  }
 }
 
 // The model supplies the input; a field of the wrong type counts as left out.
@@ -236,7 +314,16 @@ async function applyCapture($: EngineInterface, state: Chain, found: Artifact[],
   if (written !== null) await saveRecord($, state, written)
 }
 
-export type Chain = { chain: Promise<void>; isStoreUnverified: boolean }
+export type Chain = {
+  chain: Promise<void>
+  isStoreUnverified: boolean
+  // The pull request lookup: which one is newest, when it ran, how often it has looked again, and the next one.
+  prTurn: number
+  prAt: number
+  prRechecks: Map<string, number>
+  prTimer?: { cancel: () => void }
+  prDue?: number
+}
 
 async function touchRecord($: EngineInterface, state: Chain, change: (r: SessionRecord, now: number) => SessionRecord) {
   await queue(state, 'touch', async () => {
@@ -272,7 +359,7 @@ function logPane($: EngineInterface, what: string, err: unknown): void {
 
 export const register: Register = on => {
   // One promise chain per load: capture passes run one at a time.
-  const state: Chain = { chain: Promise.resolve(), isStoreUnverified: false }
+  const state: Chain = { chain: Promise.resolve(), isStoreUnverified: false, prTurn: 0, prAt: 0, prRechecks: new Map() }
 
   on('session.start', async ($, e, next) => {
     await $.tool.register(STATUS_TOOL)
@@ -287,6 +374,7 @@ export const register: Register = on => {
     await update($, earlier, () => false)
     const id = await $.session.id()
     await queue(state, 'start', async () => { await openRecord($, state, id, e.cwd) }, $).catch(() => undefined)
+    await lookAgain($, state, 0)
     return next(e)
   }).catch(($, e, next) => {
     try {
@@ -304,6 +392,7 @@ export const register: Register = on => {
   on('session.end', async ($, e, next) => {
     const ended = await next(e)
     if (e.reason === 'clear' || e.reason === 'resume') {
+      state.prAt = 0
       await queue(state, 'end', async () => {
         await update($, record, cur => (cur !== null && cur.id === e.sessionId ? null : cur))
       }, $).catch(() => undefined)
@@ -327,7 +416,10 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     // A subagent's turn (agentId set) is not the main loop's.
-    if (e.agentId === undefined) await touchRecord($, state, (r, now) => touch(endTurn(r), now))
+    if (e.agentId === undefined) {
+      await touchRecord($, state, (r, now) => touch(endTurn(r), now))
+      await lookAfterTurn($, state)
+    }
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -337,10 +429,11 @@ export const register: Register = on => {
     if (e.props.hasSurvey || rec === null) return next(e)
     if ((await read($, hidden)) === goalKey(rec)) return next(e)
     const columns = e.props.bodyColumns
-    const line = formatBand(rec, tally(await readTestBoard($)), columns)
+    const pr = await shownPr($, rec)
+    const line = formatBand(rec, columns, pr)
     const controls = {
       isOpen: await read($, expanded),
-      full: fullLines(rec),
+      full: fullLines(rec, pr),
       hint: hintLabel(columns),
       onToggle: () => { update($, expanded, v => !v).catch(err => logPane($, 'band expand', err)) },
     }
@@ -383,9 +476,8 @@ export const register: Register = on => {
           return []
         })
       : []
-    const tests = shown === 'this' ? tally(await readTestBoard($)) : undefined
     return paneView($.ui.resolve(e), {
-      tab: shown, rec, others, isOthersUnreadable, tests, now: await $.clock.now(), columns: e.props.bodyColumns,
+      tab: shown, rec, pr: await shownPr($, rec), others, isOthersUnreadable, now: await $.clock.now(), columns: e.props.bodyColumns,
       isEarlierOpen: await read($, earlier),
     }, {
       onTab: next => { update($, tab, () => next).catch(err => logPane($, 'tab change', err)) },
@@ -455,6 +547,8 @@ export const register: Register = on => {
     const command = typeof input.command === 'string' ? input.command : ''
     const isMove = (tool === 'Bash' && GIT_MOVE.test(command)) || (isMoveTool && ran.isError !== true)
     const isGitMove = input.agentId === undefined && isMove
+    // A second after the push or gh call, so GitHub has it.
+    if (isGitMove || (tool === 'Bash' && PR_TOUCH.test(command))) await lookAgain($, state, 1_000)
     // Decided before waiting: a call that captures nothing never queues behind the chain.
     if (found.length === 0 && !isGitMove) return ran
     await queue(state, 'capture', () => applyCapture($, state, found, isGitMove), $).catch(() => undefined)

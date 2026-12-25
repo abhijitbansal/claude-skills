@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
-import type { Artifact, SessionRecord } from '../types'
-import type { Tally } from './band'
+import type { Artifact, OpenPr, SessionRecord } from '../types'
+import { prLabel } from './pr'
 import { ago, basename, truncate } from './record'
 import { timelineView } from './timeline-view'
 import { statusBehind } from './timeline'
@@ -14,9 +14,9 @@ type Els = Pick<ReturnType<EngineInterface['ui']['resolve']>, 'Box' | 'Text' | '
 export type PaneData = {
   tab: Tab
   rec: SessionRecord | null
+  pr?: OpenPr
   others: readonly SessionRecord[]
   isOthersUnreadable: boolean
-  tests: Tally | undefined
   now: number
   columns: number
   isEarlierOpen: boolean
@@ -96,12 +96,11 @@ export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActio
     )
   }
 
-  const { rec } = d
+  const { rec, pr } = d
   if (rec === null) {
     return <Box flexDirection="column">{tabs}<Text dimColor>No record for this session yet.</Text></Box>
   }
   const status = rec.statusAt === undefined ? 'status never set' : `status set ${ago(d.now, rec.statusAt)}`
-  const warnings = d.tests?.warnings ?? 0
   const kinds = KINDS.filter(k => rec.artifacts.some(a => a.kind === k))
   const behind = statusBehind(rec)
   const progress = planProgress(rec)
@@ -110,11 +109,12 @@ export function paneView({ Box, Text, Button }: Els, d: PaneData, act: PaneActio
       {tabs}
       <Text>{truncate(`${rec.repo} · ${rec.worktree} (${rec.branch})`, d.columns)}</Text>
       <Text wrap="wrap">{`Goal: ${rec.goal ?? '(no goal set)'}`}</Text>
+      {pr !== undefined && (
+        <Button key="pr" plain onPress={() => act.onCopy(pr.url)}>{truncate(`${prLabel(pr)} · ${pr.url}`, d.columns)}</Button>
+      )}
       {progress !== undefined && <Text>{progress}</Text>}
       <Text dimColor>{status}</Text>
       {behind !== undefined && <Text>{behind}</Text>}
-      {d.tests !== undefined && <Text>{`Tests: ${d.tests.passed} ✓ ${d.tests.failed} ✗`}</Text>}
-      {warnings > 0 && <Text>{`Tests: ${warnings} warning${warnings === 1 ? '' : 's'}; see Test Board for details`}</Text>}
       {timelineView({ Box, Text, Button }, {
         rec, isEarlierOpen: d.isEarlierOpen, now: d.now, columns: d.columns,
       }, act.onToggleEarlier)}

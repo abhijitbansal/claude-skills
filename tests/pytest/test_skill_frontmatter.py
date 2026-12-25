@@ -63,5 +63,5 @@ def test_found_skills():
 
 
 def test_found_commands_and_agents():
-    assert len(COMMANDS) >= 15
+    assert len(COMMANDS) >= 9
     assert len(AGENTS) >= 2

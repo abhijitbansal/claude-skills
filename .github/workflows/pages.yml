@@ -37,8 +37,8 @@ jobs:
       # Flatten site/ + docs/ into one published root and rewrite the
       # cross-links (which use ../docs and ../site for *local* viewing) so they
       # resolve on the deployed flat site. Shared assets land at /assets/;
-      # feature pages keep a /features/ subdir; the Second Wind CLI guide keeps
-      # its /second-wind/ path (referenced by name in wind.py + tests).
+      # feature pages keep a /features/ subdir; /second-wind/ holds a "retired"
+      # notice for old links.
       - name: Stage site
         run: |
           mkdir -p _site _site/features _site/second-wind

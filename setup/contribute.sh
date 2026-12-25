@@ -117,7 +117,7 @@ else
   bash "${SCRIPT_DIR}/capture.sh"
   # Only the paths capture.sh writes; never untracked debris.
   STAGE_PATHS=()
-  for p in templates/home-CLAUDE.md templates/user-settings.json claude-setup.toml; do
+  for p in templates/user-settings.json claude-setup.toml; do
     [[ -e "${REPO}/${p}" ]] && STAGE_PATHS+=("${p}")
   done
   if (( DO_COMMIT == 0 )); then

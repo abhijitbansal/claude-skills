@@ -134,8 +134,6 @@ publish job and a private weekly job:
 - `core-workflow:unattended-claude-p-launchd-auth-status-truthfulness` —
   unattended `claude -p` jobs: OAuth expiry, false status text, live-checkout
   and plist-env hygiene.
-- `core-workflow:commit` — the commit/push conventions this kind of
-  automation should follow once it successfully produces a change.
 - `core-workflow:contribute` — branch-then-PR pattern this automation's
   `checkout -B` → push → `gh pr create` flow parallels for human-triggered
   contributions.

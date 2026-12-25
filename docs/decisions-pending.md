@@ -4,41 +4,26 @@ Owner calls an agent parked instead of asking. Each lists the options and the
 default the code ships with; change the code if you pick another.
 
 **Resolved 2026-11-15 (plan item G-73, decision D12):** the owner chose the
-shipped defaults for the four entries from PR #35 to the design-refresh branch
-below: test-board close (A), diagram legend overlay (A), the dashed legend word
+shipped defaults for four entries from PR #35 to the design-refresh branch:
+test-board close (A), diagram legend overlay (A), the dashed legend word
 "secondary" (A) and the two `@fontsource` deps kept (A). The entries stay as a
 record of what shipped and the other options. The fontsource recommendation (B)
 was not taken, so no lockfile change was made.
+
+**2026-12-24 (PR #78):** `test-board`, `prompt-craft`, `linear-pm` and `second-wind`
+were removed, so the test-board entry is gone from this list. The
+`pa2` files named below moved with that plugin to
+[portable-artifacts](https://github.com/abhijitbansal/portable-artifacts/tree/main/docs/superpowers).
 
 ## Open: machine setup (plan item CAT-99, 2026-11-15)
 
 `setup/setup.sh` was fixed where the fix is mechanical: the self-marketplace
 check matches the name line exactly, and a `--dry-run` writes no backup. These
-four calls are the owner's. Until you pick, setup does what it did before.
+calls are the owner's. Until you pick, setup does what it did before.
 
-### Which CLAUDE.md the `dotfiles` and `guidelines` steps write
-
-The steps use `~/CLAUDE.md`. Claude Code reads `~/.claude/CLAUDE.md` for every
-project, and the owner's live file is that one.
-
-- **A (default, shipped):** keep `~/CLAUDE.md`. No behaviour change.
-- **B:** write `~/.claude/CLAUDE.md` and leave `~/CLAUDE.md` alone. Matches where
-  Claude Code looks; an existing file there gets the additive guideline merge
-  only, never a copy over it.
-
-### Which plugins a fresh machine enables
-
-`claude-setup.toml` lists the plugins the seed installs. A 2026-11 comparison
-found 19 plugin specs enabled on the owner's machine that the file does not
-list (measured by the mining pass, not re-run here), and the self-marketplace
-step installs all eight of this repo's plugins.
-
-- **A (default, shipped):** the toml as it is; the self-marketplace step still
-  installs all eight.
-- **B:** refresh the toml from a scrubbed `capture.sh` run, then trim it to the
-  set you want enabled.
-- **C:** install only what the toml names and make the self-marketplace step
-  respect it.
+**Resolved 2026-12-24 (PR #78):** two of the four were decided by the approved plan.
+Setup writes `~/.claude/CLAUDE.md` (never over an existing one), and
+`claude-setup.toml` lists the plugins and cleared skills enabled on the owner's Mac.
 
 ### Folder or GitHub source for this repo's own marketplace
 
@@ -58,21 +43,6 @@ installs, though `templates/` and `claude-setup.toml` are the owner's seed data.
   users can ignore `templates/` and the toml.
 - **B:** reword the site line so the seed reads as the owner's machine setup,
   and keep the plugin install as the public path.
-
-## test-board ✕ and session-compass's `tests` segment (PR #35, 2026-10-11)
-
-Pressing `✕` hides the test-board band but leaves `test-board.latest`
-intact, so session-compass's band and pane keep showing `tests N ✓ M ✗` until
-the runs expire at 60 minutes (expiry prunes `latest`, so both clear then).
-
-- **A (default, shipped):** `✕` hides the test-board band only. Compass keeps
-  the counts until the hour is up. Matches PR #35's stated intent.
-- **B:** `✕` also empties `latest`, so compass's segment clears at once. One
-  meaning of "closed" everywhere, but closing the band also drops the counts
-  from the compass line.
-- **C:** compass reads `test-board.dismissed` and hides its segment while the
-  newest run is dismissed. Keeps both, at the cost of compass knowing a second
-  test-board state key.
 
 ## make-diagram page: legend overlay vs the fit, and the legend in Play on phones (PR #39, 2026-10-14)
 
@@ -390,3 +360,28 @@ The what's new film (`plugins/portable-artifacts/skills/make-motion/references/e
 ## Install path after the move to its own repo (2026-11-19)
 
 Install path after the move: the user did not answer; default taken = both marketplaces (new repo is its own marketplace; claude-skills keeps a git-subdir entry). Alternative: drop the claude-skills entry.
+
+## Slimming, part 3 (2026-12-24)
+
+- **session-compass asks GitHub for the open pull request.** `gh pr list` runs for a branch already on `origin`, because a merge made elsewhere is invisible locally. Default taken: on, disclosed in the plugin README. The alternative is no network call and a PR that goes stale.
+- **`setup.sh` still replaces a live `~/.claude/settings.json`** with the template, after a backup, so hooks added by hand go. Default taken: unchanged. The alternative is to keep a live file, as for `CLAUDE.md`.
+
+## Slimming, part 4: the five `swiftdata-*` skills stay separate (2026-12-24)
+
+Pilot: merge the five into one skill with reference files, and extend to other topics only if it still loads for the same problems. The rule, set beforehand: any loss in loading that one revision does not fix means the five stay. There was a loss, so nothing was merged.
+
+Measured with real runs (`claude -p`, Claude Code 2.1.358, `claude-sonnet-5-6`, only the `ios-dev` plugin loaded) on 15 SwiftData problems. A run counts when it loads the right skill.
+
+| What the skill list shows | Runs per problem | Five skills | Merged, `swiftdata-cloudkit-failures` |
+|---|---|---|---|
+| A lowered list budget: some descriptions whole, others dropped | 2 | 30 of 30 | 30 of 30, and each opened the right reference file |
+| Descriptions cut at 130 characters (edited copies) | 1 | 15 of 15 | 15 of 15 |
+| Names only (edited copies) | 1 | 14 of 15 | 12 of 15 |
+
+- **The case against rests on names only.** That is a forced worst case. With the list budget lowered, Claude Code did show some skills by name alone; how often a normal install gets there was not measured.
+- **The one revision made it worse.** A longer name, `swiftdata-cloudkit-predicate-test-failures`, loaded for 5 of 18 problems by name only (the 15 plus three written after the first results), against 17 of 18 for the five. It lost all seven CloudKit problems. Why is not known.
+- **Unrelated problems:** no clear change. Reading the real CloudKit error on a device went to a SwiftData skill in some runs both before and after.
+- **What a merge would have bought:** four fewer entries in the skill list, with all content kept.
+- **Limits:** one model, one or two runs per problem, so a gap of two is weak evidence. The free word-overlap score (`scripts/route_spike.py`) agreed with the merge on whole descriptions and disagreed with the real runs on shortened ones, so do not use it alone for this.
+
+Default taken: keep the five, and do not merge other topics. The alternative is to accept the names-only loss for a shorter list.

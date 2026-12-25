@@ -15,6 +15,11 @@ export type Row = {
   isFresh?: true
 }
 
+export type PrState =
+  | 'draft' | 'open' | 'has conflicts' | 'changes requested'
+  | 'checks failing' | 'checks running' | 'needs review' | 'blocked' | 'ready to merge'
+export type OpenPr = { number: number; url: string; state: PrState }
+
 export type SessionRecord = {
   id: string
   repo: string
@@ -43,6 +48,8 @@ declare module 'claude-code' {
       expanded: boolean
       hidden: string | null
       earlier: boolean
+      // `at` is the worktree and branch it was looked up for: elsewhere it is not shown.
+      pr: (OpenPr & { at: string }) | null
     }
   }
 }

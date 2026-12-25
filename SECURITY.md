@@ -18,15 +18,14 @@ This repo ships code that agents and installers run locally. The highest-value
 areas:
 
 - **Hooks** (`plugins/*/hooks/`) — they run automatically during agent sessions.
-- **Setup / installers** (`setup/`, `adapters/install.sh`, `tools/second-wind/install.sh`)
-  — they modify `~/.claude`, PATH shims, and pull from the network.
+- **Setup / installers** (`setup/`, `adapters/install.sh`, `tools/cache-clock/install.sh`)
+  — they modify `~/.claude`, `~/.copilot/extensions` or a repo's
+  `.github/extensions`, and PATH shims, and pull from the network.
 - **Skill scripts** — anything invoked by a `/command` or SKILL.md.
 
 ## Notes for users
 
-- The standalone installers are fetched over `curl | sh`. Prefer cloning the repo
+- The Cache Clock installer is fetched over `curl | sh`. Prefer cloning the repo
   and running the local copy if you want to inspect first.
-- `second-wind`'s dashboard is **localhost-only** and gates every action behind a
-  per-run CSRF token; treat that token like a terminal session.
 - The `setup/` machine seed and `templates/` are the owner's personal data —
   public users can ignore them; plugins never touch them.

@@ -161,12 +161,18 @@ for e in json.loads(sys.argv[1]):
     print(e['source'] + '@' + e['name'])
 " "${entries}" \
     | while IFS= read -r spec; do
+      # An add reinstalls the latest version, so leave updates to the audited job below.
+      if [[ -e "${HOME}/.agents/skills/${spec##*@}" || -e "${HOME}/.claude/skills/${spec##*@}" ]]; then
+        info "npx skill ${spec}: already installed"
+        continue
+      fi
       info "npx skill: ${spec}"
       [[ "${DRY_RUN}" -eq 1 ]] || npx -y skills add "${spec}" -g -y || warn "skills add ${spec} failed"
     done
-  [[ "${DRY_RUN}" -eq 1 ]] || npx -y skills update -g -y 2>/dev/null || true
+  [[ "${DRY_RUN}" -eq 1 ]] || bash "${SCRIPT_DIR}/skills-update.sh" \
+    || warn "skills update failed; see ~/Library/Logs/claude-skills/skills-update.log"
 }
-# Weekly launchd job that runs setup/skills-update.sh (npx skills update -g -y).
+# Weekly launchd job that runs setup/skills-update.sh (updates audited npx skills).
 # Gated by [schedule] skills_weekly_update in the TOML; macOS only.
 SKILLS_UPDATE_LABEL="com.claude-skills.skills-update"
 _launchctl() { "${LAUNCHCTL:-launchctl}" "$@"; }
@@ -367,7 +373,13 @@ step_dotfiles() {
   user_settings="$(python3 -c "import json,sys; print(json.loads(sys.argv[1]).get('user_settings',''))" "${dotfiles_json}")"
 
   mkdir -p "${HOME}/.claude"
-  [[ -n "${home_md}" ]]       && install_one "${home_md}"       "${HOME}/CLAUDE.md"
+  # Claude Code reads ~/.claude/CLAUDE.md in every project. A live one is never copied over;
+  # the guidelines step only adds the sections it lacks.
+  if [[ -n "${home_md}" && ( -e "${HOME}/.claude/CLAUDE.md" || -L "${HOME}/.claude/CLAUDE.md" ) ]]; then
+    info "kept ${HOME}/.claude/CLAUDE.md"
+  elif [[ -n "${home_md}" ]]; then
+    install_one "${home_md}" "${HOME}/.claude/CLAUDE.md"
+  fi
   [[ -n "${user_settings}" ]] && install_one "${user_settings}" "${HOME}/.claude/settings.json"
 }
 # _merge_into <source-claude-md> <target-claude-md>
@@ -389,7 +401,7 @@ step_guidelines() {
   [[ -f "${source}" ]] || { warn "no ${source}; skipping guideline merge"; return 0; }
 
   # Always: the machine-global file.
-  _merge_into "${source}" "${HOME}/CLAUDE.md"
+  _merge_into "${source}" "${HOME}/.claude/CLAUDE.md"
 
   # The repo the user invoked setup from, if it's a git repo other than this one.
   local cur_repo
@@ -456,12 +468,6 @@ step_symlinks() {
     info "would link ${HOME}/.local/bin/claude-skills-contribute → ${REPO_ROOT}/setup/contribute.sh"
   else
     safe_symlink "${REPO_ROOT}/setup/contribute.sh" "${HOME}/.local/bin/claude-skills-contribute"
-  fi
-
-  if [[ "${DRY_RUN}" -eq 1 ]]; then
-    info "would link ${HOME}/.local/bin/wind → ${REPO_ROOT}/tools/second-wind/wind.py"
-  else
-    safe_symlink "${REPO_ROOT}/tools/second-wind/wind.py" "${HOME}/.local/bin/wind"
   fi
 }
 step_summary() {

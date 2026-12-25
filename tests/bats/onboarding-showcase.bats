@@ -3,19 +3,10 @@
 # Repo-file content checks for the onboarding & features-showcase surfaces.
 ROOT="${BATS_TEST_DIRNAME}/../.."
 
-@test "/second-wind slash command exists and names the four steps" {
-  local f="$ROOT/plugins/second-wind/commands/second-wind.md"
-  [ -f "$f" ]
-  grep -q "wind init"   "$f"
-  grep -q "wind prompt" "$f"
-  grep -q "wind up"     "$f"
-  grep -q "wind dash"   "$f"
-}
-
 @test "catalog lists every plugin and the filter chips" {
   local f="$ROOT/docs/catalog.html"
   [ -f "$f" ]
-  for name in second-wind core-workflow ios-dev linear-pm prompt-craft test-board session-compass; do
+  for name in core-workflow ios-dev session-compass; do
     grep -q "$name" "$f"
   done
   grep -q 'data-filter="Plugin"' "$f"
@@ -27,7 +18,7 @@ ROOT="${BATS_TEST_DIRNAME}/../.."
 }
 
 @test "every plugin has a feature page on the shared design system" {
-  for name in second-wind core-workflow ios-dev linear-pm prompt-craft mods; do
+  for name in core-workflow ios-dev mods; do
     local f="$ROOT/docs/features/$name.html"
     [ -f "$f" ]
     # all feature pages pull the one shared stylesheet (no per-page theme)
@@ -53,8 +44,6 @@ ROOT="${BATS_TEST_DIRNAME}/../.."
 @test "landing showcases features and links to detail pages + catalog" {
   local f="$ROOT/site/index.html"
   grep -q 'docs/catalog.html' "$f"
-  grep -q 'docs/features/second-wind.html' "$f"
-  grep -q 'docs/features/prompt-craft.html' "$f"
   grep -q 'docs/features/ios-dev.html' "$f"
   grep -q 'docs/features/mods.html' "$f"
 }
@@ -64,4 +53,13 @@ ROOT="${BATS_TEST_DIRNAME}/../.."
   # must never reach the clipboard payload (bit the site twice, PR #13).
   run grep -rnE 'data-copy="[^"]*[[:space:]]#' "$ROOT/site" "$ROOT/docs"
   [ "$status" -ne 0 ]
+}
+
+@test "pages of retired plugins stay up as notices that point at the tag" {
+  for page in features/second-wind features/prompt-craft features/linear-pm second-wind/index; do
+    local f="$ROOT/docs/$page.html"
+    grep -q 'assets/site.css' "$f"
+    grep -q 'was retired' "$f"
+    grep -q 'tree/pre-slim-2026-12/' "$f"
+  done
 }

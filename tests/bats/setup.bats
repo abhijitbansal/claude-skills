@@ -64,15 +64,46 @@ EOF
   grep -q "npx -y skills add" "${MOCK_CALL_LOG}"
 }
 
+@test "setup.sh skills step never updates without the audit gate, nor re-adds an installed skill" {
+  mkdir -p "${HOME}/.agents/skills/remotion-best-practices"
+  mkdir -p "${TMP}/bin" "${TMP}/audit/o%2Fr"
+  cat > "${TMP}/bin/npx" <<EOF
+#!/bin/sh
+echo "npx \$*" >> "${MOCK_CALL_LOG}"
+[ "\$3" = check ] && echo '[{"name":"good","source":"o/r","status":"outdated"},{"name":"bad","source":"o/r","status":"outdated"}]'
+exit 0
+EOF
+  chmod +x "${TMP}/bin/npx"
+  echo '{"audits":[{"slug":"snyk","status":"pass"}]}' > "${TMP}/audit/o%2Fr/good"
+  echo '{"audits":[{"slug":"snyk","status":"fail","riskLevel":"CRITICAL"}]}' > "${TMP}/audit/o%2Fr/bad"
+  CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" PATH="${TMP}/bin:${PATH}" SKILLS_AUDIT_URL="file://${TMP}/audit" \
+    run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only skills
+  [ "$status" -eq 0 ]
+  grep -q "npx -y skills check -g --json" "${MOCK_CALL_LOG}"
+  [ "$(grep "skills update" "${MOCK_CALL_LOG}")" = "npx -y skills update good -g -y" ]
+  [ "$(grep -c "@remotion-best-practices" "${MOCK_CALL_LOG}")" -eq 0 ]
+}
+
 @test "setup.sh --only dotfiles copies templates with backup" {
-  echo "old" > "${HOME}/CLAUDE.md"
   mkdir -p "${HOME}/.claude"
   echo "{\"old\":true}" > "${HOME}/.claude/settings.json"
   CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" \
     run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only dotfiles
   [ "$status" -eq 0 ]
-  diff -q "${CLAUDE_SKILLS_HOME}/templates/home-CLAUDE.md" "${HOME}/CLAUDE.md"
-  ls "${HOME}/CLAUDE.md.bak."*
+  diff -q "${CLAUDE_SKILLS_HOME}/templates/home-CLAUDE.md" "${HOME}/.claude/CLAUDE.md"
+  diff -q "${CLAUDE_SKILLS_HOME}/templates/user-settings.json" "${HOME}/.claude/settings.json"
+  ls "${HOME}/.claude/settings.json.bak."*
+  [ ! -e "${HOME}/CLAUDE.md" ]
+}
+
+@test "setup.sh dotfiles never copies over an existing ~/.claude/CLAUDE.md" {
+  mkdir -p "${HOME}/.claude"
+  echo "my live rules" > "${HOME}/.claude/CLAUDE.md"
+  CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" \
+    run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only dotfiles
+  [ "$status" -eq 0 ]
+  [ "$(cat "${HOME}/.claude/CLAUDE.md")" = "my live rules" ]
+  [[ "$output" == *"kept ${HOME}/.claude/CLAUDE.md"* ]] || false
 }
 
 @test "setup.sh --only symlinks installs contribute shim" {
@@ -86,7 +117,7 @@ EOF
   [ "$status" -eq 0 ]
   grep -q "claude plugin marketplace" "${MOCK_CALL_LOG}"
   grep -q "claude plugin install ios-dev@claude-skills" "${MOCK_CALL_LOG}"
-  grep -q "claude plugin install linear-pm@claude-skills" "${MOCK_CALL_LOG}"
+  grep -q "claude plugin install session-compass@claude-skills" "${MOCK_CALL_LOG}"
   grep -q "claude plugin install core-workflow@claude-skills" "${MOCK_CALL_LOG}"
 }
 
@@ -126,22 +157,15 @@ EOF
 }
 
 @test "setup.sh --dry-run dotfiles writes no .bak and leaves existing files alone" {
-  echo "old" > "${HOME}/CLAUDE.md"
   mkdir -p "${HOME}/.claude"
+  echo "old" > "${HOME}/.claude/CLAUDE.md"
   echo "{\"old\":true}" > "${HOME}/.claude/settings.json"
   CLAUDE_SETUP_TOML="${CLAUDE_SKILLS_HOME}/claude-setup.toml" \
     run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --dry-run --only dotfiles
   [ "$status" -eq 0 ]
   [ -z "$(ls "${HOME}" "${HOME}/.claude" | grep '\.bak\.' || true)" ]
-  [ "$(cat "${HOME}/CLAUDE.md")" = "old" ]
+  [ "$(cat "${HOME}/.claude/CLAUDE.md")" = "old" ]
   [ "$(cat "${HOME}/.claude/settings.json")" = '{"old":true}' ]
-}
-
-@test "setup.sh symlinks step installs wind onto PATH" {
-  run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only symlinks
-  [ "$status" -eq 0 ]
-  [ -L "${HOME}/.local/bin/wind" ]
-  [ "$(readlink "${HOME}/.local/bin/wind")" = "$(cd "${CLAUDE_SKILLS_HOME}" && pwd)/tools/second-wind/wind.py" ]
 }
 
 @test "setup.sh symlinks step removes stale links into this repo" {
@@ -160,18 +184,19 @@ EOF
   [ -L "${HOME}/.local/bin/claude-skills-contribute" ]
 }
 
-@test "setup.sh --only guidelines creates ~/CLAUDE.md from the repo guidelines when none exists" {
+@test "setup.sh --only guidelines creates ~/.claude/CLAUDE.md from the repo guidelines when none exists" {
   cd "${TMP}"  # non-repo cwd so the current-repo merge branch is a no-op
   run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only guidelines
   [ "$status" -eq 0 ]
-  [ -f "${HOME}/CLAUDE.md" ]
-  grep -q "Think before coding" "${HOME}/CLAUDE.md"
-  grep -q "Goal-driven execution" "${HOME}/CLAUDE.md"
+  [ -f "${HOME}/.claude/CLAUDE.md" ]
+  grep -q "Think before coding" "${HOME}/.claude/CLAUDE.md"
+  grep -q "Goal-driven execution" "${HOME}/.claude/CLAUDE.md"
 }
 
 @test "setup.sh guidelines step is additive: keeps existing content, skips sections already present" {
   cd "${TMP}"
-  cat >"${HOME}/CLAUDE.md" <<'EOF'
+  mkdir -p "${HOME}/.claude"
+  cat >"${HOME}/.claude/CLAUDE.md" <<'EOF'
 # My machine rules
 
 ## Simplicity first
@@ -182,20 +207,20 @@ never log tokens
 EOF
   run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only guidelines
   [ "$status" -eq 0 ]
-  grep -q "my own note here" "${HOME}/CLAUDE.md"       # pre-existing content preserved
-  grep -q "never log tokens" "${HOME}/CLAUDE.md"
-  grep -q "Think before coding" "${HOME}/CLAUDE.md"    # missing section added
+  grep -q "my own note here" "${HOME}/.claude/CLAUDE.md"       # pre-existing content preserved
+  grep -q "never log tokens" "${HOME}/.claude/CLAUDE.md"
+  grep -q "Think before coding" "${HOME}/.claude/CLAUDE.md"    # missing section added
   # the section already present is not duplicated
-  [ "$(grep -c "^## Simplicity first" "${HOME}/CLAUDE.md")" -eq 1 ]
+  [ "$(grep -c "^## Simplicity first" "${HOME}/.claude/CLAUDE.md")" -eq 1 ]
 }
 
 @test "setup.sh guidelines step is idempotent" {
   cd "${TMP}"
   bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only guidelines
-  cp "${HOME}/CLAUDE.md" "${TMP}/after-first"
+  cp "${HOME}/.claude/CLAUDE.md" "${TMP}/after-first"
   run bash "${CLAUDE_SKILLS_HOME}/setup/setup.sh" --only guidelines
   [ "$status" -eq 0 ]
-  diff -q "${TMP}/after-first" "${HOME}/CLAUDE.md"
+  diff -q "${TMP}/after-first" "${HOME}/.claude/CLAUDE.md"
 }
 
 @test "setup.sh --merge-claude-md merges guidelines into an explicit path" {

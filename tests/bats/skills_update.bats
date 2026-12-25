@@ -27,6 +27,11 @@ setup() {
   export MOCK_LAUNCHCTL_STATE="${TMP}/launchctl-state"
   mkdir -p "${MOCK_LAUNCHCTL_STATE}"
   export SKILLS_SCHEDULE_POLL_DELAY=0
+  # Never a real notification or a real audit lookup.
+  printf '#!/bin/sh\nshift 6\necho "notify $*" >> "%s"\n' "${MOCK_CALL_LOG}" > "${TMP}/notifier"
+  chmod +x "${TMP}/notifier"
+  export SKILLS_NOTIFIER="${TMP}/notifier"
+  export SKILLS_AUDIT_URL="file://${TMP}/audit"
   PLIST="${HOME}/Library/LaunchAgents/${LABEL}.plist"
   SETUP="${CLAUDE_SKILLS_HOME}/setup/setup.sh"
   JOB="${CLAUDE_SKILLS_HOME}/setup/skills-update.sh"
@@ -52,7 +57,7 @@ run_step() {
 make_nonpx_bin() {
   local d="$1" t p
   mkdir -p "${d}"
-  for t in bash env python3 id mktemp cmp dirname mkdir mv rm chmod cat date sleep cp wc tail pkill; do
+  for t in bash env python3 id mktemp cmp dirname mkdir mv rm chmod cat date sleep cp wc tail pkill grep sed paste rm; do
     p="$(command -v "${t}" 2>/dev/null)" || continue
     [[ -x "${p}" ]] && ln -sf "${p}" "${d}/${t}"
   done
@@ -415,11 +420,23 @@ calls() { cat "${MOCK_CALL_LOG}"; }
 
 # --- the job body: setup/skills-update.sh ---------------------------------
 
-# Fake npx that records argv, rewrites the lock file, and exits with $FAKE_NPX_RC.
+# audit NAME JSON-ROWS: the skills.sh answer for o/r/NAME.
+audit() {
+  mkdir -p "${TMP}/audit/o%2Fr"
+  printf '{"audits": %s}' "$2" > "${TMP}/audit/o%2Fr/$1"
+}
+CLEAN='[{"slug": "snyk", "status": "pass", "riskLevel": "LOW"}]'
+FLAGGED='[{"slug": "snyk", "status": "fail", "riskLevel": "CRITICAL"}]'
+
+# Fake npx: `skills check` lists alpha as outdated; `skills update` rewrites the lock file, and exits with $FAKE_NPX_RC.
 make_fake_npx() {
   cat > "${TMP}/fake-npx" <<EOF
 #!/usr/bin/env bash
 echo "npx \$*" >> "${MOCK_CALL_LOG}"
+if [ "\$3" = check ]; then
+  echo '[{"name": "alpha", "source": "o/r", "status": "outdated"}]'
+  exit 1
+fi
 echo "fake npx output line"
 python3 - "${HOME}/.agents/.skill-lock.json" <<'PY'
 import json, sys
@@ -433,17 +450,19 @@ PY
 exit "\${FAKE_NPX_RC:-0}"
 EOF
   chmod +x "${TMP}/fake-npx"
+  audit alpha "${CLEAN}"
   mkdir -p "${HOME}/.agents"
   cat > "${HOME}/.agents/.skill-lock.json" <<'JSON'
 {"version": 3, "skills": {"alpha": {"updatedAt": "2026-11-15T10:00:00.000Z"}, "beta": {"updatedAt": "2026-11-15T10:00:00.000Z"}, "delta": {"updatedAt": "2026-11-15T10:00:00.000Z"}}}
 JSON
 }
 
-@test "skills-update.sh runs npx skills update -g -y by absolute path and logs a timestamped lock diff" {
+@test "skills-update.sh updates a cleared skill by name and logs a timestamped lock diff" {
   make_fake_npx
   SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 0 ]
-  grep -q "^npx -y skills update -g -y$" "${MOCK_CALL_LOG}"
+  grep -q "^npx -y skills update alpha -g -y$" "${MOCK_CALL_LOG}"
+  [ "$(grep -c "^notify" "${MOCK_CALL_LOG}")" -eq 0 ]
   LOG="${HOME}/Library/Logs/claude-skills/skills-update.log"
   [ -f "${LOG}" ]
   grep -Eq '^\[20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]+[+-][0-9]{4}\] ' "${LOG}"
@@ -457,7 +476,7 @@ JSON
 @test "skills-update.sh logs no-changes when the lock file is unchanged" {
   mkdir -p "${HOME}/.agents"
   echo '{"version": 3, "skills": {"alpha": {"updatedAt": "x"}}}' > "${HOME}/.agents/.skill-lock.json"
-  printf '#!/bin/sh\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 0 ]
   grep -q "no skill changes" "${HOME}/Library/Logs/claude-skills/skills-update.log"
@@ -468,10 +487,41 @@ JSON
   FAKE_NPX_RC=3 SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 3 ]
   grep -q "FAILED (exit 3)" "${HOME}/Library/Logs/claude-skills/skills-update.log"
+  grep -q "^notify Failed: npx skills update" "${MOCK_CALL_LOG}"
+}
+
+@test "skills-update.sh does not install a skill whose audit is flagged, and says so once" {
+  make_fake_npx
+  audit alpha "${FLAGGED}"
+  SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c "skills update" "${MOCK_CALL_LOG}")" -eq 0 ]
+  grep -q "held alpha: snyk fail CRITICAL" "${HOME}/Library/Logs/claude-skills/skills-update.log"
+  SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
+  [ "$(grep -c '^notify Needs your review: alpha' "${MOCK_CALL_LOG}")" -eq 1 ]
+}
+
+@test "skills-update.sh updates a flagged skill once its flag is accepted" {
+  make_fake_npx
+  audit alpha "${FLAGGED}"
+  mkdir -p "${HOME}/.config/claude-skills"
+  echo "o/r/alpha snyk" > "${HOME}/.config/claude-skills/accepted-skill-audits.txt"
+  SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
+  [ "$status" -eq 0 ]
+  grep -q "^npx -y skills update alpha -g -y$" "${MOCK_CALL_LOG}"
+}
+
+@test "skills-update.sh installs nothing when the check output is not JSON" {
+  printf '#!/bin/sh\necho "npx $*" >> "%s"\necho npm error\n' "${MOCK_CALL_LOG}" > "${TMP}/fake-npx"
+  chmod +x "${TMP}/fake-npx"
+  SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
+  [ "$status" -eq 1 ]
+  [ "$(grep -c "skills update" "${MOCK_CALL_LOG}")" -eq 0 ]
+  grep -q "^notify Failed" "${MOCK_CALL_LOG}"
 }
 
 @test "skills-update.sh survives a missing lock file" {
-  printf '#!/bin/sh\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 0 ]
   [ -f "${HOME}/Library/Logs/claude-skills/skills-update.log" ]
@@ -488,13 +538,13 @@ JSON
 
 @test "skills-update.sh falls back to npx on PATH when SKILLS_NPX is not executable" {
   make_nonpx_bin "${TMP}/nonpx"
-  printf '#!/bin/sh\necho "npx $*" >> "%s"\necho via-path-npx\n' "${MOCK_CALL_LOG}" > "${TMP}/nonpx/npx"
+  printf '#!/bin/sh\necho "npx $*" >> "%s"\necho "[]"\necho via-path-npx >&2\n' "${MOCK_CALL_LOG}" > "${TMP}/nonpx/npx"
   chmod +x "${TMP}/nonpx/npx"
   local bash_bin; bash_bin="$(command -v bash)"
   SKILLS_NPX="${TMP}/stale-nvm-path/npx" SKILLS_EXTRA_PATH="" PATH="${TMP}/nonpx" \
     run "${bash_bin}" "${JOB}"
   [ "$status" -eq 0 ]
-  grep -q "^npx -y skills update -g -y$" "${MOCK_CALL_LOG}"
+  grep -q "^npx -y skills check -g --json$" "${MOCK_CALL_LOG}"
   LOG="${HOME}/Library/Logs/claude-skills/skills-update.log"
   grep -q "falling back" "${LOG}"
   grep -q "via-path-npx" "${LOG}"
@@ -508,7 +558,7 @@ JSON
 }
 
 @test "skills-update.sh writes nothing to stderr on a successful run" {
-  printf '#!/bin/sh\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   SKILLS_NPX="${TMP}/fake-npx" bash "${JOB}" 2> "${TMP}/job.err"
   [ ! -s "${TMP}/job.err" ]
 }
@@ -573,7 +623,7 @@ EOF
 }
 
 @test "skills-update.sh falls back to the default timeout when SKILLS_NPX_TIMEOUT is not a positive integer" {
-  printf '#!/bin/sh\nsleep 1\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\nsleep 1\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   local bad
   for bad in abc 0 -5 1.5; do
     SKILLS_NPX_TIMEOUT="${bad}" SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
@@ -591,7 +641,7 @@ with open(sys.argv[1], "w") as f:
         f.write("OLD-LINE-%d %s\n" % (i, "x" * 400))
 ' "${HOME}/Library/Logs/claude-skills/skills-update.log"
   [ "$(wc -c < "${HOME}/Library/Logs/claude-skills/skills-update.log")" -gt 1048576 ]
-  printf '#!/bin/sh\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 0 ]
   LOG="${HOME}/Library/Logs/claude-skills/skills-update.log"
@@ -604,7 +654,7 @@ with open(sys.argv[1], "w") as f:
 @test "skills-update.sh leaves a small log untouched" {
   mkdir -p "${HOME}/Library/Logs/claude-skills"
   echo "OLD-LINE-A" > "${HOME}/Library/Logs/claude-skills/skills-update.log"
-  printf '#!/bin/sh\necho ok\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
+  printf '#!/bin/sh\necho "[]"\n' > "${TMP}/fake-npx"; chmod +x "${TMP}/fake-npx"
   SKILLS_NPX="${TMP}/fake-npx" run bash "${JOB}"
   [ "$status" -eq 0 ]
   grep -q "OLD-LINE-A" "${HOME}/Library/Logs/claude-skills/skills-update.log"
