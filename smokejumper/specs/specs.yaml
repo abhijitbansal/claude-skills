@@ -28,7 +28,7 @@ catalog:
       expect: 'shows "No matches. Try a different search or filter."'
     - id: search-and-filter
       steps: ['Fill "Search the catalog" with "image-parser"', 'Click "Commands"']
-      expect: 'shows "0 results"'
+      expect: 'shows "No matches. Try a different search or filter."'
   status: approved
 
 architecture:

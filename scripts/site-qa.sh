@@ -25,7 +25,8 @@ case "${MODE}" in
 esac
 
 cd "${ROOT}"
-trap 'scripts/site-preview.sh --stop >&2' EXIT
+export SITE_PREVIEW_NAME="site-qa-$$"   # leaves a preview you have open alone
+trap 'scripts/site-preview.sh --stop >&2; rm -rf "${ROOT}/.scratch/site-qa-$$"' EXIT
 preview="$(scripts/site-preview.sh)" || exit 2
 PREVIEW_URL="$(sed -n 's#^200 \(http://.*\)/index\.html$#\1#p' <<<"${preview}")"
 export PREVIEW_URL

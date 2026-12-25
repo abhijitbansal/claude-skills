@@ -23,7 +23,7 @@ S
   [ "$status" -eq 0 ]
   [[ "$output" == *"npx -y smokejumper@0.5.0 run --spec catalog"* ]]
   [[ "$output" == *"served 200"* ]]
-  [ ! -f "${T}/.scratch/site-preview.pid" ]
+  [ -z "$(find "${T}/.scratch" -name site-preview.pid)" ]
 }
 
 @test "site-qa crawl passes the served address" {
@@ -35,11 +35,21 @@ S
 @test "site-qa hands on the exit code of a failing run and still stops the server" {
   NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
   [ "$status" -eq 1 ]
-  [ ! -f "${T}/.scratch/site-preview.pid" ]
+  [ -z "$(find "${T}/.scratch" -name site-preview.pid)" ]
 }
 
 @test "site-qa refuses an unknown command" {
   run "${T}/scripts/site-qa.sh" nope
   [ "$status" -eq 2 ]
   [[ "$output" == *"accepted: run, crawl"* ]]
+}
+
+@test "site-qa leaves an open preview running" {
+  "${T}/scripts/site-preview.sh" >/dev/null 3>&-
+  pid="$(cat "${T}/.scratch/site-preview.pid")"
+  run "${T}/scripts/site-qa.sh"
+  [ "$status" -eq 0 ]
+  run kill -0 "${pid}"
+  kill "${pid}"
+  [ "$status" -eq 0 ]
 }

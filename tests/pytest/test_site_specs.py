@@ -23,7 +23,7 @@ def test_every_page_has_a_spec_or_is_excluded():
 
 
 def test_every_spec_is_approved():
-    entries = re.split(r"^(?=[a-z0-9-]+:$)", SPECS.read_text(), flags=re.M)[1:]
+    entries = re.split(r"^(?=[^\s#].*:$)", SPECS.read_text(), flags=re.M)[1:]
     assert entries
     drafts = [e.split(":")[0] for e in entries if "\n  status: approved\n" not in e]
     assert drafts == [], "a draft spec never fails the run"

@@ -36,7 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
     remaining = None
 
     def end_headers(self):
-        self.send_header("Cache-Control", "max-age=600")
+        self.send_header("Cache-Control", "no-cache")  # an edit shows on reload
         self.send_header("Accept-Ranges", "bytes")
         super().end_headers()
 
