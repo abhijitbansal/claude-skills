@@ -6,6 +6,8 @@
 
 **Plugins and tools for the daily dev loop on Claude Code: iOS builds and releases, Linear project management, workflow helpers, overnight resume after usage limits, prompt craft, test results and session status.**
 
+[Site](https://abhijitbansal.github.io/claude-skills/) · [More projects](https://abhijitbansal.com)
+
 ## Plugins
 
 Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**, **Copilot CLI** and any **AGENTS.md-aware** agent. Everything below is a separate plugin; install only what you need.
