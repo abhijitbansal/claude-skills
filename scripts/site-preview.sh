@@ -77,7 +77,7 @@ echo "staged ${OUT}"
 if [[ -z "${PORT}" ]]; then
   PORT="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
 fi
-nohup python3 -m http.server "${PORT}" --bind 127.0.0.1 --directory "${OUT}" >"${LOG}" 2>&1 &
+nohup python3 "${ROOT}/scripts/site_server.py" "${PORT}" "${OUT}" >"${LOG}" 2>&1 &
 echo $! > "${PIDFILE}"
 BASE="http://127.0.0.1:${PORT}"
 
