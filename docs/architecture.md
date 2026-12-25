@@ -16,7 +16,7 @@ Plus private **seed machinery** that rebuilds the owner's full dev environment o
 flowchart TD
   MP["marketplace.json (.claude-plugin/)"]
   IOS["ios-dev — 59 skills · 6 cmds"]
-  CW["core-workflow — 21 skills · 3 cmds · 4 agents · 2 hooks"]
+  CW["core-workflow — 22 skills · 3 cmds · 4 agents · 2 hooks"]
   PA["portable-artifacts — own repo · git-subdir"]
   SC["session-compass — compass band · /compass pane"]
   SP["social-post — 1 skill · X and LinkedIn"]
