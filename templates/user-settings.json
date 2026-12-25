@@ -59,7 +59,8 @@
     "ios-dev@claude-skills": true,
     "core-workflow@claude-skills": true,
     "portable-artifacts@claude-skills": true,
-    "session-compass@claude-skills": true
+    "session-compass@claude-skills": true,
+    "social-post@claude-skills": true
   },
   "extraKnownMarketplaces": {
     "caveman": {

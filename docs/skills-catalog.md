@@ -2,7 +2,7 @@
 
 > Visual version: [searchable catalog](catalog.html) (open in a browser)
 
-Three plugins, one Copilot extension, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
+Four plugins, one Copilot extension, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
 
 ```
 /plugin marketplace add abhijitbansal/claude-skills
@@ -131,6 +131,16 @@ Guide and gallery: [abhijitbansal.github.io/portable-artifacts](https://abhijitb
 Session compass: a timeline of each session (done, now, next, waiting on you), its open pull request and what it produced, as a compass band, a /compass pane and a compass_status tool.
 
 Visual guide: [session-compass](features/mods.html).
+
+## social-post (plugin)
+
+Post to X and LinkedIn from any repo: an agent prepares the draft, you read it, tap Touch ID once, and it goes out through the official APIs (macOS).
+
+| Name | Type | What it does |
+| --- | --- | --- |
+| `social-post` | skill | Prepares a post for X, LinkedIn or both, with images, a video or a link. The user sends it, sees the price first, and nothing is posted twice. |
+
+Guide: [social-post](../plugins/social-post/README.md).
 
 ## adapters (multi-tool)
 

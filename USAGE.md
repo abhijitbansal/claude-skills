@@ -4,7 +4,7 @@ Single-source dev environment seed. Cloned on every machine, referenced by every
 
 ## What this repo is
 
-- **`plugins/<name>/`** — the three plugins (`ios-dev`, `core-workflow`, `session-compass`). Each holds its own `skills/`, `commands/`, `agents/` and `hooks/` and installs through the marketplace in `.claude-plugin/marketplace.json`; nothing is symlinked out of this repo any more.
+- **`plugins/<name>/`** — the four plugins (`ios-dev`, `core-workflow`, `session-compass`, `social-post`). Each holds its own `skills/`, `commands/`, `agents/` and `hooks/` and installs through the marketplace in `.claude-plugin/marketplace.json`; nothing is symlinked out of this repo any more.
 - **`claude-setup.toml`** — declarative manifest: marketplaces, plugins, npx-skills, dotfile mappings. Hand-edit it or let `capture.sh` rewrite it.
 - **`setup/setup.sh`** — idempotent installer. Reads the TOML, brings a machine to the manifest's state.
 - **`setup/capture.sh`** — snapshots the current machine into the TOML and `templates/`, after a secret scan.
@@ -33,7 +33,7 @@ which claude-skills-contribute   # → ~/.local/bin/claude-skills-contribute
 claude plugin list               # the plugins from the manifest and from this repo
 ```
 
-End state: Claude Code installed and updated, the manifest's marketplaces registered, its plugins installed at user scope, this repo's own marketplace added from the checkout with the three plugins plus portable-artifacts (from its own repo) installed, npx-skills installed, `~/.claude/settings.json` copied from `templates/` (a different existing file is backed up as `<name>.bak.<timestamp>` first; `--dry-run` only reports "would back up"), `~/.claude/CLAUDE.md` copied from `templates/` only when there is none, the shared behavioral guidelines merged into `~/.claude/CLAUDE.md`, and the `claude-skills-contribute` shim on PATH. The `symlinks` step also removes links in `~/.claude/{skills,agents,commands}` that point into this repo, left over from the pre-plugin layout.
+End state: Claude Code installed and updated, the manifest's marketplaces registered, its plugins installed at user scope, this repo's own marketplace added from the checkout with the four plugins plus portable-artifacts (from its own repo) installed, npx-skills installed, `~/.claude/settings.json` copied from `templates/` (a different existing file is backed up as `<name>.bak.<timestamp>` first; `--dry-run` only reports "would back up"), `~/.claude/CLAUDE.md` copied from `templates/` only when there is none, the shared behavioral guidelines merged into `~/.claude/CLAUDE.md`, and the `claude-skills-contribute` shim on PATH. The `symlinks` step also removes links in `~/.claude/{skills,agents,commands}` that point into this repo, left over from the pre-plugin layout.
 
 Whether the self marketplace is a folder or a GitHub source and the site wording are open owner decisions: see [`docs/decisions-pending.md`](docs/decisions-pending.md).
 
@@ -112,6 +112,7 @@ Each plugin's skills, commands, agents and hooks are listed in the [skills catal
 | `ios-dev` | Simulator build, screenshot and delivery to your phone (`/preview`, `/fix`), device builds, gated TestFlight and App Store releases (`/release`), repo scaffolding (`/ios-scaffold`), the app config (`/ios-init`), the marketing-site kit (`/site`) and a catalog of lesson skills. |
 | `core-workflow` | `contribute`, `/cleanup-branches`, the `/learn` lesson capture, `subagent-dispatch`, `branch-test-checklist`, the image-parser, web-researcher, implementer and reviewer agents, a shellcheck-on-edit hook and a hook that suggests a lesson skill from an exact error string. |
 | `session-compass` | A session mod: a compass band above the prompt and a `/compass` timeline pane. |
+| `social-post` | Drafts for X and LinkedIn that you send yourself, with one Touch ID tap per post (macOS). |
 
 ## Files Claude reads automatically
 
@@ -147,7 +148,7 @@ shellcheck setup/*.sh adapters/*.sh
         │
         ▼
   claude-skills/
-  ├── .claude-plugin/marketplace.json  → the three plugins plus portable-artifacts (from its own repo)
+  ├── .claude-plugin/marketplace.json  → the four plugins plus portable-artifacts (from its own repo)
   ├── plugins/<name>/{skills,commands,agents,hooks}
   └── templates/
 

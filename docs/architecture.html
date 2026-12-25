@@ -101,19 +101,20 @@ flowchart TD
   CW["core-workflow<br/><small>21 skills · 3 cmds · 4 agents · 2 hooks</small>"]
   PA["portable-artifacts<br/><small>own repo · git-subdir</small>"]
   SC["session-compass<br/><small>compass band · /compass pane</small>"]
+  SP["social-post<br/><small>1 skill · X and LinkedIn</small>"]
   CCLK[("tools/cache-clock<br/><small>Copilot CLI extension</small>")]
   AD["adapters/install.sh"]
   SEED["setup/<br/><small>setup.sh · capture.sh · contribute.sh</small>"]
   CC(("Claude Code"))
   OTHER(("Codex / Copilot /<br/>AGENTS.md agents"))
 
-  MP --> IOS & CW & SC
+  MP --> IOS & CW & SC & SP
   MP -.->|"git-subdir"| PA
   CC -->|"/plugin marketplace add"| MP
   SEED -->|"local_plugins step"| CC
   AD -->|"symlink skills"| OTHER
   CCLK -->|"install.sh → ~/.copilot/extensions"| OTHER
-  IOS & CW -->|"skills/"| AD
+  IOS & CW & SP -->|"skills/"| AD
 
   classDef plugin fill:#3b6a7a1a,stroke:#3b6a7a,stroke-width:2px
   classDef infra fill:#8f54101a,stroke:#8f5410,stroke-width:2px
@@ -125,7 +126,7 @@ flowchart TD
   </section>
 
   <section class="tight">
-    <h2 class="eyebrow violet">The three plugins</h2>
+    <h2 class="eyebrow violet">The four plugins</h2>
     <div class="grid cols-3">
       <div class="card pcard cy reveal">
         <h3><code>ios-dev</code></h3>
@@ -155,6 +156,13 @@ flowchart TD
           <li><strong>compass band</strong>, <strong>/compass pane</strong> and <strong>compass_status tool</strong> — what each session has done, is doing and has next, its open pull request and what it produced</li>
             </ul>
           </div>
+      <div class="card pcard vi reveal">
+        <h3><code>social-post</code></h3>
+        <p class="sub">draft, read, tap, posted</p>
+        <ul>
+          <li><strong>social-post</strong> — an agent prepares a post for X and LinkedIn; you read it and send it with one Touch ID tap (macOS)</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -248,7 +256,7 @@ flowchart TD
     </div>
     <div class="foot-meta">
       <span class="lic">MIT licensed</span>
-      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
+      <span>4 plugins · 81 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS &amp; Ubuntu</span>
     </div>
   </div>
