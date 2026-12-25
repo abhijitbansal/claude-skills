@@ -10,8 +10,9 @@ test-board close (A), diagram legend overlay (A), the dashed legend word
 record of what shipped and the other options. The fontsource recommendation (B)
 was not taken, so no lockfile change was made.
 
-**2026-12-24 (smokejumper site QA):** three defaults to confirm. (1) `scripts/site-qa.sh` runs by
-hand, not in CI. (2) Three accessibility rules are ignored on the five Cache Clock diagram pages
+**2026-12-24 (smokejumper site QA):** three defaults to confirm. (1) CI runs
+`scripts/site-qa.sh` on PRs that touch the site, but not as a required check; the AI review runs
+in agent sessions only, since CI would need a paid model key. (2) Three accessibility rules are ignored on the five Cache Clock diagram pages
 (`smokejumper.config.yaml`), because Archify generates them; the other option is to fix Archify and
 regenerate. (3) smokejumper runs as a pinned `npx` package, so the repo gets no `package.json`.
 

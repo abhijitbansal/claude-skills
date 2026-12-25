@@ -26,8 +26,9 @@ is named here on purpose).
   scripts.
 - **CI** is `.github/workflows/test.yml` (manifests, shellcheck, bats, pytest,
   and on PRs the commit-trailer and plugin-version checks);
-  `claude-code-review.yml` posts an automated review and `pages.yml` deploys the
-  site from `docs/`/`site/`.
+  `claude-code-review.yml` posts an automated review, `site-qa.yml` checks the
+  site in a browser on PRs that touch it, and `pages.yml` deploys the site from
+  `docs/`/`site/`.
 - **Site** pages (`docs/`, `site/`) follow the per-line copy-button contract in
   `CLAUDE.md`: one button per command, no `#` comments in `data-copy`.
   `docs/features/portable-artifacts.html` is a redirect stub to that repo's
@@ -178,8 +179,10 @@ branch, opens a PR, and merges once CI is green and review passes.
   `docs/` as `pages.yml` does, serves them on a free loopback port and prints
   each page URL; `scripts/site-preview.sh --stop` stops it.
   `scripts/site-qa.sh` then checks every page with
-  [smokejumper](https://github.com/abhijitbansal/smokejumper) (about 40 s; not in
-  CI): run it before pushing a change to `site/` or `docs/*.html`. It checks the
+  [smokejumper](https://github.com/abhijitbansal/smokejumper) (about 40 s). Run it
+  before pushing a change to `site/` or `docs/*.html`, and every time answer the
+  anomaly and AI review packs it writes, as `smokejumper/REVIEW.md` says. CI
+  (`site-qa.yml`) runs the checks on such PRs, without the AI review. It checks the
   light theme only, so look at dark by hand. A new page needs an entry in
   `smokejumper/specs/specs.yaml`.
 - **Local gate for the mod** (`session-compass`). CI does not run its

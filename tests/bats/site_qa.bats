@@ -11,7 +11,13 @@ setup() {
   cat > "${T}/bin/npx" <<'S'
 #!/usr/bin/env bash
 echo "npx $*"
+[[ "$*" == *" run "* || "$*" == *" crawl "* ]] || { [[ "$*" == *analyze* ]] && exit "${NPX_ANALYZE_EXIT:-0}"; exit 0; }
 curl -s -o /dev/null -w 'served %{http_code}\n' "${PREVIEW_URL}/index.html"
+# like the CLI: a finished run is named in the latest.txt of its group
+if [[ "$*" == *" --run-id "* && -z "${NPX_NO_RUN:-}" ]]; then
+  group="$(sed 's/.*--run-id \([^ ]*\).*/\1/' <<<"$*")"
+  mkdir -p ".scratch/smokejumper/runs/${group}"; echo "run-$$" > ".scratch/smokejumper/runs/${group}/latest.txt"
+fi
 exit "${NPX_EXIT:-0}"
 S
   chmod +x "${T}/bin/npx"
@@ -21,7 +27,7 @@ S
 @test "site-qa runs the pinned CLI against the served site, then stops the server" {
   run "${T}/scripts/site-qa.sh" run --spec catalog
   [ "$status" -eq 0 ]
-  [[ "$output" == *"npx -y smokejumper@0.5.0 run --spec catalog"* ]]
+  [[ "$output" == *"npx -y smokejumper@0.5.0 run --run-id site-qa-part --spec catalog"* ]]
   [[ "$output" == *"served 200"* ]]
   [ -z "$(find "${T}/.scratch" -name site-preview.pid)" ]
 }
@@ -41,7 +47,7 @@ S
 @test "site-qa refuses an unknown command" {
   run "${T}/scripts/site-qa.sh" nope
   [ "$status" -eq 2 ]
-  [[ "$output" == *"accepted: run, crawl"* ]]
+  [[ "$output" == *"accepted: run, crawl, attach"* ]]
 }
 
 @test "site-qa leaves an open preview running" {
@@ -52,4 +58,62 @@ S
   run kill -0 "${pid}"
   kill "${pid}"
   [ "$status" -eq 0 ]
+}
+
+@test "site-qa writes the anomaly and review packs after every run, also a failing one" {
+  NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"smokejumper@0.5.0 analyze site-qa"* ]]
+  [[ "$output" == *"smokejumper@0.5.0 review site-qa --no-spec-refresh"* ]]
+  [[ "$output" == *"smokejumper/REVIEW.md"* ]]
+}
+
+@test "SITE_QA_NO_REVIEW prints the anomaly statistics and writes no review pack" {
+  SITE_QA_NO_REVIEW=1 run "${T}/scripts/site-qa.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"analyze site-qa --print"* ]]
+  [[ "$output" != *"smokejumper@0.5.0 review"* ]]
+}
+
+@test "site-qa attach hands every answer of the latest run to smokejumper" {
+  runs="${T}/.scratch/smokejumper/runs/site-qa"
+  mkdir -p "${runs}/20260101-a/review" "${runs}/20260102-b/review" "${runs}/20260102-b/analysis"
+  touch "${runs}/20260102-b/analysis/answer.json" "${runs}/20260102-b/review/answer.json" "${runs}/20260102-b/review/visual-answer-1.json"
+  run "${T}/scripts/site-qa.sh" attach
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"analyze ${runs}/20260102-b --ingest ${runs}/20260102-b/analysis/answer.json"* ]]
+  [[ "$output" == *"--ingest ${runs}/20260102-b/review/answer.json --ingest ${runs}/20260102-b/review/visual-answer-1.json"* ]]
+}
+
+@test "site-qa attach says what is missing" {
+  run "${T}/scripts/site-qa.sh" attach
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"no run yet"* ]]
+  mkdir -p "${T}/.scratch/smokejumper/runs/site-qa/20260101-a"
+  run "${T}/scripts/site-qa.sh" attach
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"no answers in"* ]]
+}
+
+@test "site-qa writes no packs when the run left no report" {
+  "${T}/scripts/site-qa.sh" >/dev/null 2>&1
+  NPX_NO_RUN=1 NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
+  [ "$status" -eq 1 ]
+  [[ "$output" != *"analyze"* ]]
+}
+
+@test "site-qa attach adds the review even when the anomaly answer is refused" {
+  mkdir -p "${T}/r/analysis" "${T}/r/review"
+  touch "${T}/r/analysis/answer.json" "${T}/r/review/answer.json"
+  cd "${T}"
+  NPX_ANALYZE_EXIT=2 run scripts/site-qa.sh attach r
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"review ${T}/r --ingest ${T}/r/review/answer.json"* ]]
+}
+
+@test "site-qa --help prints only the usage" {
+  run "${T}/scripts/site-qa.sh" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"attach [run folder]"* ]]
+  [[ "$output" != *"set -euo"* ]]
 }
