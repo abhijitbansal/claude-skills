@@ -59,7 +59,7 @@
     <div class="inventory" aria-label="Repository at a glance">
       <span>4 plugins · 81 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS and Ubuntu</span>
-      <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node</span>
+      <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node 18+</span>
     </div>
   </header>
 
@@ -191,7 +191,7 @@
         <ul>
           <li>Reads expiry, TTL and per-token prices from Copilot's own <code>assistant.usage</code> events. Through Copilot, a Claude Sonnet 5.5 cache write costs 25× a read and the cache lives 5 minutes.</li>
           <li><code>/cache-clock</code> shows the card: time left, warm vs cold price, session tally. A heads-up appears just before expiry.</li>
-          <li>Optional keep-warm, off until <code>/cache-clock keepwarm on</code> and it costs money: a tiny ping before expiry keeps the cache warm for 3 hours after your last message (up to 12), and stops at payback, the budget, the window end or the daily limit. The setting is global, but each open session has its own window, budget and 24-hour ceiling: at most 362 pings in 24 hours and the daily dollar limit (default $2.00, set between $0.10 and $20) per session; deleting the ledger file resets it. Only one process per session pings: its lock is taken over after 30 minutes without a refresh. Tested against a fake host only; do not enable it before the owner&rsquo;s live check confirms that Copilot labels the ping&rsquo;s message as ours.</li>
+          <li>Optional keep-warm, off until <code>/cache-clock keepwarm on</code> and it costs money: a tiny ping before expiry keeps the cache warm for 3 hours after your last message (up to 12), and stops at payback, the budget, the window end or the daily limit. The setting is global, but each open session has its own window, budget and 24-hour ceiling: at most 362 pings in 24 hours and the daily dollar limit (default $2.00, set between $0.10 and $20) per session; deleting the ledger file resets it. Only one process per session pings: its lock is taken over after 30 minutes without a refresh. Tested against a fake host only: it is not yet confirmed that a live Copilot labels the ping&rsquo;s message as ours, so leave it off for now.</li>
           <li>The report reads every persisted Copilot session and totals what cold sends already cost. In VS Code it needs <code>"chat.canvases.enabled": true</code>.</li>
         </ul>
       </article>
@@ -266,7 +266,7 @@
   <section id="install">
     <div class="eyebrow">Install</div>
     <h2 class="title">Two ways in.</h2>
-    <p class="section-lead">Claude Code is the main path. The plugins are Markdown, shell, stdlib Python and TypeScript with no build step, and the Cache Clock report needs Node 18.</p>
+    <p class="section-lead">Claude Code is the main path. The plugins are Markdown, shell, stdlib Python and TypeScript with no build step, and the Cache Clock report needs Node 18+.</p>
     <div class="install-rows">
 
       <div class="irow">

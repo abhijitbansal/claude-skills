@@ -86,8 +86,8 @@ has its own window, budget and 24-hour ceiling: per session, at most 362 pings i
 the daily dollar limit (default $2.00, set between $0.10 and $20); deleting the ledger file
 resets it. Only one process per session pings: its lock is taken over after 30 minutes without
 a refresh. It is tested against
-a fake Copilot host only; do not enable it before the owner's live check confirms that Copilot
-labels the ping's message as ours.
+a fake Copilot host only: it is not yet confirmed that a live Copilot labels the ping's message
+as ours, so leave it off for now.
 
 Full reference: [tools/cache-clock/README.md](tools/cache-clock/README.md) ·
 [guide](docs/features/cache-clock.html) ·

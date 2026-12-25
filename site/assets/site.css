@@ -148,7 +148,7 @@ nav.site .wrap{display:flex;align-items:center;gap:20px;height:58px}
 
 /* ── hero / page header ─────────────────────────────────────────────────── */
 .hero{padding:72px 0 28px;position:relative}
-.page-head{padding:48px 0 8px;position:relative}
+.page-head{padding-block:48px 8px;position:relative}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12.5px;
   letter-spacing:.04em;color:var(--text-dim)}
 .kicker .pulse{width:8px;height:8px;border-radius:2px;background:var(--accent)}
@@ -351,7 +351,7 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .crow:hover{border-color:var(--border-bright)}
 .crow .top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .crow .nm{font-family:var(--font-mono);font-size:13.5px;color:var(--text);font-weight:500;overflow-wrap:anywhere}
-.crow .ty{margin-left:auto;font-family:var(--font-mono);font-size:12px;
+.crow .ty{flex:none;margin-left:auto;font-family:var(--font-mono);font-size:12px;
   padding:2px 7px;border-radius:4px;color:var(--text-dim);background:var(--surface2);border:1px solid var(--border);white-space:nowrap}
 .crow .ty.t-skill{color:var(--accent)}.crow .ty.t-command{color:var(--violet)}.crow .ty.t-hook{color:var(--rose)}
 .crow .ty.t-agent{color:var(--green)}.crow .ty.t-cli{color:var(--cyan)}.crow .ty.t-plugin{color:var(--text)}
