@@ -128,7 +128,7 @@ Guide and gallery: [abhijitbansal.github.io/portable-artifacts](https://abhijitb
 
 ## session-compass (plugin)
 
-Session compass: a timeline of each session (done, now, next, waiting on you) and what it produced, as a compass band, a /compass pane and a compass_status tool.
+Session compass: a timeline of each session (done, now, next, waiting on you), its open pull request and what it produced, as a compass band, a /compass pane and a compass_status tool.
 
 Visual guide: [session-compass](features/mods.html).
 

@@ -98,13 +98,13 @@
 
     <article class="spot">
       <div class="spot-media">
-        <div class="term" role="img" aria-label="A terminal after a commit. The session-compass band sits above the prompt with the repo, worktree and branch, the goal, step 3 of 5, one item waiting on you, the current and next step and the artifact count.">
+        <div class="term" role="img" aria-label="A terminal after a commit. The session-compass band sits above the prompt with the repo, worktree and branch, the open pull request, the goal, step 3 of 5, one item waiting on you, the current and next step and the artifact count.">
           <div class="term-bar"><i></i><i></i><i></i><span>claude — claude-skills</span></div>
           <div class="term-body">
             <div class="ln">⏺ Ran git commit</div>
             <div class="ln dim">  [feat/session-mods 9c04f1e] feat: barcode fallback</div>
             <div class="sep"></div>
-            <div class="ln band sc">claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback
+            <div class="ln band sc">claude-skills · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: barcode fallback
 3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</div>
             <div class="sep"></div>
             <div class="ln"><span class="prompt">❯</span> </div>
@@ -117,9 +117,9 @@
         <h3>Where each session stands, above the prompt</h3>
         <p><b>session-compass</b> shows what a session is building, what comes next and what is waiting on you, and <code>/compass</code> opens the timeline.</p>
         <ol class="howlist" aria-label="How the mod works">
-          <li><b>What you see.</b> One band of up to two lines above the prompt: repo, branch, goal, plan position, what waits on you, the current and next step and what the session has produced, always up and updated as the session moves.</li>
+          <li><b>What you see.</b> One band of up to two lines above the prompt: repo, branch, the open pull request and what it waits for, goal, plan position, what waits on you, the current and next step and what the session has produced, always up and updated as the session moves.</li>
           <li><b>Where it comes from.</b> Little is asked of the model. session-compass records commits, pushes, pull requests and published files as tool calls succeed, and the model sets the goal and the plan through one small tool.</li>
-          <li><b>How it is built.</b> A mod is a plugin written as TypeScript hooks that wrap Claude Code's own behaviour: each hook sees a tool call before it runs and the result after, and passes both through unchanged. The band draws its line and then whatever the next hook drew, so it stacks with other mods. Everything stays on your machine, and the mod makes no model call.</li>
+          <li><b>How it is built.</b> A mod is a plugin written as TypeScript hooks that wrap Claude Code's own behaviour: each hook sees a tool call before it runs and the result after, and passes both through unchanged. The band draws its line and then whatever the next hook drew, so it stacks with other mods. Records stay on your machine and the mod makes no model call; it asks GitHub only for the open pull request of a branch you pushed.</li>
         </ol>
         <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install session-compass@claude-skills</code><button class="copy" data-copy="/plugin install session-compass@claude-skills">copy</button></div></div>
         <div class="links">

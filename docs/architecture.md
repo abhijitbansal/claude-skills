@@ -40,7 +40,7 @@ flowchart TD
 | --- | --- | --- |
 | `ios-dev` | build → screenshot → phone → ship | app-preview, ios-build, release skills; `/preview`, `/fix` |
 | `core-workflow` | everyday glue | contribute, learn-lesson, github-repo-go-public-preflight-scan, github-solo-branch-protection-codeowners, repo-bootstrap, subagent-dispatch, branch-test-checklist skills; `/contribute-skill`, `/learn`, `/cleanup-branches`; image-parser, web-researcher, implementer + reviewer agents; shellcheck-on-edit hook |
-| `session-compass` | what each session has done, is doing and has next | compass band, `/compass` pane, `compass_status` tool; capture + register hooks |
+| `session-compass` | what each session has done, is doing and has next | compass band with the open pull request, `/compass` pane, `compass_status` tool; capture + register hooks |
 
 ### Companion plugin
 

@@ -399,7 +399,7 @@ h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
 .term-body .prompt{color:var(--text-faint)}
 .term-label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-dim);margin-top:10px}
 .term-label span+span{text-align:right;white-space:nowrap}
-@media(max-width:600px){.cl .ct{white-space:pre-wrap;overflow-wrap:anywhere}}
+@media(max-width:600px){.cl .ct{white-space:pre-wrap;overflow-wrap:anywhere}.doc-main{overflow-wrap:break-word}.doc-section > h2{display:block}.doc-section > h2 .ix{margin-right:10px}.doc-main :not(.code)>code{overflow-wrap:anywhere}}
 
 /* media figures for the spotlight articles (cache-clock) */
 .media-stack{display:grid;gap:14px}
