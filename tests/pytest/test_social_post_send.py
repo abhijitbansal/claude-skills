@@ -247,3 +247,20 @@ def test_delete(x_site, li_site, tmp_path):
     x_site.routes["DELETE", "/2/tweets/"] = lambda r: (200, {}, {"data": {"deleted": False}})
     with pytest.raises(NoAnswer):
         c["x"].delete("100")
+
+
+def test_a_second_run_that_loaded_the_draft_early_does_not_post_again(tmp_path, x_site, li_site):
+    first = draft(tmp_path)
+    second = reload(first, tmp_path)
+    send.send(first, clients(x_site, li_site))
+    assert send.send(second, clients(x_site, li_site))["x"]["state"] == "posted"
+    assert len(x_site.calls("POST", "/2/tweets")) == len(li_site.calls("POST", "/rest/posts")) == 1
+
+
+def test_a_draft_edited_after_it_was_shown_is_not_sent(tmp_path, x_site, li_site):
+    shown = draft(tmp_path)
+    path = shown.dir / "post.json"
+    path.write_text(path.read_text().replace("On X", "Not what was shown"))
+    with pytest.raises(Refused, match="changed"):
+        send.send(shown, clients(x_site, li_site))
+    assert not x_site.requests and not li_site.requests

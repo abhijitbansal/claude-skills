@@ -1,5 +1,7 @@
 """Shared basics: where things live, private atomic writes and the one refusal type."""
 
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -50,3 +52,19 @@ def first_line(text, limit=200):
     """One printable line of someone else's text."""
     lines = re.sub(r"[^\x20-\x7e\n]", "?", str(text)).strip().split("\n")
     return lines[0][:limit]
+
+
+@contextlib.contextmanager
+def lock(path, busy):
+    """Held until the block or the process ends, however it ends."""
+    with path.open("a") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as err:
+            raise Refused(busy) from err
+        yield
+
+
+def printable(text):
+    """Someone else's text with nothing in it that could steer a terminal."""
+    return "".join(ch if ch.isprintable() else "?" for ch in str(text))[:200]

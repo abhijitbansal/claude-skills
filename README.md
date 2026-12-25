@@ -17,6 +17,7 @@ Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**,
 | `ios-dev` | The iOS feedback loop: a simulator build and screenshot delivered to your phone, device builds, TestFlight and App Store release automation. |
 | `core-workflow` | Lesson capture (`/learn`), skill contribution, a branch-cleanup command, subagent dispatch rules, manual-test checklists, the image-parser, web-researcher, implementer and reviewer agents, and a shellcheck-on-edit hook. |
 | `session-compass` | A timeline of each session (done, now, next, waiting on you), its open pull request and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
+| `social-post` | Posts to X and LinkedIn: an agent prepares the draft, you read it and tap Touch ID once (macOS). |
 
 Beyond the plugins: a Copilot CLI cache guard (`tools/cache-clock`) and the companion `cartoon` project for token-lean CLI output.
 
@@ -36,7 +37,8 @@ Other agents: `npx skills add abhijitbansal/portable-artifacts --skill make-dash
 **Feature guides:** [portable-artifacts](https://abhijitbansal.github.io/portable-artifacts/) (own site) ·
 [session-compass](https://abhijitbansal.github.io/claude-skills/features/mods.html) ·
 [ios-dev](https://abhijitbansal.github.io/claude-skills/features/ios-dev.html) ·
-[core-workflow](https://abhijitbansal.github.io/claude-skills/features/core-workflow.html)
+[core-workflow](https://abhijitbansal.github.io/claude-skills/features/core-workflow.html) ·
+[social-post](plugins/social-post/README.md)
 
 **Docs:** [Architecture](docs/architecture.md) ([visual](https://abhijitbansal.github.io/claude-skills/architecture.html)) ·
 [Skills & Tools Catalog](docs/skills-catalog.md) ([visual](https://abhijitbansal.github.io/claude-skills/catalog.html)) ·
@@ -53,6 +55,7 @@ Inside any Claude Code session:
 /plugin install ios-dev@claude-skills
 /plugin install core-workflow@claude-skills
 /plugin install session-compass@claude-skills
+/plugin install social-post@claude-skills
 ```
 
 Install only what you need — each plugin is self-contained. Skills, slash commands,
@@ -167,7 +170,7 @@ users can ignore them entirely; plugins never touch them.
 | Path | What |
 | --- | --- |
 | `.claude-plugin/` | marketplace manifest |
-| `plugins/` | the three plugins (skills, commands, agents, hooks); portable-artifacts lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts) |
+| `plugins/` | the four plugins (skills, commands, agents, hooks); portable-artifacts lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts) |
 | `tools/` | the Copilot CLI extension (cache-clock) |
 | `adapters/` | wire skills into non-Claude tools |
 | `setup/`, `templates/`, `claude-setup.toml` | personal machine seed |

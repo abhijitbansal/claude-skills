@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 3 plugins, 80 skills, 9 commands.">
+<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 4 plugins, 81 skills, 9 commands.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="claude-skills — plugins for Claude Code">
 <meta name="twitter:description" content="iOS from chat, a session compass above the prompt, a Copilot cache guard. One copy command to install.">
@@ -51,13 +51,13 @@
   <header class="hero">
     <span class="kicker"><span class="pulse"></span>Claude Code plugin marketplace · MIT</span>
     <h1>Plugins for the Claude Code dev loop, each from a real job.</h1>
-    <p class="lead">iOS apps built, previewed and shipped from chat, a line above the prompt that says where each session stands, and a Copilot extension that asks before a cold prompt cache costs you. Three plugins and one Copilot extension, each one line to install. The artifact skills (dashboards, diagrams, explainers, 3D scenes and MP4 films) have their own repo, <a href="#portable-artifacts">linked below</a>.</p>
+    <p class="lead">iOS apps built, previewed and shipped from chat, a line above the prompt that says where each session stands, and a Copilot extension that asks before a cold prompt cache costs you. Four plugins and one Copilot extension, each one line to install. The artifact skills (dashboards, diagrams, explainers, 3D scenes and MP4 films) have their own repo, <a href="#portable-artifacts">linked below</a>.</p>
     <div class="hero-cmd">
       <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> marketplace add abhijitbansal/claude-skills</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/claude-skills">copy</button></div></div>
       <p class="hint">Paste it into Claude Code, then <code>/plugin install &lt;name&gt;@claude-skills</code> for any plugin below. The skills also port to Codex and Copilot CLI.</p>
     </div>
     <div class="inventory" aria-label="Repository at a glance">
-      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
+      <span>4 plugins · 81 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS and Ubuntu</span>
       <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node</span>
     </div>
@@ -215,7 +215,7 @@
       <article class="prow compact">
         <div class="name">
           <h3><a href="../docs/catalog.html">Everything, searchable</a></h3>
-          <span class="meta">80 skills · 9 commands · agents · hooks · Copilot extension</span>
+          <span class="meta">81 skills · 9 commands · agents · hooks · Copilot extension</span>
         </div>
         <p class="what">The catalog lists every skill, command, agent, hook and tool with a search box and type filters, each linked back to the plugin it ships in. <a href="../docs/catalog.html">Open the catalog</a></p>
       </article>
@@ -229,7 +229,7 @@
     <h2 class="title">A plugin is a folder.</h2>
     <p class="section-lead">One marketplace file lists the plugins. Each plugin is a directory of Markdown and scripts that Claude Code reads on install. Nothing is compiled.</p>
     <div class="anatomy">
-      <pre class="tree"><b>.claude-plugin/marketplace.json</b>   <i>lists 3 plugins, plus one hosted in its own repo</i>
+      <pre class="tree"><b>.claude-plugin/marketplace.json</b>   <i>lists 4 plugins, plus one hosted in its own repo</i>
 
 <b>plugins/ios-dev/</b>
 ├─ .claude-plugin/plugin.json    <i>name, version, description</i>
@@ -244,6 +244,9 @@
 
 <b>plugins/session-compass/</b>
 └─ hooks/register.tsx            <i>a mod: TypeScript hooks</i>
+
+<b>plugins/social-post/</b>
+└─ skills/social-post/SKILL.md   <i>posts to X and LinkedIn, after your tap</i>
 
 <b>adapters/install.sh</b>               <i>ports skills/ elsewhere</i></pre>
       <div class="parts">

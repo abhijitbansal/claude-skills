@@ -1,6 +1,7 @@
 """X API v2, for the account that signed in."""
 
 import html
+import re
 import secrets
 import time
 
@@ -21,6 +22,8 @@ class X:
     def me(self):
         if self._me is None:
             data = parsed(self._call("GET", "/2/users/me", "sign-in"), "X sign-in", "data")
+            if not re.fullmatch(r"\w{1,30}", str(data.get("username"))):
+                raise NoAnswer("X sign-in: the site's answer could not be read")
             self._me = {"id": str(data["id"]), "name": str(data["username"])}
         return self._me
 
@@ -60,6 +63,8 @@ class X:
         return self._posted(str(parsed(answer, "X post", "data", "id")))
 
     def _posted(self, post_id):
+        if not re.fullmatch(r"\d{1,30}", post_id):
+            raise NoAnswer("X post: the site's answer named no post")
         return {"id": post_id, "url": f"https://x.com/{self.me()['name']}/status/{post_id}"}
 
     def find(self, draft):

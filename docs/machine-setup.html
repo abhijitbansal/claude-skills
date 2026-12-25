@@ -131,7 +131,7 @@
         <div class="gitem"><h3><code>skills_schedule</code> <span class="idem">idempotent · macOS</span></h3><p>When <code>[schedule] skills_weekly_update</code> is true, render a launchd agent (<code>com.claude-skills.skills-update</code>, Sundays 10:00) into <code>$HOME/Library/LaunchAgents</code> and load it with <code>launchctl bootstrap</code>. The job runs <code>setup/skills-update.sh</code>, which updates the global npx skills whose skills.sh security audits are clean, holds flagged ones until you accept them in <code>~/.config/claude-skills/accepted-skill-audits.txt</code>, shows a notification when it fails or something new needs review, and logs the <code>~/.agents/.skill-lock.json</code> changes to <code>~/Library/Logs/claude-skills/skills-update.log</code>. An unchanged, already-loaded agent is left alone; a changed one is booted out, waited for, then bootstrapped again. Setting the flag to false (or removing <code>[schedule]</code>) unloads the agent and deletes its plist. Skipped on non-macOS; <code>--dry-run</code> writes nothing.</p></div>
         <div class="gitem"><h3><code>dotfiles</code> <span class="idem write">writes + backup</span></h3><p>Copy <code>templates/user-settings.json → $HOME/.claude/settings.json</code>; an existing file is backed up to <code>*.bak.&lt;timestamp&gt;</code> first. Copy <code>templates/home-CLAUDE.md → $HOME/.claude/CLAUDE.md</code> only when there is none.</p></div>
         <div class="gitem"><h3><code>guidelines</code> <span class="idem">additive merge</span></h3><p>Run <code>merge_guidelines.py</code>: extract the region between the <code>claude-skills:guidelines</code> markers in <code>CLAUDE.md</code>, and append only the <code>##</code> sections not already present (heading match is case- and number-insensitive). Targets <code>$HOME/.claude/CLAUDE.md</code>, the current repo, and any <code>--merge-claude-md &lt;path&gt;</code>.</p></div>
-        <div class="gitem"><h3><code>local_plugins</code> <span class="idem">idempotent</span></h3><p>Register this repo itself as a marketplace (<code>.claude-plugin/marketplace.json</code>) and install/update its own three plugins (plus portable-artifacts, listed from its own repo).</p></div>
+        <div class="gitem"><h3><code>local_plugins</code> <span class="idem">idempotent</span></h3><p>Register this repo itself as a marketplace (<code>.claude-plugin/marketplace.json</code>) and install/update its own four plugins (plus portable-artifacts, listed from its own repo).</p></div>
         <div class="gitem"><h3><code>symlinks</code> <span class="idem">safe</span></h3><p>Remove stale links into the repo from the pre-plugin layout, then link <code>$HOME/.local/bin/claude-skills-contribute</code>. Never clobbers a foreign symlink or real file.</p></div>
       </div>
       <div class="callout"><span class="ti">Exit codes</span><code>0</code> clean · <code>1</code> a step failed · <code>2</code> warnings only (e.g. an unsupported version pin). The loop never aborts early: failures are tallied and reported by the <code>summary</code> step.</div>
@@ -237,7 +237,7 @@
     </div>
     <div class="foot-meta">
       <span class="lic">MIT licensed</span>
-      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
+      <span>4 plugins · 81 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS &amp; Ubuntu</span>
     </div>
   </div>

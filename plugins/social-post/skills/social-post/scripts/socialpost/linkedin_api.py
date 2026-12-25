@@ -1,8 +1,10 @@
 """LinkedIn's posting API, for the member who signed in."""
 
+import re
 import time
 from urllib.parse import quote
 
+from .common import printable
 from .http import NoAnswer, Rejected, parsed, request
 from .limits import linkedin_commentary
 
@@ -25,7 +27,7 @@ class LinkedIn:
     def me(self):
         if self._me is None:
             body = self._call("GET", "/v2/userinfo", "sign-in")[1]
-            self._me = {"id": f"urn:li:person:{parsed(body, 'LinkedIn sign-in', 'sub')}", "name": str(parsed(body, "LinkedIn sign-in", "name"))}
+            self._me = {"id": f"urn:li:person:{parsed(body, 'LinkedIn sign-in', 'sub')}", "name": printable(parsed(body, "LinkedIn sign-in", "name"))}
         return self._me
 
     def upload(self, item):
@@ -83,7 +85,7 @@ class LinkedIn:
         elif draft.link:
             body["content"] = {"article": {"source": draft.link, "title": draft.link_title}}
         urn = self._call("POST", "/rest/posts", "post", as_json=body)[0].get("x-restli-id")
-        if not urn:
+        if not re.fullmatch(r"urn:li:(share|ugcPost|activity):\d+", urn or ""):
             raise NoAnswer("LinkedIn post: the site's answer named no post")
         return {"id": urn, "url": f"https://www.linkedin.com/feed/update/{urn}"}
 

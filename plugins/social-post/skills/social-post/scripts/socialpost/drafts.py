@@ -1,7 +1,6 @@
 """Drafts: one private folder per post, holding the text, a copy of the media, and what happened on each site."""
 
 import contextlib
-import fcntl
 import hashlib
 import re
 import secrets
@@ -10,7 +9,7 @@ import time
 from urllib.parse import urlsplit
 
 from . import limits, media
-from .common import HOME, NAMES, SITES, Refused, private_dir, read_json, write_json
+from .common import HOME, NAMES, SITES, Refused, lock, private_dir, read_json, write_json
 
 POSTS = HOME / "posts"
 _ID = re.compile(r"^\d{8}-[0-9a-f]{6}$")
@@ -19,8 +18,11 @@ _EXT = {"image/png": "png", "image/jpeg": "jpg", "video/mp4": "mp4"}
 
 
 def _sha(path):
+    digest = hashlib.sha256()
     with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 class Media:
@@ -56,9 +58,24 @@ class Draft:
     def state(self, site):
         return self.record["sites"][site]
 
+    def refresh(self):
+        """Takes over what other runs recorded since this draft was shown. Refuses when what was shown is no longer what is on disk."""
+        now = read_json(self.dir / "post.json")
+        if _content(now) != _content(self.record):
+            raise Refused(f"draft {self.id} changed after it was shown; run the command again")
+        self.record = now
+
     def save_site(self, site, **change):
         self.record["sites"][site].update(change)
         write_json(self.dir / "post.json", self.record)
+
+
+def _content(record):
+    """The parts of a record that go out, without what happened on each site."""
+    try:
+        return {**record, "sites": {s: v["text"] for s, v in record["sites"].items()}}
+    except (KeyError, TypeError, AttributeError) as err:
+        raise Refused("the draft is damaged; make a new one") from err
 
 
 def _check_link(link, title, needs_title):
@@ -152,10 +169,7 @@ def preview(draft, sites=None):
 
 @contextlib.contextmanager
 def locked(draft):
-    """One run per draft. The system drops the lock when the process ends, however it ends."""
-    with (draft.dir / "lock").open("a") as f:
-        try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as err:
-            raise Refused(f"another run is already sending {draft.id}") from err
+    """One run per draft, working from what is on disk now."""
+    with lock(draft.dir / "lock", f"another run is already sending {draft.id}"):
+        draft.refresh()
         yield

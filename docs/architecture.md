@@ -19,28 +19,30 @@ flowchart TD
   CW["core-workflow — 21 skills · 3 cmds · 4 agents · 2 hooks"]
   PA["portable-artifacts — own repo · git-subdir"]
   SC["session-compass — compass band · /compass pane"]
+  SP["social-post — 1 skill · X and LinkedIn"]
   CCLK[("tools/cache-clock — Copilot CLI extension")]
   AD["adapters/install.sh"]
   SEED["setup/ — setup.sh · capture.sh · contribute.sh"]
   CC(("Claude Code"))
   OTHER(("Codex / Copilot / AGENTS.md agents"))
 
-  MP --> IOS & CW & SC
+  MP --> IOS & CW & SC & SP
   MP -.->|git-subdir| PA
   CC -->|"/plugin marketplace add"| MP
   SEED -->|local_plugins step| CC
   AD -->|symlink skills| OTHER
   CCLK -->|"install.sh → ~/.copilot/extensions"| OTHER
-  IOS & CW -->|skills/| AD
+  IOS & CW & SP -->|skills/| AD
 ```
 
-## The three plugins
+## The four plugins
 
 | Plugin | One-liner | Contents |
 | --- | --- | --- |
 | `ios-dev` | build → screenshot → phone → ship | app-preview, ios-build, release skills; `/preview`, `/fix` |
 | `core-workflow` | everyday glue | contribute, learn-lesson, github-repo-go-public-preflight-scan, github-solo-branch-protection-codeowners, repo-bootstrap, subagent-dispatch, branch-test-checklist skills; `/contribute-skill`, `/learn`, `/cleanup-branches`; image-parser, web-researcher, implementer + reviewer agents; shellcheck-on-edit hook |
 | `session-compass` | what each session has done, is doing and has next | compass band with the open pull request, `/compass` pane, `compass_status` tool; capture + register hooks |
+| `social-post` | draft → read → tap → posted | social-post skill: drafts for X and LinkedIn, sent by the owner through the official APIs; Python scripts and a Touch ID helper in Swift (macOS) |
 
 ### Companion plugin
 
