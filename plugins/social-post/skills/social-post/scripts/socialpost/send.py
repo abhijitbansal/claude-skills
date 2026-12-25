@@ -1,0 +1,66 @@
+"""Sends a draft: at most once per site, whatever goes wrong.
+
+A site's state is `ready` (nothing was posted), `unknown` (it may have been) or `posted`. `unknown` is on disk before the create call, so a crash can
+only leave a draft too careful, never ready to post again.
+"""
+
+from . import drafts
+from .common import NAMES, Refused
+from .http import NoAnswer, Rejected
+
+
+def _finish(draft, site, post):
+    draft.save_site(site, state="posted", **post)
+    draft.state(site).pop("error", None)
+    draft.save_site(site)
+
+
+def _look_up(draft, site, client):
+    try:
+        found = client.find(draft)
+    except (NoAnswer, Rejected):
+        found = None
+    if found:
+        _finish(draft, site, found)
+
+
+def _send_one(draft, site, client):
+    state = draft.state(site)["state"]
+    if state == "posted":
+        return
+    if state == "unknown":
+        _look_up(draft, site, client)
+        return
+    try:
+        client.me()
+        uploaded = [client.upload(item) for item in draft.media]
+    except (NoAnswer, Rejected, Refused) as err:
+        draft.save_site(site, error=str(err))
+        return
+    draft.save_site(site, state="unknown", error=f"{NAMES[site]} never confirmed the post, so it may be there")
+    try:
+        _finish(draft, site, client.create(draft, uploaded))
+    except Rejected as err:
+        draft.save_site(site, state="ready", error=str(err))
+    except NoAnswer:
+        _look_up(draft, site, client)
+
+
+def send(draft, clients):
+    """Returns {site: {"state", "url", "error"}} for the draft's sites that have a client. One site's failure never stops the other."""
+    clients = {site: client for site, client in clients.items() if site in draft.sites}
+    with drafts.locked(draft):
+        for site, client in clients.items():
+            _send_one(draft, site, client)
+    return {s: {k: v for k, v in draft.state(s).items() if k != "text"} for s in clients}
+
+
+def resolve(draft, site, posted):
+    """The person looked: `posted` is the post's address, or None when it is not there and may be sent again."""
+    with drafts.locked(draft):
+        if site not in draft.sites or draft.state(site)["state"] != "unknown":
+            raise Refused(f"there is nothing to resolve for {NAMES[site]}")
+        if posted is None:
+            draft.save_site(site, state="ready")
+        else:
+            _finish(draft, site, {"url": posted})

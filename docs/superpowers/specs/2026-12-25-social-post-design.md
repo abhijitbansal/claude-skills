@@ -1,6 +1,6 @@
 # social-post: post to X and LinkedIn after one approval
 
-Status: waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-25, with LinkedIn through its API.
 
 ## Goal
 

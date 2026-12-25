@@ -1,0 +1,9 @@
+{
+  "name": "social-post",
+  "version": "0.1.0",
+  "description": "Post to X and LinkedIn from any repo: an agent prepares the draft, you read it, tap Touch ID once, and it goes out through the official APIs (macOS)",
+  "author": {
+    "name": "Abhijit Bansal",
+    "url": "https://github.com/abhijitbansal"
+  }
+}
