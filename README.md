@@ -15,8 +15,8 @@ Skills, plugins and tools for AI agents, usable from **Claude Code**, **Codex**,
 | Plugin | What you get |
 | --- | --- |
 | `ios-dev` | The iOS feedback loop: a simulator build and screenshot delivered to your phone, device builds, TestFlight and App Store release automation. |
-| `core-workflow` | Lesson capture (`/learn`), skill contribution, a branch-cleanup command, the image-parser and web-researcher agents, and a shellcheck-on-edit hook. |
-| `session-compass` | A timeline of each session (done, now, next, waiting on you) and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
+| `core-workflow` | Lesson capture (`/learn`), skill contribution, a branch-cleanup command, subagent dispatch rules, manual-test checklists, the image-parser, web-researcher, implementer and reviewer agents, and a shellcheck-on-edit hook. |
+| `session-compass` | A timeline of each session (done, now, next, waiting on you), its open pull request and what it produced: a compass band, a `/compass` pane and a `compass_status` tool. |
 
 Beyond the plugins: a Copilot CLI cache guard (`tools/cache-clock`) and the companion `cartoon` project for token-lean CLI output.
 

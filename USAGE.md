@@ -110,7 +110,7 @@ Each plugin's skills, commands, agents and hooks are listed in the [skills catal
 | Plugin | What it gives you |
 |---|---|
 | `ios-dev` | Simulator build, screenshot and delivery to your phone (`/preview`, `/fix`), device builds, gated TestFlight and App Store releases (`/release`), repo scaffolding (`/ios-scaffold`), the app config (`/ios-init`), the marketing-site kit (`/site`) and a catalog of lesson skills. |
-| `core-workflow` | `contribute`, `/cleanup-branches`, the `/learn` lesson capture, the image-parser and web-researcher agents, a shellcheck-on-edit hook and a hook that suggests a lesson skill from an exact error string. |
+| `core-workflow` | `contribute`, `/cleanup-branches`, the `/learn` lesson capture, `subagent-dispatch`, `branch-test-checklist`, the image-parser, web-researcher, implementer and reviewer agents, a shellcheck-on-edit hook and a hook that suggests a lesson skill from an exact error string. |
 | `session-compass` | A session mod: a compass band above the prompt and a `/compass` timeline pane. |
 
 ## Files Claude reads automatically

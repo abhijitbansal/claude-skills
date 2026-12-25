@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 3 plugins, 78 skills, 9 commands.">
+<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 3 plugins, 80 skills, 9 commands.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="claude-skills — plugins for Claude Code">
 <meta name="twitter:description" content="iOS from chat, a session compass above the prompt, a Copilot cache guard. One copy command to install.">
@@ -57,7 +57,7 @@
       <p class="hint">Paste it into Claude Code, then <code>/plugin install &lt;name&gt;@claude-skills</code> for any plugin below. The skills also port to Codex and Copilot CLI.</p>
     </div>
     <div class="inventory" aria-label="Repository at a glance">
-      <span>3 plugins · 78 skills · 9 commands · 2 agents · 2 hooks · 1 Copilot extension</span>
+      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS and Ubuntu</span>
       <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node</span>
     </div>
@@ -98,13 +98,13 @@
 
     <article class="spot">
       <div class="spot-media">
-        <div class="term" role="img" aria-label="A terminal after a commit. The session-compass band sits above the prompt with the repo, worktree and branch, the goal, step 3 of 5, one item waiting on you, the current and next step and the artifact count.">
+        <div class="term" role="img" aria-label="A terminal after a commit. The session-compass band sits above the prompt with the repo, worktree and branch, the open pull request, the goal, step 3 of 5, one item waiting on you, the current and next step and the artifact count.">
           <div class="term-bar"><i></i><i></i><i></i><span>claude — claude-skills</span></div>
           <div class="term-body">
             <div class="ln">⏺ Ran git commit</div>
             <div class="ln dim">  [feat/session-mods 9c04f1e] feat: barcode fallback</div>
             <div class="sep"></div>
-            <div class="ln band sc">claude-skills · worktrees/claude-mods (feat/session-mods) · Goal: barcode fallback
+            <div class="ln band sc">claude-skills · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: barcode fallback
 3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</div>
             <div class="sep"></div>
             <div class="ln"><span class="prompt">❯</span> </div>
@@ -117,9 +117,9 @@
         <h3>Where each session stands, above the prompt</h3>
         <p><b>session-compass</b> shows what a session is building, what comes next and what is waiting on you, and <code>/compass</code> opens the timeline.</p>
         <ol class="howlist" aria-label="How the mod works">
-          <li><b>What you see.</b> One band of up to two lines above the prompt: repo, branch, goal, plan position, what waits on you, the current and next step and what the session has produced, always up and updated as the session moves.</li>
+          <li><b>What you see.</b> One band of up to two lines above the prompt: repo, branch, the open pull request and what it waits for, goal, plan position, what waits on you, the current and next step and what the session has produced, always up and updated as the session moves.</li>
           <li><b>Where it comes from.</b> Little is asked of the model. session-compass records commits, pushes, pull requests and published files as tool calls succeed, and the model sets the goal and the plan through one small tool.</li>
-          <li><b>How it is built.</b> A mod is a plugin written as TypeScript hooks that wrap Claude Code's own behaviour: each hook sees a tool call before it runs and the result after, and passes both through unchanged. The band draws its line and then whatever the next hook drew, so it stacks with other mods. Everything stays on your machine, and the mod makes no model call.</li>
+          <li><b>How it is built.</b> A mod is a plugin written as TypeScript hooks that wrap Claude Code's own behaviour: each hook sees a tool call before it runs and the result after, and passes both through unchanged. The band draws its line and then whatever the next hook drew, so it stacks with other mods. Records stay on your machine and the mod makes no model call; it asks GitHub only for the open pull request of a branch you pushed.</li>
         </ol>
         <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install session-compass@claude-skills</code><button class="copy" data-copy="/plugin install session-compass@claude-skills">copy</button></div></div>
         <div class="links">
@@ -161,8 +161,8 @@
       <article class="prow">
         <div class="name">
           <h3><a href="../docs/features/core-workflow.html">core-workflow</a></h3>
-          <span class="meta">19 skills · 3 commands · 2 agents · 2 hooks</span>
-          <p class="what">The workflow layer: lessons that become skills, merged-branch cleanup and two worker agents.</p>
+          <span class="meta">21 skills · 3 commands · 4 agents · 2 hooks</span>
+          <p class="what">The workflow layer: lessons that become skills, merged-branch cleanup and four worker agents.</p>
           <p class="flow"><b>/learn</b> → dedupe against the catalog → draft the skill → PR → merged → every repo on the next update</p>
           <div class="get">
             <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install core-workflow@claude-skills</code><button class="copy" data-copy="/plugin install core-workflow@claude-skills">copy</button></div></div>
@@ -173,6 +173,7 @@
           <li><code>/learn</code> captures a lesson from the session as a new or extended skill and opens a PR; once merged, every other repo inherits it on the next plugin update. <code>/contribute-skill</code> does the same for any change.</li>
           <li><code>/cleanup-branches</code> deletes branches whose pull request GitHub shows as merged, prints the proof, and never touches the rest. A hook lints shell scripts after every edit.</li>
           <li>Agents <code>image-parser</code> and <code>web-researcher</code> take screenshots and documentation lookups out of the main context.</li>
+          <li><code>implementer</code> builds one task and <code>reviewer</code> reports on a diff; <code>subagent-dispatch</code> says which model to use and how to word the prompt. <code>branch-test-checklist</code> lists what to test by hand.</li>
         </ul>
       </article>
 
@@ -214,7 +215,7 @@
       <article class="prow compact">
         <div class="name">
           <h3><a href="../docs/catalog.html">Everything, searchable</a></h3>
-          <span class="meta">78 skills · 9 commands · agents · hooks · Copilot extension</span>
+          <span class="meta">80 skills · 9 commands · agents · hooks · Copilot extension</span>
         </div>
         <p class="what">The catalog lists every skill, command, agent, hook and tool with a search box and type filters, each linked back to the plugin it ships in. <a href="../docs/catalog.html">Open the catalog</a></p>
       </article>
