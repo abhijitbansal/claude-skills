@@ -10,6 +10,11 @@ test-board close (A), diagram legend overlay (A), the dashed legend word
 record of what shipped and the other options. The fontsource recommendation (B)
 was not taken, so no lockfile change was made.
 
+**2026-12-24 (smokejumper site QA):** three defaults to confirm. (1) `scripts/site-qa.sh` runs by
+hand, not in CI. (2) Three accessibility rules are ignored on the five Cache Clock diagram pages
+(`smokejumper.config.yaml`), because Archify generates them; the other option is to fix Archify and
+regenerate. (3) smokejumper runs as a pinned `npx` package, so the repo gets no `package.json`.
+
 **2026-12-24 (PR #78):** `test-board`, `prompt-craft`, `linear-pm` and `second-wind`
 were removed, so the test-board entry is gone from this list. The
 `pa2` files named below moved with that plugin to

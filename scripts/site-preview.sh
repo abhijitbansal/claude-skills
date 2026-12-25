@@ -13,7 +13,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRATCH="${ROOT}/.scratch"
+# site-qa.sh sets SITE_PREVIEW_NAME so its server and staged copy are its own.
+SCRATCH="${ROOT}/.scratch${SITE_PREVIEW_NAME:+/${SITE_PREVIEW_NAME}}"
 OUT="${SCRATCH}/_site"
 PIDFILE="${SCRATCH}/site-preview.pid"
 LOG="${SCRATCH}/site-preview.log"
@@ -51,7 +52,7 @@ stop_server() {
 if [[ "${MODE}" == "stop" ]]; then stop_server; exit 0; fi
 
 # --- stage (mirrors the "Stage site" step of pages.yml) ---
-case "${OUT}" in */.scratch/_site) rm -rf "${OUT}" ;; *) echo "refusing to clear ${OUT}" >&2; exit 1 ;; esac
+case "${OUT}" in *..*) echo "refusing to clear ${OUT}" >&2; exit 1 ;; "${ROOT}"/.scratch/*_site) rm -rf "${OUT}" ;; *) echo "refusing to clear ${OUT}" >&2; exit 1 ;; esac
 mkdir -p "${OUT}/features" "${OUT}/second-wind"
 cp "${ROOT}/site/index.html" "${OUT}/index.html"
 cp "${ROOT}/site/og.png" "${OUT}/og.png"
@@ -77,7 +78,7 @@ echo "staged ${OUT}"
 if [[ -z "${PORT}" ]]; then
   PORT="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
 fi
-nohup python3 -m http.server "${PORT}" --bind 127.0.0.1 --directory "${OUT}" >"${LOG}" 2>&1 &
+nohup python3 "${ROOT}/scripts/site_server.py" "${PORT}" "${OUT}" >"${LOG}" 2>&1 &
 echo $! > "${PIDFILE}"
 BASE="http://127.0.0.1:${PORT}"
 

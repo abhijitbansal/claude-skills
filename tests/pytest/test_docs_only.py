@@ -39,7 +39,8 @@ def _heavy(repo, *names, base="main", head="pr"):
 
 
 def test_docs_site_and_top_level_markdown_skip(repo):
-    assert _heavy(repo, "docs/a.html", "docs/features/b.html", "site/og.png", "README.md") == "heavy=false"
+    assert _heavy(repo, "docs/a.html", "docs/features/b.html", "site/og.png",
+                  "smokejumper/specs/specs.yaml", "README.md") == "heavy=false"
 
 
 @pytest.mark.parametrize("name", [

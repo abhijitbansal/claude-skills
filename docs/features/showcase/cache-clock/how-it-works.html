@@ -193,7 +193,7 @@ svg text{font-family:var(--mono)}
         <div class="brow"><div class="lab"><b>Warm send</b>cache read</div>
           <div class="track-wrap"><div class="track"><div class="fill read" style="width:3.75%"></div><span class="val" style="color:var(--ok)">$0.003</span></div></div></div>
         <div class="brow"><div class="lab"><b>Cold send</b>cache rewrite</div>
-          <div class="track-wrap"><div class="track"><div class="fill write" style="width:100%"></div><span class="val" style="left:auto;right:.5rem;color:#fff">$0.08</span></div></div></div>
+          <div class="track-wrap"><div class="track"><div class="fill write" style="width:100%"></div><span class="val" style="left:auto;right:.5rem;color:var(--surface)">$0.08</span></div></div></div>
       </div>
     </div>
     <figcaption><span class="fig">Fig. 1</span>The same 37.2k-token context costs $0.003 to read and $0.08 to rewrite. Real capture, Claude Sonnet 5.5. Bars share one scale from zero.</figcaption>
@@ -212,7 +212,7 @@ svg text{font-family:var(--mono)}
         <div class="brow"><div class="lab"><b>Claude Sonnet 5.5</b>TTL 300&nbsp;s</div>
           <div class="track-wrap" style="display:grid;gap:6px">
             <div class="track"><div class="fill read" style="width:4%"></div><span class="val" style="color:var(--ok)">read 1×</span></div>
-            <div class="track"><div class="fill write" style="width:100%"></div><span class="val" style="left:auto;right:.5rem;color:#fff">write 25×</span></div></div></div>
+            <div class="track"><div class="fill write" style="width:100%"></div><span class="val" style="left:auto;right:.5rem;color:var(--surface)">write 25×</span></div></div></div>
         <div class="brow"><div class="lab"><b>GPT-6 Luna</b>TTL 1800&nbsp;s</div>
           <div class="track-wrap" style="display:grid;gap:6px">
             <div class="track"><div class="fill read" style="width:4%"></div><span class="val" style="color:var(--ok)">read 1×</span></div>
@@ -368,12 +368,12 @@ about 37.2k tokens at $2.25/M = $0.08 (a warm send would read them for $0.003).
           <div class="track-wrap" style="padding-right:0"><div class="track" style="background:var(--ok-dim)">
             <div class="fill" style="left:80%;width:20%;inset:0 0 0 80%;background:var(--warn);border-radius:0 4px 4px 0"></div>
             <span class="mono" style="position:absolute;left:.5rem;top:50%;transform:translateY(-50%);font-size:var(--t-label)">warm</span>
-            <span class="mono" style="position:absolute;right:.4rem;top:50%;transform:translateY(-50%);font-size:var(--t-label);color:#fff;font-weight:600">1 min</span></div></div></div>
+            <span class="mono" style="position:absolute;right:.4rem;top:50%;transform:translateY(-50%);font-size:var(--t-label);color:var(--surface);font-weight:600">1 min</span></div></div></div>
         <div class="brow"><div class="lab"><b>GPT-6 Luna</b>TTL 30 min</div>
           <div class="track-wrap" style="padding-right:0"><div class="track" style="background:var(--ok-dim)">
             <div class="fill" style="inset:0 0 0 83.33%;background:var(--warn);border-radius:0 4px 4px 0"></div>
             <span class="mono" style="position:absolute;left:.5rem;top:50%;transform:translateY(-50%);font-size:var(--t-label)">warm</span>
-            <span class="mono" style="position:absolute;right:.4rem;top:50%;transform:translateY(-50%);font-size:var(--t-label);color:#fff;font-weight:600">5 min</span></div></div></div>
+            <span class="mono" style="position:absolute;right:.4rem;top:50%;transform:translateY(-50%);font-size:var(--t-label);color:var(--surface);font-weight:600">5 min</span></div></div></div>
       </div>
     </div>
     <figcaption><span class="fig">Fig. 6</span>Each bar is one full TTL. The amber end is the heads-up window: min(5 min, TTL ÷ 5) = 1&nbsp;min for Claude, 5&nbsp;min for Luna.</figcaption>
@@ -532,6 +532,15 @@ extra paid for cold rewrites: $0.08 of $0.29 spent · about $0.46 per week at th
     },{rootMargin:'-20% 0px -70% 0px'});
     Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
   }catch(e){}
+})();
+/* Blocks that scroll sideways take keyboard focus, only while they overflow. */
+(function(){
+  var els=[].slice.call(document.querySelectorAll('pre, .table-scroll, .scroll'));
+  function mark(){
+    var wide=els.map(function(el){return el.scrollWidth>el.clientWidth});
+    els.forEach(function(el,i){if(wide[i])el.setAttribute('tabindex','0');else el.removeAttribute('tabindex')});
+  }
+  mark();window.addEventListener('resize',mark);
 })();
 </script>
 </body>

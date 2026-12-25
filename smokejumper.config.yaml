@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://unpkg.com/smokejumper@0.5.0/config.schema.json
+# Browser QA of the public site (site/ + docs/). Run it with scripts/site-qa.sh, which
+# serves the staged site and sets PREVIEW_URL. Settings not listed are at their default:
+# `npx smokejumper@0.5.0 init --print-config` prints them all.
+baseURL: ${PREVIEW_URL:-http://127.0.0.1:8791}
+framework: generic
+runsDir: .scratch/smokejumper/runs
+cache:
+  dir: .scratch/smokejumper/cache
+# Reports get shared: leave the user name out of their file names.
+runIdHost: false
+# A stub that redirects to the portable-artifacts site, another origin.
+exclude:
+  - /features/portable-artifacts.html
+checks:
+  a11y:
+    gate: true
+# The diagram pages are Archify 3.0.1 output: fix these in the generator, not in the HTML.
+ignore:
+  - check: a11y
+    rule: label-content-name-mismatch
+    route: '/features/showcase/cache-clock/diagram*/*.html'
+    reason: Archify names a node "Focus <title>, <details>", which leaves out part of its visible text.
+  - check: a11y
+    rule: nested-interactive
+    route: '/features/showcase/cache-clock/diagram*/*.html'
+    reason: Archify puts focusable nodes inside an svg with role=img.
+  - check: a11y
+    rule: color-contrast
+    route: '/features/showcase/cache-clock/diagram*/*.html'
+    match: .node-outline-heading
+    reason: Archify draws the node counts of its outline panel in a pale grey.
