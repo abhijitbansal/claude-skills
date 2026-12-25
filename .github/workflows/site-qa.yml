@@ -1,0 +1,50 @@
+name: site-qa
+
+# Browser check of the public site (scripts/site-qa.sh) on PRs that touch it.
+# Code checks decide; the anomaly statistics are printed. The AI review needs a
+# model, so an agent session does it (smokejumper/REVIEW.md), not this job.
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'docs/**.html'
+      - 'docs/features/showcase/**'
+      - 'smokejumper/**'
+      - 'smokejumper.config.yaml'
+      - 'scripts/site-qa.sh'
+      - 'scripts/site-preview.sh'
+      - 'scripts/site_server.py'
+      - '.github/workflows/site-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: install Chromium
+        run: npx -y playwright@1.64.1 install --with-deps chromium
+      - name: check every page
+        env:
+          SITE_QA_NO_REVIEW: '1'
+        run: scripts/site-qa.sh
+      - name: keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-qa-report
+          path: .scratch/smokejumper/runs/site-qa/*/smokejumper-*.html
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
