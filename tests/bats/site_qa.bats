@@ -11,8 +11,13 @@ setup() {
   cat > "${T}/bin/npx" <<'S'
 #!/usr/bin/env bash
 echo "npx $*"
-[[ "$*" == *" run "* || "$*" == *" crawl "* ]] || exit 0
+[[ "$*" == *" run "* || "$*" == *" crawl "* ]] || { [[ "$*" == *analyze* ]] && exit "${NPX_ANALYZE_EXIT:-0}"; exit 0; }
 curl -s -o /dev/null -w 'served %{http_code}\n' "${PREVIEW_URL}/index.html"
+# like the CLI: a finished run is named in the latest.txt of its group
+if [[ "$*" == *" --run-id "* && -z "${NPX_NO_RUN:-}" ]]; then
+  group="$(sed 's/.*--run-id \([^ ]*\).*/\1/' <<<"$*")"
+  mkdir -p ".scratch/smokejumper/runs/${group}"; echo "run-$$" > ".scratch/smokejumper/runs/${group}/latest.txt"
+fi
 exit "${NPX_EXIT:-0}"
 S
   chmod +x "${T}/bin/npx"
@@ -22,7 +27,7 @@ S
 @test "site-qa runs the pinned CLI against the served site, then stops the server" {
   run "${T}/scripts/site-qa.sh" run --spec catalog
   [ "$status" -eq 0 ]
-  [[ "$output" == *"npx -y smokejumper@0.5.0 run --run-id site-qa --spec catalog"* ]]
+  [[ "$output" == *"npx -y smokejumper@0.5.0 run --run-id site-qa-part --spec catalog"* ]]
   [[ "$output" == *"served 200"* ]]
   [ -z "$(find "${T}/.scratch" -name site-preview.pid)" ]
 }
@@ -88,4 +93,27 @@ S
   run "${T}/scripts/site-qa.sh" attach
   [ "$status" -eq 2 ]
   [[ "$output" == *"no answers in"* ]]
+}
+
+@test "site-qa writes no packs when the run left no report" {
+  "${T}/scripts/site-qa.sh" >/dev/null 2>&1
+  NPX_NO_RUN=1 NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
+  [ "$status" -eq 1 ]
+  [[ "$output" != *"analyze"* ]]
+}
+
+@test "site-qa attach adds the review even when the anomaly answer is refused" {
+  mkdir -p "${T}/r/analysis" "${T}/r/review"
+  touch "${T}/r/analysis/answer.json" "${T}/r/review/answer.json"
+  cd "${T}"
+  NPX_ANALYZE_EXIT=2 run scripts/site-qa.sh attach r
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"review ${T}/r --ingest ${T}/r/review/answer.json"* ]]
+}
+
+@test "site-qa --help prints only the usage" {
+  run "${T}/scripts/site-qa.sh" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"attach [run folder]"* ]]
+  [[ "$output" != *"set -euo"* ]]
 }

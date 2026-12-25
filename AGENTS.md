@@ -26,8 +26,9 @@ is named here on purpose).
   scripts.
 - **CI** is `.github/workflows/test.yml` (manifests, shellcheck, bats, pytest,
   and on PRs the commit-trailer and plugin-version checks);
-  `claude-code-review.yml` posts an automated review and `pages.yml` deploys the
-  site from `docs/`/`site/`.
+  `claude-code-review.yml` posts an automated review, `site-qa.yml` checks the
+  site in a browser on PRs that touch it, and `pages.yml` deploys the site from
+  `docs/`/`site/`.
 - **Site** pages (`docs/`, `site/`) follow the per-line copy-button contract in
   `CLAUDE.md`: one button per command, no `#` comments in `data-copy`.
   `docs/features/portable-artifacts.html` is a redirect stub to that repo's

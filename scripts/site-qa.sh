@@ -8,7 +8,7 @@
 #   scripts/site-qa.sh                      run every page spec
 #   scripts/site-qa.sh run --spec catalog   run one spec (any `smokejumper run` flag)
 #   scripts/site-qa.sh crawl                follow the links from the home page instead
-#   scripts/site-qa.sh attach               add the agent's answers to the latest report
+#   scripts/site-qa.sh attach [run folder]  add the agent's answers to the latest report
 #
 # After `run` it writes two packs for the agent: the anomaly scan and the AI review
 # (smokejumper/REVIEW.md says how to answer them). They never change the exit code.
@@ -19,35 +19,44 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SMOKEJUMPER="smokejumper@0.5.0"
-GROUP="site-qa"   # one group, so a run is compared with the one before it
+RUNS=".scratch/smokejumper/runs"
+GROUP="site-qa"   # full runs share a group, so each is compared with the one before it
 smokejumper() { npx -y "${SMOKEJUMPER}" "$@"; }
 
 attach() {
-  local run="$1" n=0 args=()
+  local run="$1" n=0 rc=0 args=()
   if [[ -f "${run}/analysis/answer.json" ]]; then
-    smokejumper analyze "${run}" --ingest "${run}/analysis/answer.json"; n=1
+    n=1; smokejumper analyze "${run}" --ingest "${run}/analysis/answer.json" || rc=$?
   fi
   for f in "${run}"/review/answer.json "${run}"/review/visual-answer-*.json; do
     [[ -f "${f}" ]] && args+=(--ingest "${f}")
   done
-  if [[ ${#args[@]} -gt 0 ]]; then smokejumper review "${run}" "${args[@]}"; n=1; fi
+  if [[ ${#args[@]} -gt 0 ]]; then n=1; smokejumper review "${run}" "${args[@]}" || rc=$?; fi
   [[ "${n}" -eq 1 ]] || { echo "no answers in ${run}; see smokejumper/REVIEW.md" >&2; return 2; }
+  return "${rc}"
 }
 
 MODE="${1:-run}"
 [[ $# -gt 0 ]] && shift
 case "${MODE}" in
   run|crawl|attach) ;;
-  -h|--help) sed -n '7,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '7,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "unknown command: ${MODE} (accepted: run, crawl, attach, -h/--help)" >&2; exit 2 ;;
 esac
 
+run_dir=""
+if [[ "${MODE}" == "attach" && -n "${1:-}" ]]; then
+  run_dir="$(cd "$1" && pwd)" || exit 2
+fi
 cd "${ROOT}"
 export PREVIEW_URL="${PREVIEW_URL:-http://127.0.0.1:8791}"   # attach reads the config, not the site
 if [[ "${MODE}" == "attach" ]]; then
-  latest="$(find ".scratch/smokejumper/runs/${GROUP}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1 || true)"
-  [[ -n "${1:-${latest}}" ]] || { echo "no run yet: scripts/site-qa.sh" >&2; exit 2; }
-  attach "${1:-${ROOT}/${latest}}"
+  if [[ -z "${run_dir}" ]]; then   # the newest run, full or partial; a folder name starts with its time
+    newest="$(find "${RUNS}/${GROUP}" "${RUNS}/${GROUP}-part" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -t/ -k5 | tail -1 || true)"
+    [[ -n "${newest}" ]] || { echo "no run yet: scripts/site-qa.sh" >&2; exit 2; }
+    run_dir="${ROOT}/${newest}"
+  fi
+  attach "${run_dir}"
   exit
 fi
 export SITE_PREVIEW_NAME="site-qa-$$"   # leaves a preview you have open alone
@@ -58,9 +67,13 @@ echo "checking ${PREVIEW_URL}" >&2
 
 if [[ "${MODE}" == "crawl" ]]; then smokejumper crawl "${PREVIEW_URL}" "$@"; exit; fi
 
+[[ $# -gt 0 ]] && GROUP="${GROUP}-part"   # flags may leave pages out: never the baseline of a full run
+latest="${RUNS}/${GROUP}/latest.txt"
+before="$(cat "${latest}" 2>/dev/null || true)"
 status=0
 smokejumper run --run-id "${GROUP}" "$@" || status=$?
-[[ "${status}" -eq 2 ]] && exit 2
+after="$(cat "${latest}" 2>/dev/null || true)"
+if [[ "${status}" -eq 2 || "${after}" == "${before}" ]]; then exit "${status}"; fi   # no new run to review
 if [[ -n "${SITE_QA_NO_REVIEW:-}" ]]; then
   smokejumper analyze "${GROUP}" --print || echo "site-qa: the anomaly scan failed" >&2
 elif smokejumper analyze "${GROUP}" && smokejumper review "${GROUP}" --no-spec-refresh; then
