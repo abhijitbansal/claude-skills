@@ -85,6 +85,21 @@
     });
   });
 
+  /* ── keyboard access to blocks that scroll sideways ──
+     Only while the content overflows, so a block that fits adds no tab stop. */
+  var scrollers = $('.ct, .code-body, .tree, .anat, .tbl-wrap');
+  function markScrollers() {
+    var wide = scrollers.map(function (el) { return el.scrollWidth > el.clientWidth; });
+    scrollers.forEach(function (el, i) {
+      if (wide[i]) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
+    });
+  }
+  if (scrollers.length) {
+    markScrollers();
+    window.addEventListener('resize', markScrollers);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markScrollers);
+  }
+
   /* ── TOC scroll-spy (feature pages) ── */
   var tocLinks = $('.toc a');
   if (tocLinks.length && hasIO) {

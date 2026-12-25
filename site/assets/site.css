@@ -21,7 +21,7 @@
 
   /* the one accent, plus desaturated status colours */
   --accent:#8f5410; --accent-dim:rgba(143,84,16,.10); --on-accent:#fff8ec;
-  --green:#2f7a4a;  --green-dim:rgba(47,122,74,.10);
+  --green:#296c41;  --green-dim:rgba(41,108,65,.10);
   --rose:#b4382e;   --rose-dim:rgba(180,56,46,.10);
   /* legacy hue names used by feature-page diagrams; muted, never loud */
   --gold:var(--accent); --gold-dim:var(--accent-dim);
@@ -180,6 +180,7 @@ section{padding:64px 0 72px}
 section.tight{padding:40px 0}
 .eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--font-body);font-weight:600;font-size:13.5px;
   color:var(--accent);margin:0 0 10px}
+h2.eyebrow{letter-spacing:normal;line-height:inherit}
 .eyebrow::before{content:"";width:18px;height:2px;background:var(--accent)}
 h2.title{font-size:clamp(28px,3.8vw,44px);font-weight:700;letter-spacing:-.03em;margin:0 0 12px;max-width:22ch}
 h3.subtitle{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 10px}
