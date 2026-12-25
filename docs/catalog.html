@@ -39,7 +39,7 @@
 
 <header class="page-head wrap narrow">
   <div class="crumbs"><a href="../site/index.html">Home</a><span class="sep">/</span>Catalog</div>
-  <span class="kicker" style="margin-top:14px"><span class="pulse"></span>95 assets · 3 plugins</span>
+  <span class="kicker" style="margin-top:14px"><span class="pulse"></span>99 assets · 3 plugins</span>
   <h1>Skills &amp; tools <span class="grad">catalog</span></h1>
   <p class="lead">Every skill, command, agent, hook and Copilot extension in the repo — searchable and filterable.
      Each links back to the plugin it ships in.</p>
@@ -50,16 +50,16 @@
     <input id="search" type="search" placeholder="Search skills, commands, hooks…" aria-label="Search the catalog" autocomplete="off">
     <div class="filters"><button class="fchip active" data-filter="all">All</button><button class="fchip" data-filter="Plugin">Plugins</button><button class="fchip" data-filter="Skill">Skills</button><button class="fchip" data-filter="Command">Commands</button><button class="fchip" data-filter="CLI">Extensions</button><button class="fchip" data-filter="Agent">Agents</button><button class="fchip" data-filter="Hook">Hooks</button></div>
   </div>
-  <p class="cat-count">95 results</p>
+  <p class="cat-count">99 results</p>
   <div class="cat-group">
       <h2>Plugins <span class="badge">3</span></h2>
       <div class="arch-note" id="companion-portable-artifacts" style="margin:0 0 14px">
         <p style="margin:0 0 8px">Companion plugin, not counted here: <a href="https://github.com/abhijitbansal/portable-artifacts">portable-artifacts</a> (dashboards, diagrams, explainer pages, 3D scenes and videos) lives in its own repo with its own <a href="https://abhijitbansal.github.io/portable-artifacts/">site and gallery</a>. <code>portable-artifacts@claude-skills</code> still installs it.</p>
         <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> marketplace add abhijitbansal/portable-artifacts</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/portable-artifacts">copy</button></div><div class="cl"><code class="ct"><span class="k">/plugin</span> install portable-artifacts@portable-artifacts</code><button class="copy" data-copy="/plugin install portable-artifacts@portable-artifacts">copy</button></div></div>
       </div>
-      <div class="cat-grid"><div class="crow" data-type="Plugin" data-search="core-workflow general dev workflow helpers: lesson capture, skill contribution, merged-branch cleanup, image-parser and web-researcher agents, shellcheck-on-edit hook core-workflow plugin">
+      <div class="cat-grid"><div class="crow" data-type="Plugin" data-search="core-workflow general dev workflow helpers: lesson capture, skill contribution, merged-branch cleanup, subagent dispatch and manual-test checklists, image-parser, web-researcher, implementer and reviewer agents, shellcheck-on-edit hook core-workflow plugin">
         <div class="top"><span class="nm">core-workflow</span><span class="ty t-plugin">Plugin</span></div>
-        <div class="dc">General dev workflow helpers: lesson capture, skill contribution, merged-branch cleanup, image-parser and web-researcher agents, shellcheck-on-edit hook</div>
+        <div class="dc">General dev workflow helpers: lesson capture, skill contribution, merged-branch cleanup, subagent dispatch and manual-test checklists, image-parser, web-researcher, implementer and reviewer agents, shellcheck-on-edit hook</div>
         <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Plugin" data-search="ios-dev ios development loop: simulator build + preview + screenshot delivery, device builds, testflight/app store release automation ios-dev plugin">
         <div class="top"><span class="nm">ios-dev</span><span class="ty t-plugin">Plugin</span></div>
         <div class="dc">iOS development loop: simulator build + preview + screenshot delivery, device builds, TestFlight/App Store release automation</div>
@@ -67,7 +67,7 @@
         <div class="top"><span class="nm">session-compass</span><span class="ty t-plugin">Plugin</span></div>
         <div class="dc">Session compass: a timeline of each session (done, now, next, waiting on you) and what it produced, as a compass band, a /compass pane and a compass_status tool</div>
         <div class="pl">in <a href="features/mods.html#session-compass">session-compass</a></div></div></div></div><div class="cat-group">
-      <h2>Skills <span class="badge">78</span></h2>
+      <h2>Skills <span class="badge">80</span></h2>
       <div class="cat-grid"><div class="crow" data-type="Skill" data-search="contribute contribute a change or new skill back to claude-skills seeding repo: branches, validates, commits, opens a pr core-workflow skill">
         <div class="top"><span class="nm">contribute</span><span class="ty t-skill">Skill</span></div>
         <div class="dc">Contribute a change or new skill back to claude-skills seeding repo: branches, validates, commits, opens a PR</div>
@@ -83,6 +83,12 @@
         <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Skill" data-search="repo-bootstrap bootstrap new github repo branch protection codeowners claude pr review readme agents.md claude.md whole-repo setup core-workflow skill">
         <div class="top"><span class="nm">repo-bootstrap</span><span class="ty t-skill">Skill</span></div>
         <div class="dc">Set up a new or newly-opened GitHub repo in one idempotent pass — branch protection and CODEOWNERS, Claude PR review check, README skeleton, AGENTS.md and CLAUDE.md, go-public scan; outward actions confirmed in one question</div>
+        <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Skill" data-search="subagent-dispatch model tier effort dispatch prompt commit authorization command limits quiet rule reviewer workflow parallel agents spawn cap core-workflow skill">
+        <div class="top"><span class="nm">subagent-dispatch</span><span class="ty t-skill">Skill</span></div>
+        <div class="dc">Pick the model tier and effort before dispatching a subagent, and word the prompt: commit authorization, command limits, report-only reviewers, report delivery, parallel writers, cleanup</div>
+        <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Skill" data-search="branch-test-checklist manual test checklist end of branch pr device-only hardware html portable-artifacts make-explainer core-workflow skill">
+        <div class="top"><span class="nm">branch-test-checklist</span><span class="ty t-skill">Skill</span></div>
+        <div class="dc">At the end of a branch, build an interactive HTML checklist of what a human must still test by hand; needs the portable-artifacts plugin, falls back to Markdown in the PR body</div>
         <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Skill" data-search="alternate-app-icons adding user-selectable alternate app icons to xcodegen ios app, keeping a new icon as default ios-dev skill">
         <div class="top"><span class="nm">alternate-app-icons</span><span class="ty t-skill">Skill</span></div>
         <div class="dc">Adding user-selectable alternate app icons to XcodeGen iOS app, keeping a new icon as default</div>
@@ -337,13 +343,19 @@
         <div class="top"><span class="nm">cache-clock</span><span class="ty t-cli">Copilot ext</span></div>
         <div class="dc">Copilot extension for the CLI and VS Code chat: prompt-cache clock, /cache-clock card and help, asks before a costly cold send (0 AI credits if you don't send), and report.mjs over every persisted session</div>
         <div class="pl">in <a href="features/cache-clock.html">tools/cache-clock</a></div></div></div></div><div class="cat-group">
-      <h2>Agents <span class="badge">2</span></h2>
+      <h2>Agents <span class="badge">4</span></h2>
       <div class="cat-grid"><div class="crow" data-type="Agent" data-search="image-parser vision-capable focused image-analysis subagent: screenshots, photos, diagram analysis with ocr, comparison, text extraction core-workflow agent">
         <div class="top"><span class="nm">image-parser</span><span class="ty t-agent">Agent</span></div>
         <div class="dc">Vision-capable focused image-analysis subagent: screenshots, photos, diagram analysis with OCR, comparison, text extraction</div>
         <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Agent" data-search="web-researcher focused research subagent: web research and library-documentation lookups via context7 and webfetch core-workflow agent">
         <div class="top"><span class="nm">web-researcher</span><span class="ty t-agent">Agent</span></div>
         <div class="dc">Focused research subagent: web research and library-documentation lookups via Context7 and WebFetch</div>
+        <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Agent" data-search="implementer sonnet executor builder test-first tdd red green bounded task fix pass core-workflow agent">
+        <div class="top"><span class="nm">implementer</span><span class="ty t-agent">Agent</span></div>
+        <div class="dc">Sonnet builder for one bounded task: writes the failing test first, commits only when the dispatch prompt allows it, and reports once</div>
+        <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div><div class="crow" data-type="Agent" data-search="reviewer opus code review diff pr report only findings severity confidence core-workflow agent">
+        <div class="top"><span class="nm">reviewer</span><span class="ty t-agent">Agent</span></div>
+        <div class="dc">Opus reviewer for a diff or PR: reports every finding with confidence and severity, and never edits code</div>
         <div class="pl">in <a href="features/core-workflow.html">core-workflow</a></div></div></div></div><div class="cat-group">
       <h2>Hooks <span class="badge">2</span></h2>
       <div class="cat-grid"><div class="crow" data-type="Hook" data-search="shellcheck-on-edit posttooluse hook: lint .sh files with shellcheck after edit/write, non-blocking informational output core-workflow hook">
@@ -375,7 +387,7 @@
       <a href="https://github.com/abhijitbansal/claude-skills/blob/main/SECURITY.md">Security policy</a></div>
   </div>
   <div class="foot-meta"><span class="lic">MIT licensed</span>
-    <span>3 plugins · 78 skills · 9 commands · 2 agents · 2 hooks · 1 Copilot extension</span>
+    <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
     <span>Tested on macOS &amp; Ubuntu</span></div>
 </div></footer>
 <script src="../site/assets/site.js"></script>

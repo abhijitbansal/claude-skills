@@ -16,7 +16,7 @@ Plus private **seed machinery** that rebuilds the owner's full dev environment o
 flowchart TD
   MP["marketplace.json (.claude-plugin/)"]
   IOS["ios-dev — 59 skills · 6 cmds"]
-  CW["core-workflow — 19 skills · 3 cmds · 2 agents · 2 hooks"]
+  CW["core-workflow — 21 skills · 3 cmds · 4 agents · 2 hooks"]
   PA["portable-artifacts — own repo · git-subdir"]
   SC["session-compass — compass band · /compass pane"]
   CCLK[("tools/cache-clock — Copilot CLI extension")]
@@ -39,7 +39,7 @@ flowchart TD
 | Plugin | One-liner | Contents |
 | --- | --- | --- |
 | `ios-dev` | build → screenshot → phone → ship | app-preview, ios-build, release skills; `/preview`, `/fix` |
-| `core-workflow` | everyday glue | contribute, learn-lesson, github-repo-go-public-preflight-scan, github-solo-branch-protection-codeowners, repo-bootstrap skills; `/contribute-skill`, `/learn`, `/cleanup-branches`; image-parser + web-researcher agents; shellcheck-on-edit hook |
+| `core-workflow` | everyday glue | contribute, learn-lesson, github-repo-go-public-preflight-scan, github-solo-branch-protection-codeowners, repo-bootstrap, subagent-dispatch, branch-test-checklist skills; `/contribute-skill`, `/learn`, `/cleanup-branches`; image-parser, web-researcher, implementer + reviewer agents; shellcheck-on-edit hook |
 | `session-compass` | what each session has done, is doing and has next | compass band, `/compass` pane, `compass_status` tool; capture + register hooks |
 
 ### Companion plugin

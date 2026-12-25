@@ -29,7 +29,9 @@ is authoritative, so agents guessed at a channel, and SendMessage is not always 
 
 ## Fix
 
-Put this block verbatim in every reviewer / verifier / implementer prompt:
+Put this block verbatim in every reviewer / verifier / implementer prompt, unless the
+prompt already carries the file-report block from `core-workflow:subagent-dispatch`
+(never both):
 
 ```text
 REPORT DELIVERY CONTRACT

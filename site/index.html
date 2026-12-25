@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 3 plugins, 78 skills, 9 commands.">
+<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 3 plugins, 80 skills, 9 commands.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="claude-skills — plugins for Claude Code">
 <meta name="twitter:description" content="iOS from chat, a session compass above the prompt, a Copilot cache guard. One copy command to install.">
@@ -57,7 +57,7 @@
       <p class="hint">Paste it into Claude Code, then <code>/plugin install &lt;name&gt;@claude-skills</code> for any plugin below. The skills also port to Codex and Copilot CLI.</p>
     </div>
     <div class="inventory" aria-label="Repository at a glance">
-      <span>3 plugins · 78 skills · 9 commands · 2 agents · 2 hooks · 1 Copilot extension</span>
+      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS and Ubuntu</span>
       <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node</span>
     </div>
@@ -161,8 +161,8 @@
       <article class="prow">
         <div class="name">
           <h3><a href="../docs/features/core-workflow.html">core-workflow</a></h3>
-          <span class="meta">19 skills · 3 commands · 2 agents · 2 hooks</span>
-          <p class="what">The workflow layer: lessons that become skills, merged-branch cleanup and two worker agents.</p>
+          <span class="meta">21 skills · 3 commands · 4 agents · 2 hooks</span>
+          <p class="what">The workflow layer: lessons that become skills, merged-branch cleanup and four worker agents.</p>
           <p class="flow"><b>/learn</b> → dedupe against the catalog → draft the skill → PR → merged → every repo on the next update</p>
           <div class="get">
             <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install core-workflow@claude-skills</code><button class="copy" data-copy="/plugin install core-workflow@claude-skills">copy</button></div></div>
@@ -173,6 +173,7 @@
           <li><code>/learn</code> captures a lesson from the session as a new or extended skill and opens a PR; once merged, every other repo inherits it on the next plugin update. <code>/contribute-skill</code> does the same for any change.</li>
           <li><code>/cleanup-branches</code> deletes branches whose pull request GitHub shows as merged, prints the proof, and never touches the rest. A hook lints shell scripts after every edit.</li>
           <li>Agents <code>image-parser</code> and <code>web-researcher</code> take screenshots and documentation lookups out of the main context.</li>
+          <li><code>implementer</code> builds one task and <code>reviewer</code> reports on a diff; <code>subagent-dispatch</code> says which model to use and how to word the prompt. <code>branch-test-checklist</code> lists what to test by hand.</li>
         </ul>
       </article>
 
@@ -214,7 +215,7 @@
       <article class="prow compact">
         <div class="name">
           <h3><a href="../docs/catalog.html">Everything, searchable</a></h3>
-          <span class="meta">78 skills · 9 commands · agents · hooks · Copilot extension</span>
+          <span class="meta">80 skills · 9 commands · agents · hooks · Copilot extension</span>
         </div>
         <p class="what">The catalog lists every skill, command, agent, hook and tool with a search box and type filters, each linked back to the plugin it ships in. <a href="../docs/catalog.html">Open the catalog</a></p>
       </article>

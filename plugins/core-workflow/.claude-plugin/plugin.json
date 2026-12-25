@@ -1,7 +1,7 @@
 {
   "name": "core-workflow",
-  "description": "General dev workflow helpers: /learn lesson capture into the skills catalog, skill contribution, merged-branch cleanup, image-parser and web-researcher agents, shellcheck-on-edit hook.",
-  "version": "1.11.0",
+  "description": "General dev workflow helpers: /learn lesson capture into the skills catalog, skill contribution, merged-branch cleanup, subagent dispatch and manual-test checklists, image-parser, web-researcher, implementer and reviewer agents, shellcheck-on-edit hook.",
+  "version": "1.12.0",
   "author": {
     "name": "Abhijit Bansal",
     "url": "https://github.com/abhijitbansal"

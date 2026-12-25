@@ -90,10 +90,14 @@ The everyday glue, useful in any repo.
 | `github-repo-go-public-preflight-scan` | skill | Scan working tree AND full git history for secrets before flipping a GitHub repo private → public. |
 | `github-solo-branch-protection-codeowners` | skill | Branch protection on a solo-owner repo: others' PRs need approval, owner can still self-merge. |
 | `repo-bootstrap` | skill | Set up a new or newly-opened GitHub repo in one idempotent pass: preflight, branch protection and CODEOWNERS (delegated), Claude PR review check, README skeleton, AGENTS.md and CLAUDE.md, go-public scan. Every outward action (remote settings, push, PR) is listed and confirmed in one question. |
+| `subagent-dispatch` | skill | Pick the model tier and effort before dispatching a subagent, and word the prompt: commit authorization, command limits, report-only reviewers, report delivery, parallel writers, cleanup. |
+| `branch-test-checklist` | skill | At the end of a branch, build an interactive HTML checklist of what a human must still test by hand; needs the portable-artifacts plugin, falls back to Markdown in the PR body. |
 | `/cleanup-branches` | command | Delete branches whose pull request GitHub shows as merged, with the proof printed; list every other branch and never touch it. |
 | `/contribute-skill` | command | Scaffold a new skill into a plugin and open the PR (`--plugin` picks the destination). |
 | `image-parser` | agent | Vision subagent: OCR, screenshot comparison, "is the title cut off?" checks. |
 | `web-researcher` | agent | Docs/API lookup subagent: tight synthesis with sources, not raw page dumps. |
+| `implementer` | agent | Sonnet builder for one bounded task: writes the failing test first, commits only when the dispatch prompt allows it, and reports once. |
+| `reviewer` | agent | Opus reviewer for a diff or PR: reports every finding with confidence and severity, and never edits code. |
 | `shellcheck-on-edit` | hook | PostToolUse hook — lints any `.sh` file the agent edits. |
 | `skill-hint` | hook | PostToolUse and PostToolUseFailure hook — points the model at a lesson skill when its literal error text appears in a Bash result (three exact-string rows). |
 | `hook-merge-base-diff-command-regex-anchoring` | skill (mined) | Two-dot git diff against a moving ref leaks unrelated commits into a hook check; anchor command-matching regexes to statement position; fail-open sentinel writes. |

@@ -15,6 +15,11 @@ were removed, so the test-board entry is gone from this list. The
 `pa2` files named below moved with that plugin to
 [portable-artifacts](https://github.com/abhijitbansal/portable-artifacts/tree/main/docs/superpowers).
 
+**2026-12-24 (plan item 12):** decision D7 of the November plan (keep `branch-test-checklist` and
+`subagent-dispatch` user-level) is reversed: both ship in `core-workflow` 1.12.0, with the
+`implementer` and `reviewer` agents. `session-handoff` is held back: two reviews found
+high-severity problems in it, such as a cleanup that deletes other people's merged branches.
+
 ## Open: machine setup (plan item CAT-99, 2026-11-15)
 
 `setup/setup.sh` was fixed where the fix is mechanical: the self-marketplace

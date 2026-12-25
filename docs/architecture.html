@@ -98,7 +98,7 @@
 flowchart TD
   MP["marketplace.json<br/><small>.claude-plugin/</small>"]
   IOS["ios-dev<br/><small>59 skills · 6 cmds</small>"]
-  CW["core-workflow<br/><small>19 skills · 3 cmds · 2 agents · 2 hooks</small>"]
+  CW["core-workflow<br/><small>21 skills · 3 cmds · 4 agents · 2 hooks</small>"]
   PA["portable-artifacts<br/><small>own repo · git-subdir</small>"]
   SC["session-compass<br/><small>compass band · /compass pane</small>"]
   CCLK[("tools/cache-clock<br/><small>Copilot CLI extension</small>")]
@@ -143,7 +143,8 @@ flowchart TD
         <ul>
           <li><strong>learn-lesson</strong> — a lesson from the session becomes a skill and a PR</li>
           <li><strong>contribute</strong> — push changes back to this repo from anywhere</li>
-          <li><strong>agents</strong> — image-parser (vision), web-researcher (docs lookup)</li>
+          <li><strong>agents</strong> — image-parser (vision), web-researcher (docs lookup), implementer (builds), reviewer (reports)</li>
+          <li><strong>subagent-dispatch, branch-test-checklist</strong> — which model does what; what to test by hand</li>
           <li><strong>hook</strong> — shellcheck on every .sh Edit/Write</li>
         </ul>
       </div>
@@ -247,7 +248,7 @@ flowchart TD
     </div>
     <div class="foot-meta">
       <span class="lic">MIT licensed</span>
-      <span>3 plugins · 78 skills · 9 commands · 2 agents · 2 hooks · 1 Copilot extension</span>
+      <span>3 plugins · 80 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
       <span>Tested on macOS &amp; Ubuntu</span>
     </div>
   </div>
