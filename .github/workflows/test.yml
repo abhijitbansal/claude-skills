@@ -52,7 +52,7 @@ jobs:
 
       - name: shellcheck
         if: steps.scope.outputs.heavy != 'false'
-        run: shellcheck setup/*.sh plugins/ios-dev/skills/_lib/*.sh adapters/*.sh plugins/core-workflow/hooks/*.sh tools/cache-clock/install.sh scripts/check_trailers.sh scripts/site-preview.sh
+        run: shellcheck setup/*.sh plugins/ios-dev/skills/_lib/*.sh adapters/*.sh plugins/core-workflow/hooks/*.sh tools/cache-clock/install.sh scripts/check_trailers.sh scripts/site-preview.sh scripts/site-qa.sh
 
       - name: bats
         if: steps.scope.outputs.heavy != 'false'

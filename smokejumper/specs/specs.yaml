@@ -1,0 +1,162 @@
+# One entry per page of the public site, at the path pages.yml deploys it to.
+# Run them with scripts/site-qa.sh. A new page needs an entry here
+# (tests/pytest/test_site_specs.py checks). Every key:
+# https://github.com/abhijitbansal/smokejumper/blob/main/docs/specs.md
+
+index:
+  route: /
+  purpose: Introduce the plugins and give the install commands.
+  criticality: high
+  sources: [site/index.html, site/assets/**]
+  flows:
+    - id: theme-switch
+      steps: ['Click "Theme: auto. Press to change."']
+      expect: 'shows "theme: light"'
+    - id: open-catalog
+      steps: ['Click "Catalog"']
+      expect: goes to /catalog.html
+  status: approved
+
+catalog:
+  route: /catalog.html
+  purpose: List every skill, command, hook and agent, with search and type filters.
+  criticality: high
+  sources: [docs/catalog.html, site/assets/**]
+  flows:
+    - id: search-no-match
+      steps: ['Fill "Search the catalog" with "zzzz-nothing"']
+      expect: 'shows "No matches. Try a different search or filter."'
+    - id: search-and-filter
+      steps: ['Fill "Search the catalog" with "image-parser"', 'Click "Commands"']
+      expect: 'shows "0 results"'
+  status: approved
+
+architecture:
+  route: /architecture.html
+  purpose: Show how the plugins, installers and agents fit together.
+  sources: [docs/architecture.html, site/assets/**]
+  status: approved
+
+machine-setup:
+  route: /machine-setup.html
+  purpose: Runbook for copying a Claude Code setup to another machine.
+  sources: [docs/machine-setup.html, site/assets/**]
+  status: approved
+
+core-workflow:
+  route: /features/core-workflow.html
+  purpose: Guide to the core-workflow plugin.
+  sources: [docs/features/core-workflow.html, site/assets/**]
+  status: approved
+
+ios-dev:
+  route: /features/ios-dev.html
+  purpose: Guide to the ios-dev plugin.
+  sources: [docs/features/ios-dev.html, site/assets/**]
+  status: approved
+
+mods:
+  route: /features/mods.html
+  purpose: Guide to the session-compass mod.
+  sources: [docs/features/mods.html, site/assets/**]
+  status: approved
+
+cache-clock:
+  route: /features/cache-clock.html
+  purpose: Guide to Cache Clock for the Copilot CLI.
+  sources: [docs/features/cache-clock.html, site/assets/**]
+  status: approved
+
+cache-clock-how-it-works:
+  route: /features/showcase/cache-clock/how-it-works.html
+  purpose: Explain how Cache Clock works, with figures and a video.
+  sources: [docs/features/showcase/cache-clock/how-it-works.html]
+  status: approved
+
+cache-clock-architecture:
+  route: /features/showcase/cache-clock/diagram/cache-clock-architecture.html
+  purpose: Interactive architecture diagram of Cache Clock.
+  criticality: low
+  tags: [diagram]
+  sources: [docs/features/showcase/cache-clock/diagram/cache-clock-architecture.html]
+  status: approved
+
+cache-clock-flow:
+  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow.html
+  purpose: Interactive diagram of the cold-send guard.
+  criticality: low
+  tags: [diagram]
+  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow.html]
+  status: approved
+
+cache-clock-flow-clock:
+  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow-clock.html
+  purpose: Interactive diagram of the per-model clock.
+  criticality: low
+  tags: [diagram]
+  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow-clock.html]
+  status: approved
+
+cache-clock-flow-report:
+  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow-report.html
+  purpose: Interactive diagram of the report and keep-warm flow.
+  criticality: low
+  tags: [diagram]
+  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow-report.html]
+  status: approved
+
+cache-clock-install:
+  route: /features/showcase/cache-clock/diagram-install/cache-clock-install.html
+  purpose: Interactive diagram of the Cache Clock install.
+  criticality: low
+  tags: [diagram]
+  sources: [docs/features/showcase/cache-clock/diagram-install/cache-clock-install.html]
+  status: approved
+
+retired-linear-pm:
+  route: /features/linear-pm.html
+  purpose: Tell visitors with an old link that linear-pm was retired.
+  criticality: low
+  tags: [retired]
+  sources: [docs/features/linear-pm.html, site/assets/**]
+  flows:
+    - id: back-to-plugins
+      steps: ['Click "See the current plugins →"']
+      expect: goes to /index.html
+  status: approved
+
+retired-prompt-craft:
+  route: /features/prompt-craft.html
+  purpose: Tell visitors with an old link that prompt-craft was retired.
+  criticality: low
+  tags: [retired]
+  sources: [docs/features/prompt-craft.html, site/assets/**]
+  flows:
+    - id: back-to-plugins
+      steps: ['Click "See the current plugins →"']
+      expect: goes to /index.html
+  status: approved
+
+retired-second-wind:
+  route: /features/second-wind.html
+  purpose: Tell visitors with an old link that the second-wind plugin was retired.
+  criticality: low
+  tags: [retired]
+  sources: [docs/features/second-wind.html, site/assets/**]
+  flows:
+    - id: back-to-plugins
+      steps: ['Click "See the current plugins →"']
+      expect: goes to /index.html
+  status: approved
+
+retired-second-wind-cli:
+  route: /second-wind/index.html
+  purpose: Tell visitors with an old link that the Second Wind CLI was retired.
+  criticality: low
+  tags: [retired]
+  sources: [docs/second-wind/index.html, site/assets/**]
+  flows:
+    - id: back-to-plugins
+      steps: ['Click "See the current plugins →"']
+      expect: goes to /index.html
+  status: approved
