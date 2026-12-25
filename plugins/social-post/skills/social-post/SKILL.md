@@ -44,7 +44,7 @@ Give the user one step at a time. Each command needs their own terminal.
 
 1. **Mac:** `setup` builds the Touch ID helper. It needs the Xcode command line tools.
 2. **X:** in the X developer console, make an app of type **Native App** with read and write access and the callback `http://127.0.0.1:8723/callback`. Buy prepaid credits and set a monthly spending limit. Then `signin x --client-id <Client ID>`.
-3. **LinkedIn:** at `https://www.linkedin.com/developers/apps`, make an app and add the products **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**. In the portal's OAuth token tool, make a token with `openid`, `profile` and `w_member_social`. Then `signin linkedin` and paste it. Repeat about every 60 days.
+3. **LinkedIn:** at `https://www.linkedin.com/developers/apps`, make an app and add the products **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**. In the portal's OAuth token tool, make a token with `openid`, `profile` and `w_member_social`. Then run `signin linkedin` right away and paste it: the 60 days are counted from then. Repeat about every 60 days.
 4. `check` signs in and uploads a plain square to each site and posts nothing. `check --video clip.mp4` also tries a video.
 5. `test` posts one line on each site and deletes it at once. X shows it publicly for some seconds and charges about $0.03; on LinkedIn only connections can see it.
 
@@ -57,6 +57,8 @@ LinkedIn's API terms forbid using the APIs "to automate posting". This tool post
 | "Sign in again: signin x" | X's renewal token works once and lasts about 6 months. Sign in again. |
 | "the Touch ID helper changed since setup" | Find out what changed it before running `setup` again. |
 | "the vault key opens without Touch ID" | Someone replaced the key. Remove both apps' access on the sites first, then ask for help. |
+| "LinkedIn sign-in failed (HTTP 401)" | The token ended or was removed. Make a new one and run `signin linkedin`. |
+| "holds a hidden character" | Something invisible was pasted in. Type that part again. Joiners outside emoji, as some scripts use, are refused too. |
 | LinkedIn HTTP 426 | LinkedIn retired the API version. Update `VERSION` in `linkedin_api.py`. |
 | X "duplicate content" | X refuses a text that was posted lately. Change it. |
 

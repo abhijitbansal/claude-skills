@@ -17,6 +17,10 @@ from socialpost.common import Refused
     ("🎬", 2),
     ("see https://example.com/a/very/long/path?with=query", 4 + 23),
     ("see example.com now", 4 + 23 + 4),
+    ("https://example.com.", 24),
+    ("(https://example.com/a)", 25),
+    ("https://example.com/" + "日" * 200, 23 + 400),
+    ("some.very.long.dotted.name.that.is.not.a.link", 45),
 ])
 def test_x_length_is_weighted(text, length):
     assert limits.x_length(text) == length
@@ -24,6 +28,7 @@ def test_x_length_is_weighted(text, length):
 
 @pytest.mark.parametrize("text, expected", [
     ("read https://example.com", True), ("read example.com", True), ("v1.2 is out", False), ("e.g. this", False), ("done.Next", True),
+    ("詳細はexample.com", True), ("münchen.de", True), ("пример.рф", True), ("3.14 and 2.5x", False),
 ])
 def test_x_link_detection_errs_towards_the_higher_price(text, expected):
     assert limits.x_has_link(text) is expected
@@ -38,14 +43,16 @@ def test_linkedin_reserved_characters_are_escaped(text, escaped):
     assert limits.linkedin_commentary(text) == escaped
 
 
-@pytest.mark.parametrize("bad", ["a\x1b[2Kb", "a\rb", "a\u202eb", "a\u2066b", "a\x07", "a\u200bb", ""])
+@pytest.mark.parametrize("bad", ["a\x1b[2Kb", "a\rb", "a\u202eb", "a\u2066b", "a\x07", "a\u200bb", "", "a\ufe01b", "a\U000e0101b", "a\u034fb", "a\u3164b",
+                                 "a\u2800b", "a\u200db", "a\ufe0fb", "1\ufe0f2", "❤\ufe0f\ufe0f"])
 def test_text_that_could_look_different_in_a_terminal_is_refused(bad):
     with pytest.raises(Refused):
         limits.check_text(bad)
 
 
 def test_ordinary_text_with_lines_and_joined_emoji_is_fine():
-    assert limits.check_text("one\ntwo 👩‍🚀 ❤️") == "one\ntwo 👩‍🚀 ❤️"
+    text = "one\ntwo 👩‍🚀 ❤️ 👩🏽‍💻 🏳️‍🌈 1️⃣ ‼️ ↔️ ™️ 日本 é"
+    assert limits.check_text(text) == text
 
 
 def test_media_is_judged_by_its_bytes(tmp_path):
@@ -57,6 +64,12 @@ def test_media_is_judged_by_its_bytes(tmp_path):
     for bad in (fake, tmp_path / "none.png", mp4(tmp_path / "s.mp4", seconds=2), mp4(tmp_path / "l.mp4", seconds=1201), mp4(tmp_path / "t.mp4", size=70_000)):
         with pytest.raises(Refused):
             media.inspect(bad)
+    whole = mp4(tmp_path / "w.mp4").read_bytes()
+    for cut in (30, 50):  # inside the moov box
+        broken = tmp_path / "cut.mp4"
+        broken.write_bytes(whole[:20] + (cut - 20).to_bytes(4, "big") + whole[24:cut] + (1).to_bytes(4, "big") + b"mdat" + bytes(90_000))
+        with pytest.raises(Refused):
+            media.inspect(broken)
     big = tmp_path / "big.png"
     big.write_bytes(png(tmp_path / "c.png").read_bytes() + bytes(5_000_001))
     with pytest.raises(Refused, match="5 MB"):

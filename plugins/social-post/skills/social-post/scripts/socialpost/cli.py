@@ -3,6 +3,7 @@
 import argparse
 import getpass
 import re
+import shlex
 import sys
 import time
 import webbrowser
@@ -26,6 +27,9 @@ class Env:
         self.home, self.vault, self.posts = home, vault or Vault(home), home / "posts"
         self.x_base, self.linkedin_base, self.sleep = x_base, linkedin_base, sleep
         self.browser, self.port, self.ask_secret = webbrowser.open, signin.PORT, getpass.getpass
+
+
+COMMAND = f"python3 {shlex.quote(str(Path(__file__).resolve().parents[1] / 'social_post.py'))}"
 
 
 def is_terminal():
@@ -107,7 +111,7 @@ def _report(draft, sites, say):
         say(f"{NAMES[site]}: {now.get('error', 'not sent')}")
         if now["state"] == "unknown":
             say(f"  Look at your {NAMES[site]} profile, then run one of:\n"
-                f"    resolve {draft.id} {site} --posted <address>\n    resolve {draft.id} {site} --not-posted")
+                f"    {COMMAND} resolve {draft.id} {site} --posted <address>\n    {COMMAND} resolve {draft.id} {site} --not-posted")
     return all(draft.state(s)["state"] == "posted" for s in sites)
 
 
@@ -124,7 +128,7 @@ def _draft(env, args, say):
     draft = drafts.create(**texts, images=list(zip(args.image, args.alt)), video=args.video, link=args.link,
                           link_title=args.link_title, ai_media=args.ai_media, root=env.posts)
     say(drafts.preview(draft))
-    say(f"\nSaved as {draft.id}. Nothing was sent. The owner sends it with: send {draft.id}")
+    say(f"\nSaved as {draft.id}. Nothing was sent. The owner sends it with:\n    {COMMAND} send {draft.id}")
     return True
 
 
@@ -156,7 +160,7 @@ def _signin(env, args, say):
     else:
         if args.client_id:
             raise Refused("--client-id is only for X")
-        login, who = signin.linkedin(env.ask_secret("LinkedIn token (hidden while you paste): "), base=env.linkedin_base)
+        login, who = signin.linkedin(env.ask_secret("LinkedIn token, made just now (hidden while you paste): "), base=env.linkedin_base)
     env.vault.put(f"{args.site}-login", login)
     say(f"{NAMES[args.site]}: signed in as {who['name']}")
     return True
@@ -184,8 +188,11 @@ def _test(env, args, say):
     sites = [args.only] if args.only else list(SITES)
     say("This posts one short test on each site and deletes it at once. X: public for some seconds, about $0.03.\n"
         "LinkedIn: your connections only, for some seconds. Touch ID starts it; cancel it to stop.")
+    texts = live.test_drafts(sites)
+    for site in sites:
+        say(f"  {NAMES[site]}: {texts[site].text(site)}")
     clients = _clients(env, sites, "test", say, visibility="CONNECTIONS")
-    return live.test(clients, say) and len(clients) == len(sites)
+    return live.test(clients, texts, say) and len(clients) == len(sites)
 
 
 def _resolve(env, args, say):
@@ -196,7 +203,7 @@ def _resolve(env, args, say):
         if url.scheme != "https" or not args.posted.isprintable() or not any(host == h or host.endswith("." + h) for h in HOSTS[args.site]):
             raise Refused(f"that is not an address on {NAMES[args.site]}")
     send.resolve(draft, args.site, args.posted)
-    say("Noted." if args.posted else f"Noted. To send it: send {draft.id} --only {args.site}")
+    say("Noted." if args.posted else f"Noted. To send it:\n    {COMMAND} send {draft.id} --only {args.site}")
     return True
 
 

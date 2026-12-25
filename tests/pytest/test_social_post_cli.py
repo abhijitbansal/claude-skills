@@ -18,7 +18,7 @@ import pytest
 from social_post_fakes import SKILL, png
 from test_social_post_send import TOKEN, li_site, x_site  # noqa: F401  (fixtures)
 
-from socialpost import cli, drafts, signin
+from socialpost import cli, drafts, signin, x_api
 from socialpost.common import Refused
 from socialpost.vault import Vault
 
@@ -280,3 +280,69 @@ def test_it_starts_on_the_python_that_macos_ships():
 def test_drafts_live_under_the_given_home(world):
     world.draft()
     assert list((world.tmp / "home/posts").iterdir()) and drafts.POSTS.parent.name == "social-post"
+
+
+def test_the_test_text_is_shown_before_the_tap(world):
+    world.vault.refuse = True
+    assert world.run("test") == 1
+    assert world.out.count("Testing a posting tool") == 2
+
+
+def test_test_warns_when_neither_the_answer_nor_the_lookup_came(world):
+    world.x.routes["POST", "/2/tweets"] = lambda r: (world.x.create(r), None)[1]
+    world.x.routes["GET", "/2/users/7/tweets"] = lambda r: (429, {}, {})
+    assert world.run("test") == 1
+    assert "X: the test post may be up" in world.out and "by hand" in world.out
+    assert world.li.calls("DELETE", "/rest/posts/")
+
+
+def test_an_interrupted_test_warns_too(world, monkeypatch):
+    def stop(self, *a):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(x_api.X, "create", stop)
+    assert world.run("test") == 1
+    assert "X: the test post may be up" in world.out and "by hand" in world.out
+
+
+def test_an_idle_connection_does_not_block_the_x_sign_in(world):
+    import socket
+    world.x.routes["POST", "/2/oauth2/token"] = lambda r: (200, {}, {"access_token": TOKEN, "refresh_token": "R2", "expires_in": 7200})
+
+    def browser(url):
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        browser.idle = socket.create_connection(("127.0.0.1", urllib.parse.urlsplit(q["redirect_uri"]).port))
+        time.sleep(0.05)
+        threading.Thread(target=lambda: urllib.request.urlopen(f"{q['redirect_uri']}?code=C&state={q['state']}").read(), daemon=True).start()
+
+    start = time.monotonic()
+    assert signin.x("cid", base=world.x.base, browser=browser, port=0, wait=4)["refresh"] == "R2"
+    assert time.monotonic() - start < 3
+    browser.idle.close()
+
+
+def test_a_refresh_token_echoed_by_x_is_not_printed(world):
+    world.vault.boxes["x-login"]["expires"] = 0
+    world.x.routes["POST", "/2/oauth2/token"] = lambda r: (400, {}, {"error_description": "Value R1 was invalid"})
+    assert world.run("send", world.draft()) == 1  # `run` checks that R1 is not in the output
+
+
+def test_a_renewed_token_that_cannot_be_stored_asks_for_a_new_sign_in(world):
+    world.vault.boxes["x-login"]["expires"] = 0
+    world.x.routes["POST", "/2/oauth2/token"] = lambda r: (200, {}, {"access_token": TOKEN, "refresh_token": "R2", "expires_in": 7200})
+
+    def full(name, value):
+        raise Refused("disk full")
+
+    world.vault.put = full
+    assert world.run("send", world.draft("--link", "https://a.co/b", "--link-title", "T"), "--only", "x") == 1
+    assert "signin x" in world.out and not world.x.calls("POST", "/2/tweets")
+
+
+def test_printed_commands_can_be_run_as_they_are(world):
+    world.li.routes["POST", "/rest/posts"] = lambda r: None
+    draft_id = world.draft()
+    script = str(SKILL / "scripts/social_post.py")
+    assert f"python3 {script} send {draft_id}" in world.out
+    world.run("send", draft_id)
+    assert f"python3 {script} resolve {draft_id} linkedin --not-posted" in world.out

@@ -4,12 +4,14 @@ import html
 import re
 import secrets
 import time
+from datetime import datetime, timezone
 
 from .http import NoAnswer, Rejected, parsed, request
 
 BASE = "https://api.x.com"
 CHUNK = 4 * 1024 * 1024
 MAX_WAIT = 20 * 60
+CLOCK_SLACK = 120
 
 
 class X:
@@ -59,7 +61,7 @@ class X:
             body["media"] = {"media_ids": uploaded}
         if draft.ai_media:
             body["made_with_ai"] = True
-        answer = self._call("POST", "/2/tweets", "post", as_json=body, headers={"Idempotency-Key": f"social-post-{draft.id}"})
+        answer = self._call("POST", "/2/tweets", "post", as_json=body)
         return self._posted(str(parsed(answer, "X post", "data", "id")))
 
     def _posted(self, post_id):
@@ -67,11 +69,13 @@ class X:
             raise NoAnswer("X post: the site's answer named no post")
         return {"id": post_id, "url": f"https://x.com/{self.me()['name']}/status/{post_id}"}
 
-    def find(self, draft):
-        """The post with this text among the account's latest, or None."""
+    def find(self, draft, since):
+        """The post with this text among the account's latest, made after `since`, or None."""
         self._sleep(5)
-        path = f"/2/users/{self.me()['id']}/tweets?max_results=5&tweet.fields=entities"
+        path = f"/2/users/{self.me()['id']}/tweets?max_results=5&tweet.fields=entities,created_at"
         for post in parsed(self._call("GET", path, "lookup"), "X lookup").get("data") or []:
+            if _seconds(post.get("created_at")) < since - CLOCK_SLACK:
+                continue
             text = post["text"]
             for url in (post.get("entities") or {}).get("urls") or []:
                 text = text.replace(url["url"], url.get("expanded_url") or "")
@@ -82,6 +86,14 @@ class X:
     def delete(self, post_id):
         if parsed(self._call("DELETE", f"/2/tweets/{post_id}", "delete"), "X delete", "data", "deleted") is not True:
             raise NoAnswer("X did not confirm the delete")
+
+
+def _seconds(created_at):
+    """The time of a post, or 0 when X did not say, so that it is not taken for the new one."""
+    try:
+        return datetime.strptime(created_at[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return 0
 
 
 def _same(posted, wanted):

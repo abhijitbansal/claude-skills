@@ -1,6 +1,7 @@
 """social-post: the two sites' calls and the rules for sending, against local stand-ins."""
 
 import json
+import time
 import urllib.parse
 
 import pytest
@@ -15,6 +16,10 @@ from socialpost.x_api import X
 TOKEN = "TOKEN-SECRET-1"
 
 
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+
+
 @pytest.fixture
 def x_site():
     site = FakeSite()
@@ -22,7 +27,7 @@ def x_site():
 
     def create(req):
         body = json.loads(req["body"])
-        site.posts.insert(0, {"id": str(100 + len(site.posts)), "text": body["text"]})
+        site.posts.insert(0, {"id": str(100 + len(site.posts)), "text": body["text"], "created_at": now()})
         return 201, {}, {"data": site.posts[0]}
 
     site.create = create
@@ -164,7 +169,7 @@ def test_x_a_lost_answer_is_looked_up_never_sent_again(tmp_path, x_site, li_site
 
 def test_x_the_lookup_reads_through_shortened_links(tmp_path, x_site, li_site):
     def lost(req):
-        x_site.posts.insert(0, {"id": "9", "text": "On X &amp; on\n\nhttps://t.co/zz", "entities": {"urls": [{"url": "https://t.co/zz", "expanded_url": "https://youtu.be/a"}]}})
+        x_site.posts.insert(0, {"id": "9", "created_at": now(), "text": "On X &amp; on\n\nhttps://t.co/zz", "entities": {"urls": [{"url": "https://t.co/zz", "expanded_url": "https://youtu.be/a"}]}})
         return None
 
     x_site.routes["POST", "/2/tweets"] = lost
@@ -264,3 +269,39 @@ def test_a_draft_edited_after_it_was_shown_is_not_sent(tmp_path, x_site, li_site
     with pytest.raises(Refused, match="changed"):
         send.send(shown, clients(x_site, li_site))
     assert not x_site.requests and not li_site.requests
+
+
+def test_an_older_post_with_the_same_text_is_not_taken_for_this_one(tmp_path, x_site, li_site):
+    x_site.posts.insert(0, {"id": "3", "text": "On X", "created_at": "2026-01-02T03:04:05.000Z"})
+    x_site.routes["POST", "/2/tweets"] = lambda r: (503, {}, {})
+    assert send.send(draft(tmp_path, linkedin=None), clients(x_site, li_site))["x"]["state"] == "unknown"
+
+
+@pytest.mark.parametrize("path, answer", [
+    ("/2/users/me", (200, {}, {"data": None})),
+    ("/2/users/me", (500, {"Content-Length": "999"}, b"{")),
+    ("/2/media/upload/55/finalize", (200, {}, {"data": {"processing_info": {"state": "pending", "check_after_secs": "soon"}}})),
+    ("/2/tweets", (200, {}, {"data": ["odd"]})),
+])
+def test_an_odd_answer_from_one_site_never_stops_the_other(tmp_path, x_site, li_site, path, answer):
+    for method in ("GET", "POST"):
+        if (method, path) in x_site.routes:
+            x_site.routes[method, path] = lambda r: answer
+    d = draft(tmp_path / "s", images=[(png(tmp_path / "a.png"), "A")])
+    result = send.send(d, clients(x_site, li_site))
+    assert result["linkedin"]["state"] == "posted"
+    assert result["x"]["state"] == ("unknown" if path == "/2/tweets" else "ready") and result["x"]["error"]
+
+
+def test_a_reason_from_linkedin_cannot_steer_the_terminal(tmp_path, x_site, li_site):
+    li_site.routes["GET", "/rest/videos/"] = lambda r: (200, {}, {"status": "PROCESSING_FAILED", "processingFailureReason": "a\x1b[2Jb"})
+    d = draft(tmp_path / "s", x=None, video=mp4(tmp_path / "v.mp4"))
+    assert "\x1b" not in send.send(d, clients(x_site, li_site))["linkedin"]["error"]
+
+
+def test_resolving_clears_the_old_warning(tmp_path, x_site, li_site):
+    li_site.routes["POST", "/rest/posts"] = lambda r: None
+    d = draft(tmp_path, x=None)
+    send.send(d, clients(x_site, li_site))
+    send.resolve(d, "linkedin", posted=None)
+    assert "error" not in reload(d, tmp_path).state("linkedin")

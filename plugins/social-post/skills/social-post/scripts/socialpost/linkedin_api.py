@@ -67,7 +67,7 @@ class LinkedIn:
             if status == "AVAILABLE":
                 return
             if status == "PROCESSING_FAILED":
-                raise Rejected(f"LinkedIn could not process the video ({parsed(body, 'LinkedIn video check').get('processingFailureReason', 'no reason given')})", 0)
+                raise Rejected(f"LinkedIn could not process the video ({printable(parsed(body, 'LinkedIn video check').get('processingFailureReason', 'no reason given'))})", 0)
             self._sleep(POLL)
         raise NoAnswer("LinkedIn is still processing the video; run the same command again later")
 
@@ -89,7 +89,7 @@ class LinkedIn:
             raise NoAnswer("LinkedIn post: the site's answer named no post")
         return {"id": urn, "url": f"https://www.linkedin.com/feed/update/{urn}"}
 
-    def find(self, draft):
+    def find(self, draft, since):
         return None  # LinkedIn does not let this app list posts
 
     def delete(self, urn):

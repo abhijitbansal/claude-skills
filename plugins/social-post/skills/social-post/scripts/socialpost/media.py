@@ -52,7 +52,10 @@ def inspect(path):
         if head[4:8] != b"ftyp":
             raise Refused(f"{path} is not a PNG, JPEG or MP4")
         f.seek(0)
-        seconds = _seconds(f, size)
+        try:
+            seconds = _seconds(f, size)
+        except (struct.error, IndexError) as err:
+            raise Refused(f"{path} is damaged or cut short") from err
     if not MIN_VIDEO <= size <= MAX_VIDEO:
         raise Refused(f"{path} must be between 75 KB and 500 MB")
     if seconds is None or not MIN_SECONDS <= seconds <= MAX_SECONDS:

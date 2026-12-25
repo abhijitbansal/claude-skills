@@ -1,16 +1,14 @@
 """Two checks against the real sites: `check` posts nothing; `test` posts and deletes at once."""
 
-import hashlib
 import secrets
 import struct
+import time
 import zlib
 from types import SimpleNamespace
 
 from . import media
 from .common import NAMES, Refused
-from .http import NoAnswer, Rejected
-
-ERRORS = (NoAnswer, Rejected, Refused)
+from .http import Rejected, told
 
 
 def picture(size=400):
@@ -40,39 +38,52 @@ def check(clients, video, say):
             for item in items:
                 client.upload(item)
                 say(f"{NAMES[site]}: {item.kind} uploaded, nothing posted")
-        except ERRORS as err:
+        except Exception as err:  # one site's trouble must not hide the other's result
             ok = False
-            say(f"{NAMES[site]}: {err}")
+            say(f"{NAMES[site]}: {told(err)}")
     return ok
 
 
-def _test_draft(site):
-    tag = secrets.token_hex(3)
-    text = f"Testing a posting tool, this goes away in a moment ({tag})."
-    return SimpleNamespace(id=f"test-{hashlib.sha256(tag.encode()).hexdigest()[:12]}", text=lambda _: text, media=[], link=None, link_title=None, ai_media=False)
+def test_drafts(sites):
+    """One line per site, different each time, so that X does not refuse it as a duplicate."""
+    out = {}
+    for site in sites:
+        text = f"Testing a posting tool, this goes away in a moment ({secrets.token_hex(3)})."
+        out[site] = SimpleNamespace(text=lambda _, text=text: text, media=[], link=None, link_title=None, ai_media=False)
+    return out
 
 
-def test(clients, say):
+def _post_and_delete(site, client, draft, say):
+    """True when the post is confirmed gone. From the create call until then, every way out says that it may still be up."""
+    client.me()
+    started, gone, where = int(time.time()), False, f'"{draft.text(site)}"'
+    try:
+        try:
+            post = client.create(draft, [])
+        except Rejected:
+            gone = True  # a clear no: there is nothing to delete
+            raise
+        except Exception as err:
+            say(f"{NAMES[site]}: {told(err)}")
+            post = client.find(draft, started)
+        if post:
+            where = post["url"]
+            say(f"{NAMES[site]}: posted {where}")
+            client.delete(post["id"])
+            gone = True
+            say(f"{NAMES[site]}: deleted")
+        return gone
+    finally:
+        if not gone:
+            say(f"{NAMES[site]}: the test post may be up. Look at your profile and delete it by hand: {where}")
+
+
+def test(clients, drafts, say):
     ok = True
     for site, client in clients.items():
-        name, draft, post = NAMES[site], _test_draft(site), None
         try:
-            client.me()
-            try:
-                post = client.create(draft, [])
-            except NoAnswer as err:
-                say(f"{name}: {err}")
-                post = client.find(draft)
-                if post is None:
-                    ok = False
-                    say(f"{name}: the test post may be there. Look, and delete it by hand: \"{draft.text(site)}\"")
-                    continue
-            say(f"{name}: posted {post['url']}")
-            client.delete(post["id"])
-            say(f"{name}: deleted")
-        except ERRORS as err:
+            ok = _post_and_delete(site, client, drafts[site], say) and ok
+        except Exception as err:
             ok = False
-            say(f"{name}: {err}")
-            if post:
-                say(f"{name}: the test post is still up. Delete it by hand: {post['url']}")
+            say(f"{NAMES[site]}: {told(err)}")
     return ok

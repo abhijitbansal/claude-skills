@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from .common import first_line
+from .common import Refused, first_line
 
 TIMEOUT = 60
 
@@ -40,17 +40,19 @@ def on_site(url, base):
     return b.scheme == "https" == a.scheme and (a.hostname or "").endswith("." + domain) and a.port in (None, 443)
 
 
-def _reason(body, token):
+def _reason(body, hidden):
     try:
         data = json.loads(body)
         text = next((data[k] for k in ("detail", "message", "error_description", "error", "title") if isinstance(data.get(k), str)), "")
     except (ValueError, AttributeError):
         text = ""
-    return first_line(text.replace(token, "[token]") if token else text)
+    for secret in hidden:
+        text = text.replace(secret, "[hidden]")
+    return first_line(text)
 
 
-def request(method, url, *, base, what, token=None, headers=None, data=None, as_json=None):
-    """Returns (headers, body). `what` names the step in an error; the token and the request are never in one."""
+def request(method, url, *, base, what, token=None, headers=None, data=None, as_json=None, hidden=()):
+    """Returns (headers, body). `what` names the step in an error; the token and the values in `hidden` are never in one."""
     if not on_site(url, base):
         raise Rejected(f"{what}: the site named an address that is not its own; nothing was sent there", 0)
     head = dict(headers or {})
@@ -64,7 +66,11 @@ def request(method, url, *, base, what, token=None, headers=None, data=None, as_
             return res.headers, res.read()
     except urllib.error.HTTPError as err:
         with err:
-            reason = _reason(err.read(100_000), token)
+            try:
+                body = err.read(100_000)
+            except (OSError, http.client.HTTPException):
+                body = b""  # the status alone decides; the reason is only for the person
+            reason = _reason(body, [s for s in (token, *hidden) if s])
         message = f"{what} failed (HTTP {err.code})" + (f": {reason}" if reason else "")
         if 400 <= err.code < 500 and err.code != 408:
             raise Rejected(message, err.code) from None
@@ -82,3 +88,8 @@ def parsed(body, what, *path):
         return value
     except (ValueError, KeyError, TypeError, IndexError):
         raise NoAnswer(f"{what}: the site's answer could not be read") from None
+
+
+def told(err):
+    """What to tell the person about any failure of a site's step. An unforeseen one is named only by its type."""
+    return str(err) if isinstance(err, (NoAnswer, Rejected, Refused)) else f"the site gave an answer this tool does not understand ({type(err).__name__})"
