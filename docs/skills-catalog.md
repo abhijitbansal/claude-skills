@@ -90,6 +90,7 @@ The everyday glue, useful in any repo.
 | `github-repo-go-public-preflight-scan` | skill | Scan working tree AND full git history for secrets before flipping a GitHub repo private → public. |
 | `github-solo-branch-protection-codeowners` | skill | Branch protection on a solo-owner repo: others' PRs need approval, owner can still self-merge. |
 | `repo-bootstrap` | skill | Set up a new or newly-opened GitHub repo in one idempotent pass: preflight, branch protection and CODEOWNERS (delegated), Claude PR review check, README skeleton, AGENTS.md and CLAUDE.md, go-public scan. Every outward action (remote settings, push, PR) is listed and confirmed in one question. |
+| `speeding-up-tests-and-ci` | skill | Find what makes a test suite or CI slow or red by chance, fix that first, and keep every check that catches something. Reads the history of a GitHub Actions workflow. |
 | `subagent-dispatch` | skill | Pick the model tier and effort before dispatching a subagent, and word the prompt: commit authorization, command limits, report-only reviewers, report delivery, parallel writers, cleanup. |
 | `branch-test-checklist` | skill | At the end of a branch, build an interactive HTML checklist of what a human must still test by hand; needs the portable-artifacts plugin, falls back to Markdown in the PR body. |
 | `/cleanup-branches` | command | Delete branches whose pull request GitHub shows as merged, with the proof printed; list every other branch and never touch it. |
