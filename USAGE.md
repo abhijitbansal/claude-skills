@@ -37,13 +37,30 @@ End state: Claude Code installed and updated, the manifest's marketplaces regist
 
 Whether the self marketplace is a folder or a GitHub source and the site wording are open owner decisions: see [`docs/decisions-pending.md`](docs/decisions-pending.md).
 
+### What each step does
+
+The steps run in this order. One failing does not stop the rest; the summary reports it.
+
+- **`preflight`**: puts `~/.local/bin` on PATH, checks for Python 3.11 or later, installs missing tools.
+- **`claude`**: installs or updates the Claude Code CLI.
+- **`marketplaces`, `plugins`, `skills`**: install or update what `claude-setup.toml` lists. Installed npx skills update only when their skills.sh audits are clean.
+- **`skills_schedule`** (macOS): with `skills_weekly_update = true` under `[schedule]`, loads a launchd job that updates those skills on Sundays at 10:00. It holds flagged ones until you accept them in `~/.config/claude-skills/accepted-skill-audits.txt`, and logs to `~/Library/Logs/claude-skills/skills-update.log`. Set it to `false` to remove the job.
+- **`dotfiles`**: copies the settings template (your old file is backed up), and `CLAUDE.md` only when there is none.
+- **`guidelines`**: adds missing guideline sections to `CLAUDE.md`.
+- **`local_plugins`**: adds this repo as a marketplace and installs its plugins.
+- **`symlinks`**: removes old links and adds `claude-skills-contribute`.
+
+`claude-setup.toml` has one list each for `[[marketplaces]]`, `[[plugins]]` and `[[skills]]`, plus `[schedule]`, `[dotfiles]` and `[meta]`.
+
+`capture.sh` goes the other way. It reads `~/.claude/settings.json` (allowlisted keys only), `known_marketplaces.json` and `installed_plugins.json` in `~/.claude/plugins/`, and `~/.agents/.skill-lock.json`, and keeps the comments in the TOML.
+
 ### Flags
 
 | Flag | Effect |
 |---|---|
 | `--dry-run` | Print what would change. No mutations and no backups. |
 | `--verbose` | `set -x` — every shell command logged. |
-| `--only <step>` | Run just one step. Steps: `preflight claude marketplaces plugins skills dotfiles guidelines local_plugins symlinks summary`. |
+| `--only <step>` | Run just one step. Steps: `preflight claude marketplaces plugins skills skills_schedule dotfiles guidelines local_plugins symlinks summary`. |
 | `--skip-<step>` | Skip a single step. Repeatable. |
 | `--merge-claude-md <path>` | In the `guidelines` step, also merge the behavioral guidelines into `<path>` (any machine or repo's `CLAUDE.md`). |
 
@@ -90,7 +107,7 @@ bash setup/capture.sh && git diff    # the same capture, in the current checkout
 claude-skills-contribute --skill <skill-name> --plugin <plugin> --message "add <skill-name> skill"
 ```
 
-This branches off `main`, scaffolds `plugins/<plugin>/skills/<skill-name>/SKILL.md` from the template (`--plugin` defaults to `core-workflow`), runs the tests, commits, pushes and opens a PR via `gh`. It needs `bats` and `uv` and fails before branching when either is missing. It refuses on a dirty working tree or an unauthenticated `gh`. A new skill also needs the count sweep and a catalog row in the same commit: `python3 scripts/sweep_counts.py --write`.
+This branches off `main`, scaffolds `plugins/<plugin>/skills/<skill-name>/SKILL.md` from the template (`--plugin` defaults to `core-workflow`), runs the tests, commits, pushes and opens a PR via `gh`. It needs `bats` and `uv` and fails before branching when either is missing. It refuses on a dirty working tree or an unauthenticated `gh`. A new skill also needs a row in `docs/skills-catalog.md` and `python3 scripts/build_catalog.py --write` in the same commit.
 
 ### Useful flags
 
@@ -127,7 +144,7 @@ uv tool run pytest tests/pytest/ -q       # TOML round-trip, counts, frontmatter
 shellcheck setup/*.sh adapters/*.sh
 ```
 
-`python3 scripts/sweep_counts.py --check` finds stale counts in the docs and site; `--write` fixes them. CI runs the suites, the sweep, manifest validation, `shellcheck`, the commit-trailer check and the plugin-version guard on every PR — `.github/workflows/test.yml`, macOS and Ubuntu. The `session-compass` TypeScript tests are not in CI; their local gate is in [`AGENTS.md`](AGENTS.md).
+`python3 scripts/build_catalog.py --check` finds a stale site catalog; `--write` rebuilds it from `docs/skills-catalog.md`. CI runs the suites, the catalog check, manifest validation, `shellcheck`, the commit-trailer check and the plugin-version guard on every PR — `.github/workflows/test.yml`, macOS and Ubuntu. The `session-compass` TypeScript tests are not in CI; their local gate is in [`AGENTS.md`](AGENTS.md).
 
 ## Architecture
 
@@ -175,7 +192,7 @@ The templated `ios-dev` skills (`release`, `ios-build`, `app-preview`) source `p
 - **No version pinning for plugins.** `claude plugin install` has no version flag, so any pin in the TOML is surfaced as a warning and the latest is installed.
 - **The guidelines merge is additive only.** It appends `##` sections that are missing; it never edits or removes a section already present, so a drifted section must be reconciled by hand.
 - **Cache Clock is tested on Copilot CLI 1.0.95 and VS Code's Copilot agent host (runtime 1.0.92-4.unstable).** It reads Copilot's `assistant.usage` events, so a change to that payload could need an update. VS Code loads it only from a per-repo install (`install.sh --project`, into `.github/extensions`) and only with the experimental setting `"chat.canvases.enabled": true`, does not list `/cache-clock` in its `/` menu, and shows its heads-up only in VS Code's log — see the [Cache Clock guide](docs/features/cache-clock.html).
-- **GitHub Pages is gated.** The public site deploys only when the repo is public, Pages source is set to GitHub Actions, and a release is published — see the [machine-setup runbook](docs/machine-setup.html).
+- **GitHub Pages is gated.** The public site deploys only when the repo is public, Pages source is set to GitHub Actions, and a change to `site/` or `docs/` lands on `main` (or a release is published).
 
 ## Troubleshooting
 

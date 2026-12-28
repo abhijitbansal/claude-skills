@@ -11,8 +11,7 @@ rewrites the whole conversation at the write price. Cache Clock shows that clock
 that price, and by default asks before a costly cold send goes out.
 
 See it first: the [guide](../../docs/features/cache-clock.html), the
-[visual explainer](../../docs/features/showcase/cache-clock/how-it-works.html), the
-[architecture diagram](../../docs/features/showcase/cache-clock/diagram/cache-clock-architecture.html)
+[visual explainer](../../docs/features/showcase/cache-clock/how-it-works.html)
 and a [17-second video](../../docs/features/showcase/cache-clock/video.mp4).
 
 ## Install

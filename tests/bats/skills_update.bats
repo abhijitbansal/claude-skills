@@ -405,7 +405,7 @@ calls() { cat "${MOCK_CALL_LOG}"; }
   ! grep -q "^launchctl" "${MOCK_CALL_LOG}"
 }
 
-@test "every setup step is documented: README and architecture pages" {
+@test "every setup step is documented: README and architecture notes" {
   steps="$(sed -n 's/^ALL_STEPS=(\(.*\))$/\1/p' "${SETUP}")"
   # shellcheck disable=SC2086
   set -- ${steps}
@@ -413,9 +413,6 @@ calls() { cat "${MOCK_CALL_LOG}"; }
   grep -qF 'Steps: `preflight claude marketplaces plugins skills skills_schedule dotfiles guidelines local_plugins symlinks`.' "${CLAUDE_SKILLS_HOME}/README.md"
   grep -q "ten idempotent steps" "${CLAUDE_SKILLS_HOME}/docs/architecture.md"
   grep -q "skills → skills_schedule → dotfiles → guidelines → local_plugins" "${CLAUDE_SKILLS_HOME}/docs/architecture.md"
-  grep -q "ten idempotent steps" "${CLAUDE_SKILLS_HOME}/docs/architecture.html"
-  grep -q ">skills_schedule<" "${CLAUDE_SKILLS_HOME}/docs/architecture.html"
-  grep -q ">guidelines<" "${CLAUDE_SKILLS_HOME}/docs/architecture.html"
 }
 
 # --- the job body: setup/skills-update.sh ---------------------------------

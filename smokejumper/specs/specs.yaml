@@ -9,9 +9,6 @@ index:
   criticality: high
   sources: [site/index.html, site/assets/**]
   flows:
-    - id: theme-switch
-      steps: ['Click "Theme: auto. Press to change."']
-      expect: 'shows "theme: light"'
     - id: open-catalog
       steps: ['Click "Catalog"']
       expect: goes to /catalog.html
@@ -25,22 +22,10 @@ catalog:
   flows:
     - id: search-no-match
       steps: ['Fill "Search the catalog" with "zzzz-nothing"']
-      expect: 'shows "No matches. Try a different search or filter."'
+      expect: 'shows "No matches. Try another word or filter."'
     - id: search-and-filter
       steps: ['Fill "Search the catalog" with "image-parser"', 'Click "Commands"']
-      expect: 'shows "No matches. Try a different search or filter."'
-  status: approved
-
-architecture:
-  route: /architecture.html
-  purpose: Show how the plugins, installers and agents fit together.
-  sources: [docs/architecture.html, site/assets/**]
-  status: approved
-
-machine-setup:
-  route: /machine-setup.html
-  purpose: Runbook for copying a Claude Code setup to another machine.
-  sources: [docs/machine-setup.html, site/assets/**]
+      expect: 'shows "No matches. Try another word or filter."'
   status: approved
 
 core-workflow:
@@ -55,10 +40,16 @@ ios-dev:
   sources: [docs/features/ios-dev.html, site/assets/**]
   status: approved
 
-mods:
-  route: /features/mods.html
+session-compass:
+  route: /features/session-compass.html
   purpose: Guide to the session-compass mod.
-  sources: [docs/features/mods.html, site/assets/**]
+  sources: [docs/features/session-compass.html, site/assets/**]
+  status: approved
+
+social-post:
+  route: /features/social-post.html
+  purpose: Guide to the social-post plugin.
+  sources: [docs/features/social-post.html, site/assets/**]
   status: approved
 
 cache-clock:
@@ -71,46 +62,6 @@ cache-clock-how-it-works:
   route: /features/showcase/cache-clock/how-it-works.html
   purpose: Explain how Cache Clock works, with figures and a video.
   sources: [docs/features/showcase/cache-clock/how-it-works.html]
-  status: approved
-
-cache-clock-architecture:
-  route: /features/showcase/cache-clock/diagram/cache-clock-architecture.html
-  purpose: Interactive architecture diagram of Cache Clock.
-  criticality: low
-  tags: [diagram]
-  sources: [docs/features/showcase/cache-clock/diagram/cache-clock-architecture.html]
-  status: approved
-
-cache-clock-flow:
-  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow.html
-  purpose: Interactive diagram of the cold-send guard.
-  criticality: low
-  tags: [diagram]
-  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow.html]
-  status: approved
-
-cache-clock-flow-clock:
-  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow-clock.html
-  purpose: Interactive diagram of the per-model clock.
-  criticality: low
-  tags: [diagram]
-  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow-clock.html]
-  status: approved
-
-cache-clock-flow-report:
-  route: /features/showcase/cache-clock/diagram-flow/cache-clock-flow-report.html
-  purpose: Interactive diagram of the report and keep-warm flow.
-  criticality: low
-  tags: [diagram]
-  sources: [docs/features/showcase/cache-clock/diagram-flow/cache-clock-flow-report.html]
-  status: approved
-
-cache-clock-install:
-  route: /features/showcase/cache-clock/diagram-install/cache-clock-install.html
-  purpose: Interactive diagram of the Cache Clock install.
-  criticality: low
-  tags: [diagram]
-  sources: [docs/features/showcase/cache-clock/diagram-install/cache-clock-install.html]
   status: approved
 
 retired-linear-pm:

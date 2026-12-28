@@ -31,9 +31,12 @@ is named here on purpose).
   `docs/`/`site/`.
 - **Site** pages (`docs/`, `site/`) follow the per-line copy-button contract in
   `CLAUDE.md`: one button per command, no `#` comments in `data-copy`.
+  Three kinds of page: home (at most 250 words), one page per product (at most
+  500), and the catalog. Longer reference goes in the product's `README.md`. A
+  page that goes away leaves a redirect or a notice at its old address
+  (`tests/pytest/test_site_pages.py` checks both).
   `docs/features/portable-artifacts.html` is a redirect stub to that repo's
-  site and keeps `location.hash`; sibling feature pages link to
-  <https://abhijitbansal.github.io/portable-artifacts/>.
+  site and keeps `location.hash`.
 
 ---
 
@@ -45,26 +48,14 @@ execution); read it there if your tool does not load that file. Surgical
 changes cover skill prose too: don't reformat or "clean up" adjacent text while
 editing a skill for an unrelated reason.
 
-- **Inventory counts are cross-file invariants.** Adding or removing a skill
-  changes counts across docs and the site. Update them atomically with one
-  scripted sweep: `python3 scripts/sweep_counts.py --check` finds stale counts
-  and `--write` fixes them (CI runs the check via
-  `tests/pytest/test_sweep_counts.py`). Never hand-edit what the sweep covers.
-  It covers only the files and plugins listed in `SITES` in that script; add
-  entries there for a new plugin.
-  Still by hand:
-  - Skill rows in `docs/catalog.html` (the sweep only checks how many there
-    are) and its "N assets" total, in `docs/skills-catalog.md`, and in the
-    "What's inside" list of `docs/features/<plugin>.html`;
-  - plugin `README`s;
-  - a manual grep of the mods feature page and diagram nodes,
-    the mods index row, word forms ("five"/"5"), `data-to`/`data-target`
-    attributes, meta/OG descriptions (the plugin and skill counts in
-    `og:image:alt` are swept), other diagram node lists,
-    "each/every/deep-dive" prose, command/agent/hook counts, and plugin counts
-    outside the footers and headline strings;
-  - `site/og.png`: regenerate it from `site/og.html` only when a total shown
-    there changed.
+- **One list holds the inventory: `docs/skills-catalog.md`.** Adding, renaming or
+  removing a skill, command, agent or hook changes its row there, then
+  `python3 scripts/build_catalog.py --write` rebuilds `docs/catalog.html`. CI
+  fails when something ships without a row, a row has nothing behind it, or the
+  page is stale (`tests/pytest/test_build_catalog.py`). Never edit the generated
+  list in the page. State no counts of skills or plugins anywhere else. A new
+  plugin also needs a page in `docs/features/`, a row on `site/index.html` and a
+  `README.md`.
 
 ---
 

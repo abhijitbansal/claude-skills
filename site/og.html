@@ -2,49 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
-<!-- Source for og.png (1200×630 social card). Rendered to og.png with headless Chrome; not served directly. -->
+<title>claude-skills share image</title>
+<!-- Source of og.png: a 1200 x 630 screenshot of this page. Not deployed. -->
 <style>
-@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;src:url('assets/fonts/bricolage-grotesque-latin-variable.woff2') format('woff2');}
-@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:200 800;font-display:swap;src:url('assets/fonts/atkinson-hyperlegible-next-latin-variable.woff2') format('woff2');}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/jetbrains-mono-latin-variable.woff2') format('woff2');}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-weight:200 800;src:url('assets/fonts/atkinson-hyperlegible-next-latin-variable.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400 700;src:url('assets/fonts/jetbrains-mono-latin-variable.woff2') format('woff2')}
 *{margin:0;box-sizing:border-box}
-html,body{width:1200px;height:630px;overflow:hidden}
-body{
-  font-family:'Atkinson Hyperlegible Next',sans-serif;color:#14181e;background:#eef0f3;
-  padding:64px 72px 56px;display:flex;flex-direction:column;justify-content:space-between;
-  border:1px solid rgba(22,30,44,.14);
-}
-.top{display:flex;align-items:center;gap:16px}
-.mark{width:44px;height:44px;border-radius:11px;background:#8f5410;display:flex;align-items:center;justify-content:center}
-.mark span{width:18px;height:18px;border-radius:50%;background:#14181e;display:flex;align-items:center;justify-content:center}
-.mark span::after{content:"";width:8px;height:8px;border-radius:50%;background:#eef0f3}
-.brand{font-family:'JetBrains Mono';font-size:24px;font-weight:600;letter-spacing:-.01em}
-.kick{margin-left:auto;font-family:'JetBrains Mono';font-size:17px;color:#4c5562}
-h1{font-family:'Bricolage Grotesque';font-size:76px;font-weight:700;letter-spacing:-.035em;line-height:1;max-width:20ch}
-h1 .a{color:#8f5410}
-.lead{font-size:27px;color:#4c5562;max-width:960px;margin-top:26px;line-height:1.4}
-.lead b{color:#14181e;font-weight:600}
-.cmd{display:inline-flex;align-items:center;gap:18px;white-space:nowrap;font-family:'JetBrains Mono';font-size:19px;background:#f8f9fb;border:1px solid rgba(22,30,44,.24);border-radius:9px;padding:14px 20px}
-.cmd .k{color:#8f5410}
-.cmd .btn{font-size:15px;color:#4c5562;border:1px solid rgba(22,30,44,.24);border-radius:6px;padding:4px 10px}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.stats{font-family:'JetBrains Mono';font-size:16px;color:#4c5562;white-space:nowrap}
+body{width:1200px;height:630px;overflow:hidden;padding:72px 80px;display:flex;flex-direction:column;background:#0b5a3a;color:#fff;font-family:'Atkinson Hyperlegible Next',sans-serif}
+b{font-size:32px}
+h1{margin-top:auto;font-size:132px;font-weight:750;line-height:1.02;letter-spacing:-.035em}
+p{margin-top:48px;align-self:flex-start;padding:20px 28px;border-radius:12px;background:#084a2f;font:400 30px 'JetBrains Mono',monospace}
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="mark"><span></span></div>
-    <div class="brand">claude-skills</div>
-    <div class="kick">Claude Code plugin marketplace · MIT</div>
-  </div>
-  <div>
-    <h1>Plugins for Claude Code, <span class="a">mined from real sessions.</span></h1>
-    <div class="lead">An <b>iOS build-and-ship loop</b>, a <b>session compass</b> above the prompt, lessons that become <b>skills</b>, a <b>Copilot cache guard</b>. Also Codex, Copilot CLI and AGENTS.md.</div>
-  </div>
-  <div class="foot">
-    <div class="cmd"><span><span class="k">/plugin</span> marketplace add abhijitbansal/claude-skills</span><span class="btn">copy</span></div>
-    <div class="stats">4 plugins · 82 skills · 9 commands</div>
-  </div>
+<b>claude-skills</b>
+<h1>Plugins for<br>Claude Code</h1>
+<p>/plugin marketplace add abhijitbansal/claude-skills</p>
 </body>
 </html>

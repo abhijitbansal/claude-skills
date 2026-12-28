@@ -2,246 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>claude-skills — copy your setup machine → machine</title>
-<meta name="description" content="A runbook for rebuilding a full Claude Code environment on a new machine from one TOML manifest: capture.sh snapshots, setup.sh restores, and the changes round-trip back via contribute.sh.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%230a0e0c'/%3E%3Cpath%20d='M8%2011l5%205-5%205'%20fill='none'%20stroke='%2346c66a'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Crect%20x='16.5'%20y='20'%20width='8.5'%20height='2.6'%20rx='1.3'%20fill='%2346c66a'/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The machine setup guide has moved · claude-skills</title>
+<meta name="description" content="The machine setup guide has moved. This page takes you there.">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=https://github.com/abhijitbansal/claude-skills/blob/main/USAGE.md#bootstrap-a-fresh-machine">
+<link rel="canonical" href="https://github.com/abhijitbansal/claude-skills/blob/main/USAGE.md#bootstrap-a-fresh-machine">
 <link rel="icon" href="../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../site/apple-touch-icon.png">
-<meta name="theme-color" content="#8f5410">
-<!-- Open Graph / unfurl. Absolute URLs assume the default Pages URL; adjust if you set a custom domain. -->
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="claude-skills">
-<meta property="og:title" content="Copy your Claude Code setup, machine → machine">
-<meta property="og:description" content="A runbook for rebuilding a full Claude Code environment from one TOML: capture.sh snapshots, setup.sh restores, contribute.sh round-trips changes back.">
-<meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/machine-setup.html">
-<meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <link rel="stylesheet" href="../site/assets/site.css">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-<style>
-  /* page-specific: wide tables, step badges, source numbers, placeholder tint — all on shared tokens */
-  .code .a{color:var(--gold)}
-  .idem{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
-    color:var(--accent);background:var(--accent-dim);border-radius:4px;padding:2px 7px;font-weight:500;vertical-align:middle}
-  .idem.write{color:var(--gold);background:var(--gold-dim)}
-  .srcnum{font-family:var(--font-mono);color:var(--gold);font-weight:600;margin-right:4px}
-  .card h3{font-size:15px;margin:0 0 10px;color:var(--text)}
-  .card ul{margin:0;padding-left:18px;color:var(--text-dim);font-size:14px}
-  .card li{margin:5px 0}
-  .card li code{color:var(--accent);overflow-wrap:anywhere}
-  .tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
-  .tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
-  .tbl th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);font-weight:500}
-  .tbl td.k{font-family:var(--font-mono);color:var(--gold);white-space:nowrap}
-  .tbl tr:hover td{background:var(--surface2)}
-  .tbl td code,.tbl th code{font-family:var(--font-mono);font-size:12.5px;color:var(--accent)}
-</style>
 </head>
-<body class="accent-green">
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="site">
-  <div class="wrap">
-    <a class="brand" href="../site/index.html"><span class="dot"></span>claude-skills</a>
-    <div class="nav-links">
-      <a href="../site/index.html#plugins">Features</a>
-      <a href="catalog.html">Catalog</a>
-      <a href="architecture.html">Architecture</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: auto. Press to change.">theme: auto</button>
-      <a class="nav-cta" href="https://github.com/abhijitbansal/claude-skills">GitHub ↗</a>
-    </div>
-  </div>
-</nav>
-
-<header class="page-head wrap narrow">
-  <div class="crumbs"><a href="../site/index.html">Home</a><span class="sep">/</span>Machine-setup runbook</div>
-  <span class="kicker" style="margin-top:14px"><span class="pulse"></span>Runbook · owner &amp; forkers</span>
-  <h1>Copy your setup <span style="color:var(--text-faint)">·</span> machine → machine</h1>
-  <p class="lead">One command rebuilds a full Claude Code environment on a fresh box: every marketplace,
-    plugin, npx skill, dotfile, and behavioral guideline, from a single <b>versioned TOML</b>. This is the
-    operator's guide to that round trip: <b>capture</b> a machine, <b>restore</b> it elsewhere, and
-    <b>contribute</b> changes back. Commands are real; paths use <code>$HOME</code> and placeholders so you
-    can run it on your own fork.</p>
-</header>
-
-<div class="wrap narrow">
- <div class="doc">
-  <aside class="toc" aria-label="On this page">
-    <p class="lbl">On this page</p>
-    <a href="#roundtrip">The round trip</a>
-    <a href="#quickstart">Quick start</a>
-    <a href="#steps">What setup.sh does</a>
-    <a href="#manifest">The manifest</a>
-    <a href="#flags">Flags</a>
-    <a href="#capture">Snapshot a machine</a>
-    <a href="#contribute">Round-trip a change</a>
-    <a href="#troubleshooting">Troubleshooting</a>
-  </aside>
-  <main id="main" class="doc-main">
-
-    <!-- ROUND TRIP -->
-    <section id="roundtrip" class="doc-section">
-      <h2><span class="ix">00</span> The round trip</h2>
-      <p>State lives in the repo, not on any one machine. A snapshot on Machine&nbsp;A becomes the source of truth that Machine&nbsp;B restores from.</p>
-      <div class="arch reveal" aria-hidden="true">
-        <div class="arch-row" style="gap:12px">
-          <div class="node mk"><div class="nt">Machine A</div><div class="ns">your configured box<br>plugins · dotfiles · skills</div></div>
-          <div class="arch-rail">
-            <span class="arch-note" style="color:var(--accent)">capture.sh</span>
-            <svg width="44" height="16" viewBox="0 0 44 16"><path class="flow-line" d="M2 8 H32" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M30 3 l6 5 -6 5" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
-            <span class="arch-note">snapshot</span>
-          </div>
-          <div class="node seed"><div class="nt">the repo</div><div class="ns">claude-setup.toml<br>+ templates/ (git)</div></div>
-          <div class="arch-rail">
-            <span class="arch-note" style="color:var(--accent)">setup.sh</span>
-            <svg width="44" height="16" viewBox="0 0 44 16"><path class="flow-line" d="M2 8 H32" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M30 3 l6 5 -6 5" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
-            <span class="arch-note">restore</span>
-          </div>
-          <div class="node mk"><div class="nt">Machine B</div><div class="ns">fresh box, now<br>identical to A</div></div>
-        </div>
-        <div class="arch-foot" style="justify-content:center;margin-top:16px">
-          <span class="arch-note">edit a skill on B → <b style="color:var(--accent)">contribute.sh</b> opens a PR → merge → both machines pull the change</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- QUICK START -->
-    <section id="quickstart" class="doc-section">
-      <h2><span class="ix">01</span> Quick start: restore a machine</h2>
-      <p>On the new machine: clone, then run the installer. It is idempotent, so it is safe to re-run any time.</p>
-      <div class="code cmds"><div class="cl"><span class="note"><span class="c"># clone your fork, then bootstrap</span></span></div><div class="cl"><code class="ct">git clone https://github.com/<span class="a">&lt;you&gt;</span>/claude-skills ~/projects/claude-skills</code><button class="copy" data-copy="git clone https://github.com/<you>/claude-skills ~/projects/claude-skills">copy</button></div><div class="cl"><code class="ct">bash ~/projects/claude-skills/setup/setup.sh</code><button class="copy" data-copy="bash ~/projects/claude-skills/setup/setup.sh">copy</button></div></div>
-      <div class="callout"><span class="ti">Preview first</span>Run <code>setup.sh --dry-run</code> to print every action with zero mutations. Add <code>--verbose</code> to trace each shell command.</div>
-      <p style="margin-top:18px">Prerequisites the <code>preflight</code> step checks (and installs where it can): <b>Python ≥ 3.11</b>, <code>git</code>, plus <code>bats</code>, <code>shellcheck</code> and <code>uv</code> (via Homebrew if missing). <code>gh</code> is only needed to contribute back.</p>
-    </section>
-
-    <!-- SETUP STEPS -->
-    <section id="steps" class="doc-section">
-      <h2><span class="ix">02</span> What <code>setup.sh</code> does: 10 steps</h2>
-      <p>Each step is reached in order; any one can be isolated with <code>--only &lt;step&gt;</code> or excluded with <code>--skip-&lt;step&gt;</code>.</p>
-      <div class="steps reveal">
-        <div class="gitem"><h3><code>preflight</code> <span class="idem">re-checks</span></h3><p>Ensure <code>$HOME/.local/bin</code> is on PATH, verify Python ≥ 3.11, install <code>bats</code>/<code>shellcheck</code>/<code>uv</code> via brew if absent.</p></div>
-        <div class="gitem"><h3><code>claude</code> <span class="idem">re-checks</span></h3><p>Install the Claude Code CLI from the official installer if not present, then run <code>claude update</code>.</p></div>
-        <div class="gitem"><h3><code>marketplaces</code> <span class="idem">idempotent</span></h3><p>Read <code>[[marketplaces]]</code> from the TOML; for each, <em>add</em> if new or <em>update</em> if already registered (checked against <code>claude plugin marketplace list</code>).</p></div>
-        <div class="gitem"><h3><code>plugins</code> <span class="idem">idempotent</span></h3><p>Read <code>[[plugins]]</code>; install or update each <code>name@marketplace</code>. Version pins are surfaced as warnings, because <code>claude plugin install</code> has no version flag.</p></div>
-        <div class="gitem"><h3><code>skills</code> <span class="idem">idempotent</span></h3><p>Run <code>npx -y skills add &lt;source&gt;@&lt;name&gt; -g -y</code> for each <code>[[skills]]</code> entry that is not installed yet, then update installed skills through the same audit check as the weekly job (next step).</p></div>
-        <div class="gitem"><h3><code>skills_schedule</code> <span class="idem">idempotent · macOS</span></h3><p>When <code>[schedule] skills_weekly_update</code> is true, render a launchd agent (<code>com.claude-skills.skills-update</code>, Sundays 10:00) into <code>$HOME/Library/LaunchAgents</code> and load it with <code>launchctl bootstrap</code>. The job runs <code>setup/skills-update.sh</code>, which updates the global npx skills whose skills.sh security audits are clean, holds flagged ones until you accept them in <code>~/.config/claude-skills/accepted-skill-audits.txt</code>, shows a notification when it fails or something new needs review, and logs the <code>~/.agents/.skill-lock.json</code> changes to <code>~/Library/Logs/claude-skills/skills-update.log</code>. An unchanged, already-loaded agent is left alone; a changed one is booted out, waited for, then bootstrapped again. Setting the flag to false (or removing <code>[schedule]</code>) unloads the agent and deletes its plist. Skipped on non-macOS; <code>--dry-run</code> writes nothing.</p></div>
-        <div class="gitem"><h3><code>dotfiles</code> <span class="idem write">writes + backup</span></h3><p>Copy <code>templates/user-settings.json → $HOME/.claude/settings.json</code>; an existing file is backed up to <code>*.bak.&lt;timestamp&gt;</code> first. Copy <code>templates/home-CLAUDE.md → $HOME/.claude/CLAUDE.md</code> only when there is none.</p></div>
-        <div class="gitem"><h3><code>guidelines</code> <span class="idem">additive merge</span></h3><p>Run <code>merge_guidelines.py</code>: extract the region between the <code>claude-skills:guidelines</code> markers in <code>CLAUDE.md</code>, and append only the <code>##</code> sections not already present (heading match is case- and number-insensitive). Targets <code>$HOME/.claude/CLAUDE.md</code>, the current repo, and any <code>--merge-claude-md &lt;path&gt;</code>.</p></div>
-        <div class="gitem"><h3><code>local_plugins</code> <span class="idem">idempotent</span></h3><p>Register this repo itself as a marketplace (<code>.claude-plugin/marketplace.json</code>) and install/update its own four plugins (plus portable-artifacts, listed from its own repo).</p></div>
-        <div class="gitem"><h3><code>symlinks</code> <span class="idem">safe</span></h3><p>Remove stale links into the repo from the pre-plugin layout, then link <code>$HOME/.local/bin/claude-skills-contribute</code>. Never clobbers a foreign symlink or real file.</p></div>
-      </div>
-      <div class="callout"><span class="ti">Exit codes</span><code>0</code> clean · <code>1</code> a step failed · <code>2</code> warnings only (e.g. an unsupported version pin). The loop never aborts early: failures are tallied and reported by the <code>summary</code> step.</div>
-    </section>
-
-    <!-- TOML ANATOMY -->
-    <section id="manifest" class="doc-section">
-      <h2><span class="ix">03</span> The manifest: <code>claude-setup.toml</code></h2>
-      <p>One declarative file is the source of truth. <code>parse_toml.py</code> reads it for <code>setup.sh</code>; <code>write_toml.py</code> rewrites it (preserving comments) for <code>capture.sh</code>.</p>
-      <div class="inv reveal">
-        <div class="row"><span class="nm">[[marketplaces]]</span><span class="dc">Git sources to register (official + community)</span></div>
-        <div class="row"><span class="nm">[[plugins]]</span><span class="dc">User-scope plugin installs, each <code>name</code> + <code>marketplace</code></span></div>
-        <div class="row"><span class="nm">[[skills]]</span><span class="dc">Npx-installed skills, each <code>source</code> + <code>name</code></span></div>
-        <div class="row"><span class="nm">[schedule]</span><span class="dc"><b>table</b>: <code>skills_weekly_update</code> (bool), installs the weekly launchd skills update on macOS</span></div>
-        <div class="row"><span class="nm">[dotfiles]</span><span class="dc"><b>table</b>: <code>home_claude_md</code>, <code>user_settings</code> → template paths</span></div>
-        <div class="row"><span class="nm">[meta]</span><span class="dc"><b>v1</b>: <code>schema_version</code>, rejected if unknown, which leaves room to change the format later</span></div>
-      </div>
-      <div class="callout"><span class="ti">Make it yours</span>To diverge from the author's stack, edit these arrays (add or remove a plugin row, swap a marketplace) and re-run <code>setup.sh</code>. The installer reconciles the machine to whatever the TOML says.</div>
-    </section>
-
-    <!-- FLAGS -->
-    <section id="flags" class="doc-section">
-      <h2><span class="ix">04</span> Flags</h2>
-      <table class="tbl reveal">
-        <tr><th>Flag</th><th>Effect</th></tr>
-        <tr><td class="k">--dry-run</td><td>Print every action, mutate nothing. Always your first run on a new box.</td></tr>
-        <tr><td class="k">--verbose</td><td><code>set -x</code>: echo each shell command as it runs.</td></tr>
-        <tr><td class="k">--only &lt;step&gt;</td><td>Run a single step in isolation (e.g. <code>--only guidelines</code>).</td></tr>
-        <tr><td class="k">--skip-&lt;step&gt;</td><td>Exclude one step; stackable (e.g. <code>--skip-skills --skip-symlinks</code>).</td></tr>
-        <tr><td class="k">--merge-claude-md &lt;path&gt;</td><td>In the <code>guidelines</code> step, also merge the behavioral guidelines into any other <code>CLAUDE.md</code>.</td></tr>
-      </table>
-    </section>
-
-    <!-- CAPTURE -->
-    <section id="capture" class="doc-section">
-      <h2><span class="ix">05</span> Snapshot a machine: <code>capture.sh</code></h2>
-      <p>The reverse direction. Run it on a well-configured machine to fold its live state back into the TOML and templates, then commit.</p>
-      <div class="grid cols-2">
-        <div class="card reveal"><h3>Four sources it reads</h3><ul>
-          <li><span class="srcnum">1</span> <code>~/.claude/settings.json</code> → <code>templates/user-settings.json</code>, allowlisted keys only; your <code>CLAUDE.md</code> is never read</li>
-          <li><span class="srcnum">2</span> <code>~/.claude/plugins/known_marketplaces.json</code> → <code>[[marketplaces]]</code></li>
-          <li><span class="srcnum">3</span> <code>~/.claude/plugins/installed_plugins.json</code> → <code>[[plugins]]</code></li>
-          <li><span class="srcnum">4</span> <code>~/.agents/.skill-lock.json</code> → <code>[[skills]]</code></li>
-        </ul></div>
-        <div class="card reveal"><h3>How it writes</h3><ul>
-          <li>Each source is piped as JSON into <code>write_toml.py</code></li>
-          <li><code>tomlkit</code> preserves comments &amp; formatting, with no destructive rewrite</li>
-          <li>Only the named section is replaced; the rest of the file is untouched</li>
-          <li>Result: a clean diff you can review before committing</li>
-        </ul></div>
-      </div>
-    </section>
-
-    <!-- CONTRIBUTE -->
-    <section id="contribute" class="doc-section">
-      <h2><span class="ix">06</span> Round-trip a change: <code>contribute.sh</code></h2>
-      <p>Available anywhere as <code>claude-skills-contribute</code> after setup. It branches, validates, commits, and opens a PR so a change made on one machine reaches the others.</p>
-      <div class="code cmds"><div class="cl"><span class="note"><span class="c"># snapshot live state + open a PR</span></span></div><div class="cl"><code class="ct">claude-skills-contribute --message <span class="s">'capture: new plugin + guidelines'</span></code><button class="copy" data-copy="claude-skills-contribute --message 'capture: new plugin + guidelines'">copy</button></div><div class="cl"><span class="note"><span class="c"># or scaffold a brand-new skill:</span></span></div><div class="cl"><code class="ct">claude-skills-contribute --skill <span class="a">my-skill</span> --message <span class="s">'add my-skill'</span></code><button class="copy" data-copy="claude-skills-contribute --skill my-skill --message 'add my-skill'">copy</button></div></div>
-      <p style="margin-top:6px">Under the hood: <code>gh</code> auth check → switch to <code>main</code> and pull → new <code>contrib/&lt;slug&gt;</code> branch → capture state or scaffold a skill → run <b>bats + pytest + shellcheck</b> → commit → push → <code>gh pr create</code>. If validation fails, the branch is left for you to fix.</p>
-    </section>
-
-    <!-- TROUBLESHOOTING -->
-    <section id="troubleshooting" class="doc-section" style="border-bottom:none">
-      <h2><span class="ix">07</span> Troubleshooting</h2>
-      <table class="tbl reveal">
-        <tr><th>Symptom</th><th>Fix</th></tr>
-        <tr><td><code>python3 too old</code></td><td>Need ≥ 3.11. On macOS: <code>brew install python@3.11</code>, then re-run.</td></tr>
-        <tr><td>symlink target is <b>"foreign"</b></td><td>A link at <code>$HOME/.local/bin/*</code> or <code>~/.claude/*</code> points elsewhere. Setup refuses to clobber it: remove/rename it, re-run.</td></tr>
-        <tr><td><code>bats: command not found</code></td><td>Re-run <code>setup.sh</code> (preflight installs it) or <code>brew install bats-core</code> manually.</td></tr>
-        <tr><td><code>uv: command not found</code></td><td>Re-run setup, or <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>.</td></tr>
-        <tr><td>a plugin "version pin" warning</td><td>Expected: <code>claude plugin install</code> can't pin versions, so latest is installed and the pin is surfaced as a warning.</td></tr>
-      </table>
-    </section>
-
-  </main>
- </div>
+<header class="field">
+<div class="wrap">
+<nav class="bar" aria-label="Site"><a href="../site/index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
+<h1>The machine setup guide has moved</h1>
+<p class="lead">You are being taken to the new page.</p>
 </div>
-
-<footer class="site">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div><b>claude-skills</b>A Claude Code plugin marketplace<br>by Abhijit Bansal.</div>
-      <div>
-        <b>Features</b>
-        <a href="features/cache-clock.html">Cache Clock</a>
-        <a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a>
-        <a href="features/mods.html">session-compass</a>
-        <a href="features/ios-dev.html">ios-dev</a>
-        <a href="features/core-workflow.html">core-workflow</a>
-      </div>
-      <div>
-        <b>Explore</b>
-        <a href="catalog.html">Skills &amp; tools catalog</a>
-        <a href="architecture.html">Architecture</a>
-        <a href="machine-setup.html">Machine-setup runbook</a>
-      </div>
-      <div>
-        <b>Project</b>
-        <a href="https://github.com/abhijitbansal/claude-skills">GitHub repository ↗</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/CONTRIBUTING.md">Contributing</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/SECURITY.md">Security policy</a>
-      </div>
-    </div>
-    <div class="foot-meta">
-      <span class="lic">MIT licensed</span>
-      <span>4 plugins · 82 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
-      <span>Tested on macOS &amp; Ubuntu</span>
-    </div>
-  </div>
-</footer>
-<script src="../site/assets/site.js"></script>
+</header>
+<main id="main" class="wrap">
+<div class="more">
+<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/USAGE.md#bootstrap-a-fresh-machine">Read the setup guide on GitHub</a></p>
+</div>
+</main>
+<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<script src="../site/assets/site.js" defer></script>
 </body>
 </html>

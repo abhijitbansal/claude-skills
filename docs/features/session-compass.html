@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>session-compass · claude-skills</title>
+<meta name="description" content="See what each Claude Code session is doing, what comes next and what waits on you.">
+<meta property="og:title" content="session-compass · claude-skills">
+<meta property="og:description" content="See what each Claude Code session is doing, what comes next and what waits on you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/session-compass.html">
+<meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../site/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<link rel="stylesheet" href="../../site/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="field">
+<div class="wrap">
+<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
+<h1>session-compass</h1>
+<p class="lead">See where every session stands without scrolling back or asking.</p>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="body">
+<figure>
+<pre class="out">Cubby · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: Ship the session mods
+4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
+
+❯</pre>
+<figcaption>The band sits above the prompt. The values here are a sample.</figcaption>
+</figure>
+<section>
+<h2>Install</h2>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
+</div>
+</section>
+<section>
+<h2>What you will use</h2>
+<dl class="uses">
+<dt>The band</dt>
+<dd>Up to two lines above the prompt: branch, open pull request, goal, current step, next step and what waits on you. It updates by itself.</dd>
+<dt><code>/compass</code></dt>
+<dd>Opens the timeline: what is done, what is running, what comes next, and every commit, pull request and file the session made. Press one to copy it.</dd>
+<dt>All sessions</dt>
+<dd>A tab in the same pane lists your other sessions. Press one to copy the command that resumes it.</dd>
+<dt><code>/compass hide</code></dt>
+<dd>Takes the band away until the goal changes. <code>/compass show</code> brings it back.</dd>
+</dl>
+</section>
+<section>
+<h2>Limits and fixes</h2>
+<details>
+<summary>The pull request does not show</summary>
+<p>It needs the <code>gh</code> command, signed in, and a remote named <code>origin</code>. Pull requests from a fork are not shown.</p>
+</details>
+<details>
+<summary>What is stored, and what leaves my machine</summary>
+<p>Records stay on your machine, and the mod makes no model calls. It asks GitHub for the open pull request of a branch you have pushed. It keeps short excerpts of your prompts, so do not paste secrets into prompts.</p>
+</details>
+<details>
+<summary>The history looks empty after <code>/clear</code></summary>
+<p>History does not carry over a <code>/clear</code>. A resumed session gets its goal and files back.</p>
+</details>
+</section>
+<section>
+<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/session-compass/README.md">Full reference on GitHub</a></p>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<script src="../../site/assets/site.js" defer></script>
+</body>
+</html>

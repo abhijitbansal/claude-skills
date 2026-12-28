@@ -54,16 +54,15 @@ ever sees.
      `claude-skills-contribute --skill <name> --plugin <plugin> --message "learn: <one-liner>" --no-pr`
      FIRST. It branches and scaffolds a placeholder `SKILL.md`, then runs
      bats and pytest BEFORE committing. A freshly scaffolded skill fails
-     `tests/pytest/test_sweep_counts.py::test_live_tree_counts_in_sync` and
-     the catalog-row invariant (counts stale, no catalog row), so expect the
+     `tests/pytest/test_build_catalog.py::test_the_real_catalog_is_current`
+     (it has no catalog row), so expect the
      script to stop with "pytest failing — leaving branch contrib/…" and the
      scaffold UNCOMMITTED on that branch. That is the normal flow, not an
      error. Continue on that branch:
      1. Overwrite the scaffold with the drafted `SKILL.md` (and any
         `references/*.md`).
-     2. Run `python3 scripts/sweep_counts.py --write`.
-     3. Add the hand rows listed in the `contribute` skill's step 3 (it owns
-        that list; do not copy it here).
+     2. Add its row to `docs/skills-catalog.md`.
+     3. Run `python3 scripts/build_catalog.py --write`.
      4. Run `bats tests/bats` and `pytest tests/pytest -q`.
      5. Commit, push, and `gh pr create`. The PR bumps the plugin once: one
         `plugin.json` version bump plus one CHANGELOG heading per PR that
