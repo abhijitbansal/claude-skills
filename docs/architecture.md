@@ -2,7 +2,7 @@
 
 `claude-skills` is three things in one repo:
 
-1. A **Claude Code plugin marketplace** hosting three focused plugins, and listing one more from its own repo.
+1. A **Claude Code plugin marketplace** hosting focused plugins, and listing one more from its own repo.
 2. A home for a **standalone tool**: the Cache Clock extension for Copilot CLI.
 3. **Adapters** that wire the same skills into Codex, Copilot CLI, and any AGENTS.md-aware agent.
 

@@ -50,7 +50,7 @@ The steps run in this order. One failing does not stop the rest; the summary rep
 - **`local_plugins`**: adds this repo as a marketplace and installs its plugins.
 - **`symlinks`**: removes old links and adds `claude-skills-contribute`.
 
-`claude-setup.toml` has one list each for `[[marketplaces]]`, `[[plugins]]` and `[[skills]]`, plus `[schedule]`, `[dotfiles]` and `[meta]`.
+`claude-setup.toml` has one list each for `[[marketplaces]]`, `[[plugins]]` and `[[skills]]`, plus `[schedule]`, `[capture]` (skills to leave out), `[dotfiles]` and `[meta]`.
 
 `capture.sh` goes the other way. It reads `~/.claude/settings.json` (allowlisted keys only), `known_marketplaces.json` and `installed_plugins.json` in `~/.claude/plugins/`, and `~/.agents/.skill-lock.json`, and keeps the comments in the TOML.
 
@@ -140,7 +140,7 @@ Installing a plugin registers everything it ships: its skills, slash commands, a
 ```bash
 cd ~/projects/claude-skills
 bats tests/bats/                          # bash + integration
-uv tool run pytest tests/pytest/ -q       # TOML round-trip, counts, frontmatter, copy buttons
+uv tool run pytest tests/pytest/ -q       # TOML round-trip, site and catalog, frontmatter, copy buttons
 shellcheck setup/*.sh adapters/*.sh
 ```
 
@@ -191,7 +191,7 @@ The templated `ios-dev` skills (`release`, `ios-build`, `app-preview`) source `p
 
 - **No version pinning for plugins.** `claude plugin install` has no version flag, so any pin in the TOML is surfaced as a warning and the latest is installed.
 - **The guidelines merge is additive only.** It appends `##` sections that are missing; it never edits or removes a section already present, so a drifted section must be reconciled by hand.
-- **Cache Clock is tested on Copilot CLI 1.0.95 and VS Code's Copilot agent host (runtime 1.0.92-4.unstable).** It reads Copilot's `assistant.usage` events, so a change to that payload could need an update. VS Code loads it only from a per-repo install (`install.sh --project`, into `.github/extensions`) and only with the experimental setting `"chat.canvases.enabled": true`, does not list `/cache-clock` in its `/` menu, and shows its heads-up only in VS Code's log — see the [Cache Clock guide](docs/features/cache-clock.html).
+- **Cache Clock is tested on Copilot CLI 1.0.95 and VS Code's Copilot agent host (runtime 1.0.92-4.unstable).** It reads Copilot's `assistant.usage` events, so a change to that payload could need an update. VS Code loads it only from a per-repo install (`install.sh --project`, into `.github/extensions`) and only with the experimental setting `"chat.canvases.enabled": true`, does not list `/cache-clock` in its `/` menu, and shows its heads-up only in VS Code's log — see the [Cache Clock README](tools/cache-clock/README.md).
 - **GitHub Pages is gated.** The public site deploys only when the repo is public, Pages source is set to GitHub Actions, and a change to `site/` or `docs/` lands on `main` (or a release is published).
 
 ## Troubleshooting

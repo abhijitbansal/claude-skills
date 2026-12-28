@@ -44,6 +44,9 @@
 <div class="code cmds">
   <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
   <div class="cl"><code class="ct">/plugin install ios-dev@claude-skills</code><button class="copy" type="button" data-copy="/plugin install ios-dev@claude-skills">Copy</button></div>
+</div>
+<p>Then, once in each app’s repo:</p>
+<div class="code cmds">
   <div class="cl"><code class="ct">/ios-init</code><button class="copy" type="button" data-copy="/ios-init">Copy</button></div>
 </div>
 </section>
@@ -51,9 +54,9 @@
 <h2>What you will use</h2>
 <dl class="uses">
 <dt><code>/preview</code></dt>
-<dd>Builds the app on the simulator, takes a screenshot and sends it to your phone. Add a screen name to open that screen.</dd>
+<dd>Builds the app on the simulator and takes a screenshot. When you are away from the Mac, it sends the picture to your phone. Add a deep link the app knows to open one screen.</dd>
 <dt><code>/fix</code></dt>
-<dd>Describe what looks wrong. Claude changes the SwiftUI code, rebuilds, and sends you the proof.</dd>
+<dd>Describe what looks wrong. Claude changes the SwiftUI code, rebuilds and shows you a new screenshot.</dd>
 <dt><code>/release</code></dt>
 <dd>Checks the app, uploads it to TestFlight or the App Store and tags the release. It stops at every failed check.</dd>
 <dt><code>/site</code></dt>
@@ -66,7 +69,7 @@
 <h2>Limits and fixes</h2>
 <details>
 <summary>What it needs</summary>
-<p>A Mac with Xcode. Screenshots reach your phone through iCloud Drive, with an iMessage to tell you. Releases need an App Store Connect API key.</p>
+<p>A Mac with Xcode. Claude sends screenshots as files where it can. Otherwise they go to iCloud Drive with an iMessage, which needs your address in <code>IMESSAGE_TO</code>. Releases need an App Store Connect API key.</p>
 </details>
 <details>
 <summary>A command says there is no <code>.claude/app.yml</code></summary>

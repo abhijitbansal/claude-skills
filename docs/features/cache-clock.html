@@ -40,6 +40,7 @@
 <div class="code cmds">
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">Copy</button></div>
 </div>
+<p>Start a new session and allow it to register hooks when Copilot asks.</p>
 <p>For Copilot chat in VS Code, run this in each repo:</p>
 <div class="code cmds">
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project">Copy</button></div>
@@ -56,7 +57,7 @@
 <dt><code>/cache-clock min 0.25</code></dt>
 <dd>Changes how much extra cost is worth a question.</dd>
 <dt>The report</dt>
-<dd>Adds up what cold messages have already cost you. It needs Node 18 or later.
+<dd>Adds up what cold messages have already cost you. It needs Node 18 or later and the Copilot CLI install.
 <div class="code cmds">
   <div class="cl"><code class="ct">node ~/.copilot/extensions/cache-clock/report.mjs --since 7d</code><button class="copy" type="button" data-copy="node ~/.copilot/extensions/cache-clock/report.mjs --since 7d">Copy</button></div>
 </div></dd>

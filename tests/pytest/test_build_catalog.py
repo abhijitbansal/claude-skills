@@ -57,7 +57,8 @@ def test_only_the_exceptions_to_skill_carry_a_label(repo):
     assert page.count('class="kind"') == 1 and '<span class="kind">command</span>' in page
 
 
-@pytest.mark.parametrize("made", ["plugins/demo/skills/beta/SKILL.md", "plugins/demo/commands/stop.md", "plugins/demo/agents/bot.md"])
+@pytest.mark.parametrize("made", ["plugins/demo/skills/beta/SKILL.md", "plugins/demo/commands/stop.md", "plugins/demo/agents/bot.md",
+                                  "plugins/demo/hooks/register.tsx", "tools/clock/README.md"])
 def test_something_shipped_but_not_listed_is_an_error(repo, made):
     (repo / made).parent.mkdir(parents=True, exist_ok=True)
     (repo / made).write_text("x")
@@ -68,6 +69,14 @@ def test_something_shipped_but_not_listed_is_an_error(repo, made):
 def test_something_listed_but_not_shipped_is_an_error(repo):
     (repo / "plugins/demo/commands/go.md").unlink()
     with pytest.raises(SystemExit, match="/go"):
+        build_catalog.items(repo)
+
+
+@pytest.mark.parametrize("row, message", [("| `alpha` | skill | Again. |", "listed twice"), ("| `gamma` | skill |", "three cells")])
+def test_a_broken_row_is_named(repo, row, message):
+    path = repo / "docs/skills-catalog.md"
+    path.write_text(path.read_text().replace("| `/go`", row + "\n| `/go`"))
+    with pytest.raises(SystemExit, match=message):
         build_catalog.items(repo)
 
 

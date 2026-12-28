@@ -28,7 +28,8 @@ SOURCES = {
     "extension": "tools/{plugin}/README.md",
 }
 # Kinds whose files can be counted, so a missing row is noticed.
-SHIPPED = ("plugins/*/skills/*/SKILL.md", "plugins/*/commands/*.md", "plugins/*/agents/*.md", "plugins/*/hooks/*.sh")
+SHIPPED = ("plugins/*/skills/*/SKILL.md", "plugins/*/commands/*.md", "plugins/*/agents/*.md", "plugins/*/hooks/*.sh",
+           "plugins/*/hooks/register.tsx", "tools/*/README.md")
 
 
 class Item(NamedTuple):
@@ -52,6 +53,8 @@ def _rows(markdown):
         if cells[0] == "Name":
             listing = True
         elif listing and not set(cells[0]) <= set("-: "):
+            if len(cells) != 3:
+                raise SystemExit(f"{LIST}: this row needs three cells: {line}")
             yield plugin, cells[0].strip("`"), cells[1].split(" ")[0], cells[2]
 
 
@@ -64,6 +67,8 @@ def items(root=ROOT):
         source = SOURCES[kind].format(plugin=plugin, name=name.lstrip("/"))
         if not (root / source).is_file():
             problems.append(f"{name} is listed under {plugin}, but {source} does not exist")
+        if any(item.source == source for item in found):
+            problems.append(f"{name} is listed twice under {plugin}")
         found.append(Item(plugin, name, kind, text, source))
     listed = {item.source for item in found}
     shipped = {p.relative_to(root).as_posix() for pattern in SHIPPED for p in root.glob(pattern)}

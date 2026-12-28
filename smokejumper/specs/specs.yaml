@@ -23,6 +23,9 @@ catalog:
     - id: search-no-match
       steps: ['Fill "Search the catalog" with "zzzz-nothing"']
       expect: 'shows "No matches. Try another word or filter."'
+    - id: search-by-plugin
+      steps: ['Fill "Search the catalog" with "social-post"']
+      expect: 'shows "1 result"'
     - id: search-and-filter
       steps: ['Fill "Search the catalog" with "image-parser"', 'Click "Commands"']
       expect: 'shows "No matches. Try another word or filter."'

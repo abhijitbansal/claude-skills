@@ -53,7 +53,7 @@ editing a skill for an unrelated reason.
   `python3 scripts/build_catalog.py --write` rebuilds `docs/catalog.html`. CI
   fails when something ships without a row, a row has nothing behind it, or the
   page is stale (`tests/pytest/test_build_catalog.py`). Never edit the generated
-  list in the page. State no counts of skills or plugins anywhere else. A new
+  list in the page. State no skill counts anywhere else. A new
   plugin also needs a page in `docs/features/`, a row on `site/index.html` and a
   `README.md`.
 
@@ -163,7 +163,7 @@ branch, opens a PR, and merges once CI is green and review passes.
   today): one version bump per merged release, not per commit. A change that
   ships nothing to users puts `[skip-plugin-bump]` in a commit message, which
   skips the check for the whole PR.
-- **Site/inventory changes** that touch counts or the copy-button contract must
+- **Site/inventory changes** that touch the copy-button contract must
   pass the per-line-copy discipline in `CLAUDE.md`. When the change is visual,
   verify rendered pages locally (Chrome MCP: navigate, inspect DOM,
   screenshot) before committing. `scripts/site-preview.sh` stages `site/` and

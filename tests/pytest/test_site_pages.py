@@ -36,6 +36,15 @@ def test_a_product_page_stays_short_and_is_on_the_home_page(name):
     assert f'href="../docs/features/{name}.html"' in (ROOT / "site/index.html").read_text(encoding="utf-8")
 
 
+def test_the_home_page_links_the_catalog():
+    assert 'href="../docs/catalog.html"' in (ROOT / "site/index.html").read_text(encoding="utf-8")
+
+
+def test_the_setup_redirect_lands_on_a_heading():
+    assert "USAGE.md#bootstrap-a-fresh-machine" in (ROOT / "docs/machine-setup.html").read_text(encoding="utf-8")
+    assert "\n## Bootstrap a fresh machine\n" in (ROOT / "USAGE.md").read_text(encoding="utf-8")
+
+
 def test_every_plugin_in_this_repo_has_a_page():
     plugins = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["plugins"]
     assert {p["name"] for p in plugins if isinstance(p["source"], str)} <= set(PRODUCTS)
@@ -61,6 +70,9 @@ def test_every_local_link_and_file_exists():
     pages = [ROOT / "site/index.html", *(ROOT / "docs").glob("*.html"), *(ROOT / "docs/features").rglob("*.html"), ROOT / "docs/second-wind/index.html"]
     for page in pages:
         for link in re.findall(r'(?:href|src|poster)="([^"#]+)', page.read_text(encoding="utf-8")):
-            if not re.match(r"[a-z]+:", link) and not (page.parent / link).is_file():
+            if re.match(r"[a-z]+:", link):
+                continue
+            # pages.yml deploys no Markdown, so a local link to it would be dead on the live site.
+            if link.endswith(".md") or not (page.parent / link).is_file():
                 broken.append(f"{page.relative_to(ROOT)}: {link}")
     assert not broken, "\n".join(broken)

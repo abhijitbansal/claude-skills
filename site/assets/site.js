@@ -34,12 +34,15 @@
   var search = document.getElementById('search');
   if (!search) return;
   var items = all('.items li'), buttons = all('.filters button'), count = document.querySelector('.count'), kind = 'all';
+  // An item is found by its text, its kind and the plugin it belongs to.
+  var texts = items.map(function (item) {
+    return [item.closest('.group').querySelector('h2').textContent, item.getAttribute('data-kind'), item.textContent].join(' ').toLowerCase();
+  });
   function apply() {
     var words = search.value.trim().toLowerCase().split(/\s+/), shown = 0;
-    items.forEach(function (item) {
-      var text = item.textContent.toLowerCase();
+    items.forEach(function (item, i) {
       item.hidden = !((kind === 'all' || item.getAttribute('data-kind') === kind) &&
-        words.every(function (word) { return text.indexOf(word) !== -1; }));
+        words.every(function (word) { return texts[i].indexOf(word) !== -1; }));
       if (!item.hidden) shown++;
     });
     all('.group').forEach(function (group) { group.hidden = !group.querySelector('li:not([hidden])'); });

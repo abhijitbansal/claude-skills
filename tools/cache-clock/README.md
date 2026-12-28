@@ -411,7 +411,7 @@ node ~/.copilot/extensions/cache-clock/report.mjs              # last 30 days
 node ~/.copilot/extensions/cache-clock/report.mjs --since 7d   # or 12h, all; --json for raw numbers
 ```
 
-From a clone, `node tools/cache-clock/bin/report.mjs` runs the same report.
+`--dir <folder>` reads sessions from another folder. From a clone, `node tools/cache-clock/bin/report.mjs` runs the same report.
 
 ```
 model                   calls  cold after idle  prefix breaks  rewritten  extra paid  total spent  idle before cold sends

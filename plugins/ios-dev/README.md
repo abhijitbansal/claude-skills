@@ -7,7 +7,7 @@ Build an iOS app, see the screenshot on your phone and ship it, all from chat. N
 /plugin install ios-dev@claude-skills
 ```
 
-Then run `/ios-init` once in the app's repo. It writes `.claude/app.yml` (name, scheme, bundle ID, team ID, URL scheme), which every other command reads. `/ios-init --migrate` upgrades an older file.
+Then run `/ios-init` once in the app's repo. It writes `.claude/app.yml` (name, scheme, bundle ID, team ID, URL scheme), which every other command reads. `/ios-init --migrate` upgrades an older file, and `--force` overwrites one.
 
 Every skill and command is listed in the [catalog](../../docs/skills-catalog.md).
 
@@ -21,7 +21,7 @@ Every skill and command is listed in the [catalog](../../docs/skills-catalog.md)
 /fix the home row padding looks too loose, tighten it by 4pt
 ```
 
-`/preview` builds on the booted simulator and takes a screenshot. The picture goes to iCloud Drive and an iMessage tells you it is there. Screenshots are kept per git branch. `/fix` changes the code first, then does the same.
+`/preview` builds on the booted simulator and takes a screenshot. When you are away from the Mac, Claude sends the picture to your phone as a file. Where it cannot, the picture goes to iCloud Drive and an iMessage tells you it is there; that message needs your Apple ID or phone number in `IMESSAGE_TO`. Screenshots are kept per git branch. `/fix` changes the code first, then does the same.
 
 When a problem spans several screens, describe it and the `app-preview` skill builds once and captures them all.
 
@@ -33,7 +33,8 @@ The `ios-build` skill drives the app's `build.sh`:
 ./build.sh                     # simulator
 ./build.sh -s "iPhone 16 Pro"  # another simulator
 ./build.sh -d                  # the connected iPhone
-./build.sh -d --debug          # show what it would use, build nothing
+./build.sh -d --debug          # the same, with the Debug configuration
+./build.sh --no-launch         # build only
 ```
 
 ## Release
