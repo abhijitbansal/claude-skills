@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>claude-skills — Repository Architecture</title>
 <meta name="description" content="One repo, every agent — the claude-skills plugin marketplace, standalone CLI tools, and adapters that wire the same skills into Codex, Copilot CLI, and any AGENTS.md-aware agent.">
@@ -23,16 +23,25 @@
 <link rel="stylesheet" href="../site/assets/site.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 <style>
-  /* page-scoped: interactive mermaid diagram + plugin/flow accents — all on shared tokens */
-  .diagram-shell{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow)}
-  .mermaid-wrap{position:relative;overflow:hidden;border-radius:var(--r-md);background:var(--surface2)}
-  .mermaid-viewport{overflow:hidden;cursor:grab;min-height:430px;display:flex;justify-content:center}
-  .mermaid-viewport:active{cursor:grabbing}
-  .mermaid-canvas{transform-origin:0 0;display:flex;justify-content:center;padding:18px}
-  .zoom-controls{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:5}
-  .zoom-controls button{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);
-    background:var(--surface);color:var(--text);font-size:16px;cursor:pointer;font-family:var(--font-mono);line-height:1}
-  .zoom-controls button:hover{border-color:var(--accent);color:var(--accent)}
+  /* page-scoped: overview diagram (nodes come from site.css) + plugin/flow accents, all on shared tokens */
+  .arch{margin:0}
+  .arch .plug-row{grid-template-columns:repeat(5,1fr);margin:0}
+  .arch .chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:14px}
+  .arch .node{min-width:0}
+  .arch :is(.nt,.pn){overflow-wrap:anywhere}
+  .arch .own{border-style:dashed}
+  .arch .link,.arch .down{font-family:var(--font-mono);font-size:12.5px;line-height:1.4;color:var(--text-dim);text-align:center}
+  .arch .link i,.arch .down i{display:block;font-style:normal;font-size:18px;line-height:1.2;color:var(--accent)}
+  .arch .down{margin:12px 0}
+  .arch .from-end{text-align:right}.arch .to-start{text-align:left}
+  .arch :is(.from-end,.to-start) i{padding:0 88px}
+  @media(max-width:960px){
+    .arch .plug-row{grid-template-columns:repeat(2,1fr)}.arch .own{grid-column:1/-1}
+    .arch .chain{grid-template-columns:1fr;gap:10px}
+    .arch .down:is(.from-end,.to-start){text-align:center}.arch .down:is(.from-end,.to-start) i{padding:0}
+    .arch .link i{transform:rotate(90deg)}
+  }
+  @media(max-width:560px){.arch{padding:22px 16px}}
 
   /* plugin cards: shared .card + accent left bar */
   .pcard{border-left:4px solid var(--accent)}
@@ -86,41 +95,29 @@
 
   <section class="tight">
     <h2 class="eyebrow cyan">System overview</h2>
-    <div class="diagram-shell reveal">
-      <div class="mermaid-wrap">
-        <div class="zoom-controls">
-          <button data-z="in" title="Zoom in">+</button>
-          <button data-z="out" title="Zoom out">−</button>
-          <button data-z="reset" title="Reset">⟳</button>
-          <button data-z="expand" title="Open full size">⛶</button>
-        </div>
-        <div class="mermaid-viewport"><div class="mermaid-canvas"><pre class="mermaid">
-flowchart TD
-  MP["marketplace.json<br/><small>.claude-plugin/</small>"]
-  IOS["ios-dev<br/><small>59 skills · 6 cmds</small>"]
-  CW["core-workflow<br/><small>22 skills · 3 cmds · 4 agents · 2 hooks</small>"]
-  PA["portable-artifacts<br/><small>own repo · git-subdir</small>"]
-  SC["session-compass<br/><small>compass band · /compass pane</small>"]
-  SP["social-post<br/><small>1 skill · X and LinkedIn</small>"]
-  CCLK[("tools/cache-clock<br/><small>Copilot CLI extension</small>")]
-  AD["adapters/install.sh"]
-  SEED["setup/<br/><small>setup.sh · capture.sh · contribute.sh</small>"]
-  CC(("Claude Code"))
-  OTHER(("Codex / Copilot /<br/>AGENTS.md agents"))
-
-  MP --> IOS & CW & SC & SP
-  MP -.->|"git-subdir"| PA
-  CC -->|"/plugin marketplace add"| MP
-  SEED -->|"local_plugins step"| CC
-  AD -->|"symlink skills"| OTHER
-  CCLK -->|"install.sh → ~/.copilot/extensions"| OTHER
-  IOS & CW & SP -->|"skills/"| AD
-
-  classDef plugin fill:#3b6a7a1a,stroke:#3b6a7a,stroke-width:2px
-  classDef infra fill:#8f54101a,stroke:#8f5410,stroke-width:2px
-  class IOS,CW,PA,SC plugin
-  class SEED,AD infra
-        </pre></div></div>
+    <div class="arch reveal">
+      <div class="chain">
+        <div class="node seed"><div class="nt">setup/</div><div class="ns">setup.sh · capture.sh · contribute.sh</div></div>
+        <div class="link">local_plugins step <i aria-hidden="true">→</i></div>
+        <div class="node"><div class="nt">Claude Code</div><div class="ns">CLI, desktop, web, IDE</div></div>
+        <div class="link">/plugin marketplace add <i aria-hidden="true">→</i></div>
+        <div class="node mk"><div class="nt">marketplace.json</div><div class="ns">.claude-plugin/</div></div>
+      </div>
+      <div class="down from-end">lists five plugins; the dashed one lives in its own repo (git-subdir) <i aria-hidden="true">↓</i></div>
+      <div class="plug-row">
+        <a class="pnode" href="features/ios-dev.html"><div class="pn">ios-dev</div><div class="pc">59 skills · 6 cmds</div></a>
+        <a class="pnode" href="features/core-workflow.html"><div class="pn">core-workflow</div><div class="pc">22 skills · 3 cmds · 4 agents · 2 hooks</div></a>
+        <a class="pnode" href="features/mods.html"><div class="pn">session-compass</div><div class="pc">compass band · /compass pane</div></a>
+        <div class="pnode"><div class="pn">social-post</div><div class="pc">1 skill · X and LinkedIn</div></div>
+        <a class="pnode own" href="https://abhijitbansal.github.io/portable-artifacts/"><div class="pn">portable-artifacts</div><div class="pc">own repo · git-subdir</div></a>
+      </div>
+      <div class="down to-start">skills/ of ios-dev, core-workflow and social-post <i aria-hidden="true">↓</i></div>
+      <div class="chain">
+        <div class="node ad"><div class="nt">adapters/install.sh</div><div class="ns">the same SKILL.md files</div></div>
+        <div class="link">links or indexes skills <i aria-hidden="true">→</i></div>
+        <div class="node"><div class="nt">Codex · Copilot</div><div class="ns">AGENTS.md agents</div></div>
+        <div class="link">its own install.sh <i aria-hidden="true">←</i></div>
+        <div class="node cli"><div class="nt">tools/cache-clock</div><div class="ns">Copilot CLI extension</div></div>
       </div>
     </div>
   </section>
@@ -262,45 +259,6 @@ flowchart TD
   </div>
 </footer>
 
-<script type="module">
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-mermaid.initialize({
-  startOnLoad:true, theme:'base', fontFamily:"'JetBrains Mono', monospace",
-  themeVariables:{
-    fontSize:'18px',
-    primaryColor: dark?'#1c1915':'#fbfaf7',
-    primaryTextColor: dark?'#ece6da':'#1b1915',
-    primaryBorderColor: dark?'#e0a94e':'#8f5410',
-    lineColor: dark?'#a89f90':'#5c564c',
-    clusterBkg:'transparent'
-  }
-});
-
-// zoom / pan / expand
-const vp=document.querySelector('.mermaid-viewport'),cv=document.querySelector('.mermaid-canvas');
-let z=1.35,x=0,y=0,drag=null,moved=false;
-const apply=()=>cv.style.transform=`translate(${x}px,${y}px) scale(${z})`;
-apply();
-document.querySelectorAll('.zoom-controls button').forEach(b=>b.onclick=()=>{
-  const m=b.dataset.z;
-  if(m==='in')z=Math.min(4,z*1.2);
-  else if(m==='out')z=Math.max(.4,z/1.2);
-  else if(m==='reset'){z=1.35;x=y=0;}
-  else if(m==='expand')return expand();
-  apply();
-});
-vp.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();z=Math.min(4,Math.max(.4,z*(e.deltaY<0?1.1:0.9)));apply();},{passive:false});
-vp.addEventListener('pointerdown',e=>{drag={sx:e.clientX-x,sy:e.clientY-y};moved=false;vp.setPointerCapture(e.pointerId);});
-vp.addEventListener('pointermove',e=>{if(!drag)return;x=e.clientX-drag.sx;y=e.clientY-drag.sy;moved=true;apply();});
-vp.addEventListener('pointerup',()=>{if(!moved)expand();drag=null;});
-function expand(){
-  const svg=cv.querySelector('svg'); if(!svg)return;
-  const w=window.open('','_blank');
-  w.document.write('<title>diagram</title><body style="margin:0;display:grid;place-items:center;background:'+(dark?'#070d14':'#f5f7fa')+'">'+svg.outerHTML+'</body>');
-  const s=w.document.querySelector('svg'); s.style.width='95vw'; s.style.height='auto';
-}
-</script>
 <script src="../site/assets/site.js"></script>
 </body>
 </html>

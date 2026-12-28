@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inventory count sweep — keeps skill counts in sync across docs and the site.
 
-Skill counts appear in many files (footers, plugin badges, mermaid labels, the
+Skill counts appear in many files (footers, plugin badges, diagram labels, the
 catalog badge). AGENTS.md treats them as cross-file invariants: change them with
 this one scripted sweep, never by hand.
 
@@ -72,9 +72,9 @@ SITES = (
         *[(f, PLUGINS_SCOPE, r"(\d+) plugins · \d+ skills") for f in _FOOTER_FILES],
         ("site/og.html", PLUGINS_SCOPE, r"(\d+) plugins · \d+ skills"),
         ("site/index.html", PLUGINS_SCOPE, r"(\d+) plugins, \d+ skills,"),
-        # mermaid labels (architecture.html uses <br/><small>, architecture.md a dash)
-        ("docs/architecture.html", "ios-dev", r"ios-dev<br/><small>(\d+) skills? ·"),
-        ("docs/architecture.html", "core-workflow", r"core-workflow<br/><small>(\d+) skills? ·"),
+        # overview diagram labels (HTML nodes in architecture.html, mermaid in architecture.md)
+        ("docs/architecture.html", "ios-dev", r'ios-dev</div><div class="pc">(\d+) skills? ·'),
+        ("docs/architecture.html", "core-workflow", r'core-workflow</div><div class="pc">(\d+) skills? ·'),
         ("docs/architecture.md", "ios-dev", r"ios-dev — (\d+) skills? ·"),
         ("docs/architecture.md", "core-workflow", r"core-workflow — (\d+) skills? ·"),
         # feature-page stat bands
