@@ -122,6 +122,15 @@ def test_check_fails_on_a_stale_page_and_write_fixes_it(repo):
     assert build_catalog.main(["--check"], root=repo) == 0
 
 
+@pytest.mark.parametrize("text, shown", [
+    ("`plugins/**/skills/**`", "<code>plugins/**/skills/**</code>"),
+    ("**`a`** and **b `c` d**", "<strong><code>a</code></strong> and <strong>b <code>c</code> d</strong>"),
+    ("`--all **`", '<code class="flag">--all **</code>'),
+])
+def test_stars_inside_code_stay_as_written(text, shown):
+    assert build_catalog._inline(text) == shown
+
+
 def test_the_real_catalog_is_current():
     assert build_catalog.main(["--check"]) == 0
 
