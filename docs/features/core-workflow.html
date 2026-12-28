@@ -5,61 +5,86 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>core-workflow · claude-skills</title>
-<meta name="description" content="Turn lessons into shared skills, clear merged branches, and give work to the right agent.">
+<meta name="description" content="Turn a lesson into a skill every repo gets, write tests that catch more, and keep agents and branches tidy.">
 <meta property="og:title" content="core-workflow · claude-skills">
-<meta property="og:description" content="Turn lessons into shared skills, clear merged branches, and give work to the right agent.">
+<meta property="og:description" content="Turn a lesson into a skill every repo gets, write tests that catch more, and keep agents and branches tidy.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/core-workflow.html">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<script src="../../site/assets/theme.js"></script>
 <link rel="stylesheet" href="../../site/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>core-workflow</h1>
-<p class="lead">Learn something once and every repo knows it. Merge a branch and it gets cleaned up.</p>
-</div>
-</header>
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="head"><div class="wrap"><div><h1>core-workflow</h1>
+<p class="lead">Turn a lesson into a skill every repo gets, write tests that catch more, and keep agents and branches tidy.</p></div>
+<div class="body"><div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" type="button" data-copy="/plugin install core-workflow@claude-skills">Copy</button></div>
+</div></div>
+</div></header>
 <main id="main" class="wrap">
-<div class="body">
-<figure>
-<pre class="out">keep   local  fix/architecture-diagram: used by open PR #85
+<!-- skills:core-workflow:start -->
+<nav class="jump" aria-label="Skills by group"><a href="#group-commands-you-type">Commands you type</a><a href="#group-everyday-work">Everyday work</a><a href="#group-working-with-subagents">Working with subagents</a><a href="#group-github-and-publishing">GitHub and publishing</a><a href="#group-automation-and-hooks">Automation and hooks</a></nav>
+<section class="group" id="group-commands-you-type"><h2>Commands you type</h2><ul class="skills">
+<li id="command-learn" data-kind="command"><h3>Turn a lesson into a skill</h3><p>Turns a lesson from this session into a skill and opens a pull request. It extends an existing skill when there is one.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/commands/learn.md">/learn</a> <span class="kind">command</span></p></li>
+<li id="command-cleanup-branches" data-kind="command"><h3>Delete branches that are merged</h3><p>Deletes branches whose pull request GitHub shows as merged. Everything else stays. Add <code class="flag">--list</code> to only look.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/commands/cleanup-branches.md">/cleanup-branches</a> <span class="kind">command</span></p></li>
+<li id="command-contribute-skill" data-kind="command"><h3>Send a new skill back here</h3><p>Starts a new skill in the plugin you choose, on its own branch. You fill it in, then open the pull request.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/commands/contribute-skill.md">/contribute-skill</a> <span class="kind">command</span></p></li>
+</ul></section>
+<section class="group" id="group-everyday-work"><h2>Everyday work</h2><ul class="skills">
+<li id="tests-with-teeth" data-kind="skill"><h3>Fewer tests that catch more</h3><p>Lists what could break, breaks it on purpose, and keeps only the tests that catch something no other test does. Also finds why a suite or CI is slow or fails by chance.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/tests-with-teeth/SKILL.md">tests-with-teeth</a></p></li>
+<li id="branch-test-checklist" data-kind="skill"><h3>What a human must still test</h3><p>Makes an interactive page of what you must still try by hand before merging. Needs <code>portable-artifacts</code>; without it you get a plain list.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/branch-test-checklist/SKILL.md">branch-test-checklist</a></p></li>
+<li id="dev-tracker-portable" data-kind="skill"><h3>Track bugs inside the repo</h3><p>Keeps features, issues and tasks in a Markdown file in the repo, with an archive. Ask to add, list or fix one.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/dev-tracker-portable/SKILL.md">dev-tracker-portable</a></p></li>
+<li id="learn-lesson" data-kind="skill"><h3>Save what this session taught you</h3><p>Writes down the symptom, cause, fix and proof as a skill. Looks for a similar skill first, so there are no copies.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/learn-lesson/SKILL.md">learn-lesson</a></p></li>
+<li id="contribute" data-kind="skill"><h3>Improve these skills from any repo</h3><p>Makes a branch, runs the checks and opens a pull request here, wherever you are working.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/contribute/SKILL.md">contribute</a></p></li>
+<li id="chrome-form-widgets" data-kind="skill"><h3>Web forms that don’t really fill</h3><p>Claude in Chrome says a dropdown or checkbox is set when it is not. A recipe for each widget, and a check that the value stuck.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/chrome-form-widgets/SKILL.md">chrome-form-widgets</a></p></li>
+</ul></section>
+<section class="group" id="group-working-with-subagents"><h2>Working with subagents</h2><ul class="skills">
+<li id="subagent-dispatch" data-kind="skill"><h3>The right model for each job</h3><p>Picks the model and effort for a job, and words the prompt so the agent knows what it may do and how to report.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/subagent-dispatch/SKILL.md">subagent-dispatch</a></p></li>
+<li id="subagent-report-truncation-delivery-contract" data-kind="skill"><h3>Reports cut off halfway</h3><p>Long reports lose their end. Asks for the verdict first, a length limit and an end marker.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/subagent-report-truncation-delivery-contract/SKILL.md">subagent-report-truncation-delivery-contract</a></p></li>
+<li id="subagent-buildverify-tool-grant-check" data-kind="skill"><h3>An agent that waits forever</h3><p>An agent told to run a build has no permission to run commands, so it stalls. Check its tools before you send it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/subagent-buildverify-tool-grant-check/SKILL.md">subagent-buildverify-tool-grant-check</a></p></li>
+<li id="blast-radius-rm-hold-unattended-subagent-stall" data-kind="skill"><h3>A delete that stalls an agent</h3><p>A safety hook holds <code>rm -rf</code> for 10 minutes while nobody is there to answer. Have the agent leave its files for you to remove.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/blast-radius-rm-hold-unattended-subagent-stall/SKILL.md">blast-radius-rm-hold-unattended-subagent-stall</a></p></li>
+<li id="worktree-isolation-guard-refuses-complex-bash" data-kind="skill"><h3>Commands refused in a worktree</h3><p>A guard refuses long shell commands in a worktree. Run one plain command at a time and write files with the Write tool.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/worktree-isolation-guard-refuses-complex-bash/SKILL.md">worktree-isolation-guard-refuses-complex-bash</a></p></li>
+<li id="implementer" data-kind="agent"><h3>Builds one task, test first</h3><p>Builds one task, writing the failing test first. It commits only if you allow it, and reports once.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/agents/implementer.md">implementer</a> <span class="kind">agent</span></p></li>
+<li id="reviewer" data-kind="agent"><h3>Reviews a change, edits nothing</h3><p>Lists every problem it finds in a change, with severity and how sure it is. It never edits code.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/agents/reviewer.md">reviewer</a> <span class="kind">agent</span></p></li>
+<li id="web-researcher" data-kind="agent"><h3>Looks things up, with sources</h3><p>Reads documentation and web pages, and returns a short answer with links.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/agents/web-researcher.md">web-researcher</a> <span class="kind">agent</span></p></li>
+<li id="image-parser" data-kind="agent"><h3>Reads screenshots</h3><p>Reads text from pictures, compares screenshots and answers questions such as “is the title cut off?”</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/agents/image-parser.md">image-parser</a> <span class="kind">agent</span></p></li>
+</ul></section>
+<section class="group" id="group-github-and-publishing"><h2>GitHub and publishing</h2><ul class="skills">
+<li id="repo-bootstrap" data-kind="skill"><h3>Set up a new repo in one pass</h3><p>Sets up branch protection, code owners, Claude reviews, a README and agent notes. Asks once before anything leaves your machine.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/repo-bootstrap/SKILL.md">repo-bootstrap</a></p></li>
+<li id="github-repo-go-public-preflight-scan" data-kind="skill"><h3>Find secrets before going public</h3><p>Looks for secrets in the files and in the whole git history before a private repo becomes public.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/github-repo-go-public-preflight-scan/SKILL.md">github-repo-go-public-preflight-scan</a></p></li>
+<li id="github-solo-branch-protection-codeowners" data-kind="skill"><h3>Protect a repo you own alone</h3><p>Other people’s pull requests need your approval, and you can still merge your own.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/github-solo-branch-protection-codeowners/SKILL.md">github-solo-branch-protection-codeowners</a></p></li>
+<li id="skills-sh-audit-warn-socket-anomaly-trust-hub-tags" data-kind="skill"><h3>Clear a skills.sh warning</h3><p>Explains what each skills.sh security warning means and what to change to clear it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/skills-sh-audit-warn-socket-anomaly-trust-hub-tags/SKILL.md">skills-sh-audit-warn-socket-anomaly-trust-hub-tags</a></p></li>
+</ul></section>
+<section class="group" id="group-automation-and-hooks"><h2>Automation and hooks</h2><ul class="skills">
+<li id="launchd-git-automation-self-heal" data-kind="skill"><h3>Scheduled git jobs that die quietly</h3><p>A scheduled job stops after one bad run. Makes the next run recover from leftover changes, a missing clone or an old branch.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/launchd-git-automation-self-heal/SKILL.md">launchd-git-automation-self-heal</a></p></li>
+<li id="unattended-claude-p-launchd-auth-status-truthfulness" data-kind="skill"><h3>Claude on a schedule, honestly</h3><p>A scheduled <code>claude -p</code> loses its sign-in, or says it worked when it did not. Checks first and reports the real result.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/unattended-claude-p-launchd-auth-status-truthfulness/SKILL.md">unattended-claude-p-launchd-auth-status-truthfulness</a></p></li>
+<li id="hook-merge-base-diff-command-regex-anchoring" data-kind="skill"><h3>A hook that never fires</h3><p>A hook compares with the wrong commit or matches the wrong command. Shows how to compare and match correctly.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/hook-merge-base-diff-command-regex-anchoring/SKILL.md">hook-merge-base-diff-command-regex-anchoring</a></p></li>
+<li id="declarative-hook-rules-inert-without-dispatcher" data-kind="skill"><h3>Hook rules nobody loads</h3><p>A rule file does nothing unless something reads it. Check what loads it before you write rules.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/declarative-hook-rules-inert-without-dispatcher/SKILL.md">declarative-hook-rules-inert-without-dispatcher</a></p></li>
+<li id="claude-mod-store-race-host-rules-checklist" data-kind="skill"><h3>Write a Claude Code mod safely</h3><p>A checklist for mods: updates that overwrite each other, what the host refuses, and what to do when a hook fails.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/claude-mod-store-race-host-rules-checklist/SKILL.md">claude-mod-store-race-host-rules-checklist</a></p></li>
+<li id="claude-transcript-purge-accreting-stats-archive" data-kind="skill"><h3>Stats that outlive the logs</h3><p>Claude Code deletes session logs after about 30 days. Keeps a growing archive, so all-time numbers stay right.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/claude-transcript-purge-accreting-stats-archive/SKILL.md">claude-transcript-purge-accreting-stats-archive</a></p></li>
+<li id="xcode-license-blocks-git-exit-69" data-kind="skill"><h3>Every git command fails, exit 69</h3><p>After an Xcode update, git stops until you accept the licence. Spots it once and tells you the command to run.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/skills/xcode-license-blocks-git-exit-69/SKILL.md">xcode-license-blocks-git-exit-69</a></p></li>
+<li id="shellcheck-on-edit" data-kind="hook"><h3>Checks each shell script you edit</h3><p>A hook that runs shellcheck on a <code>.sh</code> file right after Claude edits it, if shellcheck is installed.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/hooks/shellcheck-on-edit.sh">shellcheck-on-edit</a> <span class="kind">hook</span></p></li>
+<li id="skill-hint" data-kind="hook"><h3>Spots an error it has seen before</h3><p>A hook that names the right skill when one of a few known errors appears in a command’s output.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/hooks/skill-hint.sh">skill-hint</a> <span class="kind">hook</span></p></li>
+</ul></section>
+<!-- skills:core-workflow:end -->
+<section class="group"><h2>What a cleanup looks like</h2>
+<figure><pre class="out">keep   local  fix/architecture-diagram: used by open PR #85
 keep   local  main: default branch
 keep   remote feat/social-post: checked out in a worktree
 keep   remote main: default branch</pre>
-<figcaption><code>/cleanup-branches</code> in this repo, shortened. Each branch gets a reason, and only proven merges are deleted.</figcaption>
-</figure>
-<section>
-<h2>Install</h2>
-<div class="code cmds">
-  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
-  <div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" type="button" data-copy="/plugin install core-workflow@claude-skills">Copy</button></div>
-</div>
+<figcaption><code>/cleanup-branches</code> in this repo, shortened. Each branch gets a reason, and only proven merges are deleted.</figcaption></figure>
 </section>
-<section>
-<h2>What you will use</h2>
-<dl class="uses">
-<dt><code>/learn</code></dt>
-<dd>Turns a lesson from this session into a skill and opens a pull request. It extends an existing skill when there is one.</dd>
-<dt><code>/cleanup-branches</code></dt>
-<dd>Deletes branches whose pull request GitHub shows as merged. Everything else stays. Add <code>--list</code> to only look.</dd>
-<dt>Four agents</dt>
-<dd><code>implementer</code> builds one task, <code>reviewer</code> reports on a change, <code>web-researcher</code> looks things up and <code>image-parser</code> reads screenshots. Ask for one by name.</dd>
-<dt>A check on shell scripts</dt>
-<dd>Every shell script Claude edits is checked with shellcheck straight away.</dd>
-</dl>
-</section>
-<section>
-<h2>Limits and fixes</h2>
-<details>
+
+<section class="group"><h2>Limits and fixes</h2>
+<div><details>
 <summary>What it needs</summary>
 <p><code>gh</code>, signed in, and Python 3 for <code>/cleanup-branches</code>. The script check runs only if shellcheck is installed.</p>
 </details>
@@ -70,14 +95,10 @@ keep   remote main: default branch</pre>
 <details>
 <summary>A merged branch was kept</summary>
 <p>The list says why. Usually it has newer commits than the merged pull request, or it is checked out somewhere.</p>
-</details>
+</details><p class="all"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/README.md">Full reference on GitHub</a></p></div>
 </section>
-<section>
-<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/core-workflow/README.md">Full reference on GitHub</a></p>
-</section>
-</div>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../../docs/architecture.html">How the repo fits together</a></p></div></footer>
 <script src="../../site/assets/site.js" defer></script>
 </body>
 </html>

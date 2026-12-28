@@ -5,69 +5,133 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ios-dev · claude-skills</title>
-<meta name="description" content="Build, preview and ship iOS apps from chat, with the screenshot sent to your phone.">
+<meta name="description" content="Change an iOS app from chat, see it on your phone, and ship it.">
 <meta property="og:title" content="ios-dev · claude-skills">
-<meta property="og:description" content="Build, preview and ship iOS apps from chat, with the screenshot sent to your phone.">
+<meta property="og:description" content="Change an iOS app from chat, see it on your phone, and ship it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/ios-dev.html">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<script src="../../site/assets/theme.js"></script>
 <link rel="stylesheet" href="../../site/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>ios-dev</h1>
-<p class="lead">Change an iOS app from chat, see it on your phone, and ship it.</p>
-</div>
-</header>
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="head"><div class="wrap"><div><h1>ios-dev</h1>
+<p class="lead">Change an iOS app from chat, see it on your phone, and ship it.</p></div>
+<div class="body"><div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/plugin install ios-dev@claude-skills</code><button class="copy" type="button" data-copy="/plugin install ios-dev@claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/ios-init</code><button class="copy" type="button" data-copy="/ios-init">Copy</button></div>
+</div></div>
+</div></header>
 <main id="main" class="wrap">
-<div class="body">
-<figure>
-<pre class="out">app:
+<!-- skills:ios-dev:start -->
+<nav class="jump" aria-label="Skills by group"><a href="#group-commands-you-type">Commands you type</a><a href="#group-build-and-see-it">Build and see it</a><a href="#group-ship-it">Ship it</a><a href="#group-crashes-and-hangs">Crashes and hangs</a><a href="#group-swiftdata-and-icloud">SwiftData and iCloud</a><a href="#group-swiftui-and-screens">SwiftUI and screens</a><a href="#group-camera-and-scanning">Camera and scanning</a><a href="#group-on-device-ai">On-device AI</a><a href="#group-privacy-and-system-features">Privacy and system features</a><a href="#group-the-app-s-website">The app’s website</a></nav>
+<section class="group" id="group-commands-you-type"><h2>Commands you type</h2><ul class="skills">
+<li id="command-ios-init" data-kind="command"><h3>Set up an app for these commands</h3><p>Finds the app’s settings and writes them to <code>.claude/app.yml</code>. Run it once in each app’s repo; every other command reads that file.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/ios-init.md">/ios-init</a> <span class="kind">command</span></p></li>
+<li id="command-preview" data-kind="command"><h3>Build it and see a screenshot</h3><p>Builds the app on the simulator and takes a screenshot. When you are away from the Mac, it sends the picture to your phone.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/preview.md">/preview</a> <span class="kind">command</span></p></li>
+<li id="command-fix" data-kind="command"><h3>Fix what looks wrong, with proof</h3><p>Describe what looks wrong. Claude changes the SwiftUI code, rebuilds and shows you a new screenshot.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/fix.md">/fix</a> <span class="kind">command</span></p></li>
+<li id="command-release" data-kind="command"><h3>Ship to TestFlight or the App Store</h3><p>Checks the app, uploads it and tags the release. It stops at every failed check. Add <code class="flag">--dry-run</code> to stop before the upload.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/release.md">/release</a> <span class="kind">command</span></p></li>
+<li id="command-site" data-kind="command"><h3>Make and publish the app’s website</h3><p>Creates, deploys and checks the app’s marketing site.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/site.md">/site</a> <span class="kind">command</span></p></li>
+<li id="command-ios-scaffold" data-kind="command"><h3>Bring a repo up to standard</h3><p>Compares the repo with the standard layout and walks through each difference with you.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/commands/ios-scaffold.md">/ios-scaffold</a> <span class="kind">command</span></p></li>
+</ul></section>
+<section class="group" id="group-build-and-see-it"><h2>Build and see it</h2><ul class="skills">
+<li id="app-preview" data-kind="skill"><h3>Screenshots on your phone</h3><p>Builds the app, opens the screen you name and sends you the screenshot. If the file cannot be sent, it goes through iMessage and iCloud Drive.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/app-preview/SKILL.md">app-preview</a></p></li>
+<li id="ios-build" data-kind="skill"><h3>Build for simulator or iPhone</h3><p>Builds for the simulator or a connected iPhone and works out signing and provisioning profiles for you.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ios-build/SKILL.md">ios-build</a></p></li>
+<li id="demo-recording" data-kind="skill"><h3>Record a feature demo</h3><p>Records the same demo video or GIF from the simulator every time, driven by a UI test.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/demo-recording/SKILL.md">demo-recording</a></p></li>
+<li id="parallel-ios-agent-fixes-single-sim" data-kind="skill"><h3>Many agents, a simulator each</h3><p>Lets several agents fix separate problems at once. Each gets its own files, its own simulator and its own build folder.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/parallel-ios-agent-fixes-single-sim/SKILL.md">parallel-ios-agent-fixes-single-sim</a></p></li>
+<li id="xcodebuild-plugin-macro-validation-per-invocation" data-kind="skill"><h3>Package plugins that block a build</h3><p>A Swift package with a build plugin or macro stops <code>xcodebuild</code> until you trust it. This passes the right flags on each build instead of changing the whole machine.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/xcodebuild-plugin-macro-validation-per-invocation/SKILL.md">xcodebuild-plugin-macro-validation-per-invocation</a></p></li>
+</ul></section>
+<section class="group" id="group-ship-it"><h2>Ship it</h2><ul class="skills">
+<li id="release" data-kind="skill"><h3>Release with checks at every step</h3><p>Takes finished code to App Store Connect: checks permission texts, entitlements and known crash causes, raises the version, writes the notes, uploads and tags.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/release/SKILL.md">release</a></p></li>
+<li id="ios-scaffold" data-kind="skill"><h3>One standard layout for app repos</h3><p>Adds the missing release files, notes and checklists to an app repo. It reports differences and never overwrites your files.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ios-scaffold/SKILL.md">ios-scaffold</a></p></li>
+<li id="fastlane-archive-multi-target-signing" data-kind="skill"><h3>Sign an app that has extensions</h3><p>The archive works, but the export fails after you add a widget or share extension. Every signed target needs its own profile, not only the app.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/fastlane-archive-multi-target-signing/SKILL.md">fastlane-archive-multi-target-signing</a></p></li>
+<li id="xcode-cloud-post-clone-contract" data-kind="skill"><h3>Xcode Cloud finds no project</h3><p>Xcode Cloud cannot find the project or resolves other package versions. Four rules for <code>ci_post_clone.sh</code>, plus a workflow recipe.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/xcode-cloud-post-clone-contract/SKILL.md">xcode-cloud-post-clone-contract</a></p></li>
+<li id="xcode-cloud-validate" data-kind="skill"><h3>Why Xcode Cloud rejects an archive</h3><p>Runs the export check on your Mac to find the real App Store error behind a vague Xcode Cloud failure.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/xcode-cloud-validate/SKILL.md">xcode-cloud-validate</a></p></li>
+<li id="inapp-whatsnew-popup-and-about-buildinfo" data-kind="skill"><h3>What’s New and About screens</h3><p>Ready-to-paste SwiftUI for a What’s New sheet that shows once per version, and an About screen with the build’s commit.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/inapp-whatsnew-popup-and-about-buildinfo/SKILL.md">inapp-whatsnew-popup-and-about-buildinfo</a></p></li>
+<li id="release-inapp-vs-asc-whatsnew-surfaces" data-kind="skill"><h3>Two What’s New texts that drift</h3><p>The text inside the app and the text in App Store Connect are separate. This checks both before a release.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/release-inapp-vs-asc-whatsnew-surfaces/SKILL.md">release-inapp-vs-asc-whatsnew-surfaces</a></p></li>
+</ul></section>
+<section class="group" id="group-crashes-and-hangs"><h2>Crashes and hangs</h2><ul class="skills">
+<li id="mainactor-launch-watchdog-audit" data-kind="skill"><h3>Killed at launch, 0x8BADF00D</h3><p>iOS kills the app because heavy work runs on the main thread at launch, sometimes at every launch. Finds that work and moves it off.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/mainactor-launch-watchdog-audit/SKILL.md">mainactor-launch-watchdog-audit</a></p></li>
+<li id="mainactor-runtime-isolation-trap" data-kind="skill"><h3>Random crash while drawing</h3><p>The app stops with <code>brk 1</code> while SwiftUI draws, often from a dynamic colour or image. Shows how to read the crash log and fix the closure.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/mainactor-runtime-isolation-trap/SKILL.md">mainactor-runtime-isolation-trap</a></p></li>
+<li id="swift6-mainactor-compile-fixes" data-kind="skill"><h3>Swift 6 isolation errors</h3><p>Errors after turning on Swift 6 or main-actor isolation by default. Shows which types to mark <code>nonisolated</code>, and what to do about <code>Decodable</code>.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swift6-mainactor-compile-fixes/SKILL.md">swift6-mainactor-compile-fixes</a></p></li>
+<li id="navigationsplitview-single-stack-per-detail-column" data-kind="skill"><h3>iPad-only navigation crash</h3><p><code>NavigationSplitView</code> crashes when several <code>NavigationStack</code>s stay mounted in one column. Mount only the active one.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/navigationsplitview-single-stack-per-detail-column/SKILL.md">navigationsplitview-single-stack-per-detail-column</a></p></li>
+<li id="file-handoff-inbox-backstop" data-kind="skill"><h3>One bad share crashes every launch</h3><p>A shared file, such as a very large photo, crashes the app at every start. Counts the attempts and sets the bad file aside.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/file-handoff-inbox-backstop/SKILL.md">file-handoff-inbox-backstop</a></p></li>
+<li id="scan-crash-recovery-store" data-kind="skill"><h3>Keep a long scan after a crash</h3><p>A long room or AR scan is lost when processing hangs. Saves the raw result first, so the next launch can recover it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/scan-crash-recovery-store/SKILL.md">scan-crash-recovery-store</a></p></li>
+<li id="devicectl-crashlog-oslog-cli-diagnostics" data-kind="skill"><h3>Crash logs from a real iPhone</h3><p>Pulls the crash log and system logs from a connected iPhone before anyone guesses, with the <code>devicectl</code> flags that work.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/devicectl-crashlog-oslog-cli-diagnostics/SKILL.md">devicectl-crashlog-oslog-cli-diagnostics</a></p></li>
+<li id="field-log-duration-clustering-race-diagnosis" data-kind="skill"><h3>Prove a race from field logs</h3><p>A bug happens only on real devices. Failures that cluster near a timeout in the logs point to a race, so you need not reproduce it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/field-log-duration-clustering-race-diagnosis/SKILL.md">field-log-duration-clustering-race-diagnosis</a></p></li>
+</ul></section>
+<section class="group" id="group-swiftdata-and-icloud"><h2>SwiftData and iCloud</h2><ul class="skills">
+<li id="swiftdata-cloudkit-model-rules" data-kind="skill"><h3>Models that sync without crashing</h3><p>The rules CloudKit adds to SwiftData models: defaults, relationships, reserved names, and a fallback when the store will not open.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftdata-cloudkit-model-rules/SKILL.md">swiftdata-cloudkit-model-rules</a></p></li>
+<li id="swiftdata-cloudkit-production-schema" data-kind="skill"><h3>Move the schema to Production</h3><p>What to check before you deploy a CloudKit schema, why <code>CD_</code> fields appear, and why renaming a synced property can lose data.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftdata-cloudkit-production-schema/SKILL.md">swiftdata-cloudkit-production-schema</a></p></li>
+<li id="swiftdata-inmemory-test-harness" data-kind="skill"><h3>SwiftData tests that don’t crash</h3><p>The test runner crashes on the second store test, or suites break each other. A test setup that avoids both.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftdata-inmemory-test-harness/SKILL.md">swiftdata-inmemory-test-harness</a></p></li>
+<li id="swiftdata-predicate-optional-coalesce-contains-trap" data-kind="skill"><h3>A query that compiles, then throws</h3><p>A <code>#Predicate</code> with <code>??</code> inside <code>contains()</code> compiles, then throws “bad LHS” when it runs. Shows a form that works.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftdata-predicate-optional-coalesce-contains-trap/SKILL.md">swiftdata-predicate-optional-coalesce-contains-trap</a></p></li>
+<li id="swiftdata-rollback-attribute-restore" data-kind="skill"><h3>Undo a save that failed halfway</h3><p>After a failed save, the screen can show values that were never stored. Keep the old values and put them back yourself.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftdata-rollback-attribute-restore/SKILL.md">swiftdata-rollback-attribute-restore</a></p></li>
+<li id="ios-photo-sidecar-store" data-kind="skill"><h3>Where to keep people’s photos</h3><p>Keeps photo files on disk beside the database, with thumbnails, a trash, iCloud sync and cover photos.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ios-photo-sidecar-store/SKILL.md">ios-photo-sidecar-store</a></p></li>
+</ul></section>
+<section class="group" id="group-swiftui-and-screens"><h2>SwiftUI and screens</h2><ul class="skills">
+<li id="swiftui-tabbar-swipe-nav-tradeoff" data-kind="skill"><h3>Tab bar and swipe together</h3><p>SwiftUI gives you a labelled tab bar or swiping between pages, not both. Compares the options and fixes links that open the wrong tab.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftui-tabbar-swipe-nav-tradeoff/SKILL.md">swiftui-tabbar-swipe-nav-tradeoff</a></p></li>
+<li id="swiftui-pushed-list-tabbar-scroll-clearance" data-kind="skill"><h3>Last row hidden by the tab bar</h3><p>A custom tab bar covers the end of a list on a pushed screen. Shows where to add the missing space.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftui-pushed-list-tabbar-scroll-clearance/SKILL.md">swiftui-pushed-list-tabbar-scroll-clearance</a></p></li>
+<li id="swiftui-sheet-in-sheet-uikit-present-bridge" data-kind="skill"><h3>Share sheet flashes and closes</h3><p>A share sheet, camera or mail screen opened from inside a sheet closes at once. Present it from the top view controller instead.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/swiftui-sheet-in-sheet-uikit-present-bridge/SKILL.md">swiftui-sheet-in-sheet-uikit-present-bridge</a></p></li>
+<li id="ios26-toolbar-leading-title-truncation" data-kind="skill"><h3>Title cut to one letter</h3><p>On iOS 26 a title on the leading side of the toolbar shrinks to one letter and dots. Shows how to keep it whole.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ios26-toolbar-leading-title-truncation/SKILL.md">ios26-toolbar-leading-title-truncation</a></p></li>
+<li id="realityview-fullscreencover-black-defer-mount" data-kind="skill"><h3>3D view shows only black</h3><p>A RealityKit view is black when it opens full screen, because the scene starts during the animation. Wait, then mount it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/realityview-fullscreencover-black-defer-mount/SKILL.md">realityview-fullscreencover-black-defer-mount</a></p></li>
+<li id="alternate-app-icons" data-kind="skill"><h3>Let people pick an app icon</h3><p>Adds a choice of app icons to an app built with XcodeGen, and keeps the new icon as the default.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/alternate-app-icons/SKILL.md">alternate-app-icons</a></p></li>
+<li id="query-derived-typeahead-vocabulary" data-kind="skill"><h3>Suggestions that stay fresh</h3><p>Builds typing suggestions from what people have saved, not from a fixed list that goes out of date.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/query-derived-typeahead-vocabulary/SKILL.md">query-derived-typeahead-vocabulary</a></p></li>
+</ul></section>
+<section class="group" id="group-camera-and-scanning"><h2>Camera and scanning</h2><ul class="skills">
+<li id="avfoundation-capture-delivery-watchdog" data-kind="skill"><h3>Camera stuck after a photo</h3><p>The shutter button never comes back and there is no error. Adds a timeout and explains the race behind it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/avfoundation-capture-delivery-watchdog/SKILL.md">avfoundation-capture-delivery-watchdog</a></p></li>
+<li id="scan-capture-quality-gates" data-kind="skill"><h3>Blurry scans and bad names</h3><p>Warns about blurry photos without blocking plain objects, and stops background text from becoming an item’s name.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/scan-capture-quality-gates/SKILL.md">scan-capture-quality-gates</a></p></li>
+<li id="vision-barcode-cidetector-fallback" data-kind="skill"><h3>QR codes not found on the simulator</h3><p>Vision finds nothing in a valid QR code on the simulator. Falls back to <code>CIDetector</code>, which reads QR codes only.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/vision-barcode-cidetector-fallback/SKILL.md">vision-barcode-cidetector-fallback</a></p></li>
+<li id="nonsendable-hardware-handle-inline-io" data-kind="skill"><h3>NFC and Bluetooth in Swift 6</h3><p>An NFC tag or Bluetooth device cannot be passed to a background helper in Swift 6. Read it in place and move out only the logic.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/nonsendable-hardware-handle-inline-io/SKILL.md">nonsendable-hardware-handle-inline-io</a></p></li>
+</ul></section>
+<section class="group" id="group-on-device-ai"><h2>On-device AI</h2><ul class="skills">
+<li id="vision-layout-ocr-grounding" data-kind="skill"><h3>Answers that match the document</h3><p>The on-device model misreads a scan. Feed it text with its layout from Vision, not the plain text of the PDF.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/vision-layout-ocr-grounding/SKILL.md">vision-layout-ocr-grounding</a></p></li>
+<li id="ondevice-generable-anti-hallucination" data-kind="skill"><h3>Output that hangs or invents</h3><p>Apple’s on-device model never answers, or fills in made-up values. Keep the output type flat, ask for exact quotes and trim long input.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ondevice-generable-anti-hallucination/SKILL.md">ondevice-generable-anti-hallucination</a></p></li>
+<li id="ondevice-model-eval-harness-kill-criteria" data-kind="skill"><h3>Choose a model by testing it</h3><p>Runs the candidate models offline on your own cases, with the reasons to reject one written down first.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ondevice-model-eval-harness-kill-criteria/SKILL.md">ondevice-model-eval-harness-kill-criteria</a></p></li>
+<li id="ml-actor-lazy-load-graded-eviction" data-kind="skill"><h3>Load a big model without a freeze</h3><p>Loads a heavy model only when it is needed, remembers a failed load, and on a memory warning waits for work in progress before freeing it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/ml-actor-lazy-load-graded-eviction/SKILL.md">ml-actor-lazy-load-graded-eviction</a></p></li>
+<li id="async-enrichment-silent-loss-outcome-states" data-kind="skill"><h3>AI results that vanish silently</h3><p>A background AI result is dropped and nobody can tell. Gives “not ready” and “ran, but not used” their own visible states.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/async-enrichment-silent-loss-outcome-states/SKILL.md">async-enrichment-silent-loss-outcome-states</a></p></li>
+<li id="background-assets-apple-hosted-packs" data-kind="skill"><h3>Model downloads that fail to unpack</h3><p>A pack hosted by Apple fails to download or unpack, sometimes only in TestFlight. Walks through the known causes.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/background-assets-apple-hosted-packs/SKILL.md">background-assets-apple-hosted-packs</a></p></li>
+<li id="background-assets-manifest-drift-blind-redownload" data-kind="skill"><h3>Don’t download a big model twice</h3><p>Gets the current manifest format from Apple’s tool and checks your local copy before downloading a large model again.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/background-assets-manifest-drift-blind-redownload/SKILL.md">background-assets-manifest-drift-blind-redownload</a></p></li>
+</ul></section>
+<section class="group" id="group-privacy-and-system-features"><h2>Privacy and system features</h2><ul class="skills">
+<li id="biometric-applock" data-kind="skill"><h3>A Face ID lock that holds</h3><p>Builds or reviews a Face ID and passcode lock, with four real ways past it and how to close them.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/biometric-applock/SKILL.md">biometric-applock</a></p></li>
+<li id="deep-link-resolver-applock-pathtraversal" data-kind="skill"><h3>Links that slip past the lock</h3><p>A link can open a document on top of the lock screen. Sends every link through one check that also rejects bad paths.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/deep-link-resolver-applock-pathtraversal/SKILL.md">deep-link-resolver-applock-pathtraversal</a></p></li>
+<li id="pasteboard-universal-clipboard-egress" data-kind="skill"><h3>Copied text leaving the phone</h3><p>Text you copy in the app reaches your other devices and stays there. Limits each copy to this device and lets it expire.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/pasteboard-universal-clipboard-egress/SKILL.md">pasteboard-universal-clipboard-egress</a></p></li>
+<li id="diagnostic-export-error-redaction-boundary" data-kind="skill"><h3>Error reports that leak content</h3><p>A “share diagnostics” button can send file paths and scanned text. Exports only the error’s domain and code.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/diagnostic-export-error-redaction-boundary/SKILL.md">diagnostic-export-error-redaction-boundary</a></p></li>
+<li id="widget-appgroup-snapshot-bridge" data-kind="skill"><h3>Widgets that go blank</h3><p>A widget goes blank after a sync or shows private items while the app is locked. Shares one safe snapshot between app and widget.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/widget-appgroup-snapshot-bridge/SKILL.md">widget-appgroup-snapshot-bridge</a></p></li>
+<li id="siri-app-intents-ios26-reliability" data-kind="skill"><h3>Siri phrases that work</h3><p>Siri ignores a phrase or opens another app. Covers phrase limits, phrases with values, and words you teach it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/siri-app-intents-ios26-reliability/SKILL.md">siri-app-intents-ios26-reliability</a></p></li>
+<li id="shared-action-overload-callsite-audit" data-kind="skill"><h3>One action, too many callers</h3><p>You change a shared action for one screen and break the others. Check every place that uses it first.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/shared-action-overload-callsite-audit/SKILL.md">shared-action-overload-callsite-audit</a></p></li>
+<li id="shared-resource-per-owner-scoping" data-kind="skill"><h3>One screen stops another’s work</h3><p>Closing one screen stops the camera or recording another still needs. Tracks who owns the session before stopping it.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/shared-resource-per-owner-scoping/SKILL.md">shared-resource-per-owner-scoping</a></p></li>
+<li id="xcodegen-test-targets" data-kind="skill"><h3>Add tests to an app without any</h3><p>Adds unit and UI test targets to an XcodeGen app, set up so that the tests really run.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/xcodegen-test-targets/SKILL.md">xcodegen-test-targets</a></p></li>
+</ul></section>
+<section class="group" id="group-the-app-s-website"><h2>The app’s website</h2><ul class="skills">
+<li id="site-pages-deploy-kit" data-kind="skill"><h3>Marketing site on GitHub Pages</h3><p>A standard site for an app: the source stays in the app’s repo and is published to a public GitHub Pages repo.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/site-pages-deploy-kit/SKILL.md">site-pages-deploy-kit</a></p></li>
+<li id="site-og-favicon-verify" data-kind="skill"><h3>Link previews without a picture</h3><p>A shared link shows no picture or a stretched one. Checks the preview image, page tags and icons.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/site-og-favicon-verify/SKILL.md">site-og-favicon-verify</a></p></li>
+<li id="pillow-favicon-set-no-rasterizer" data-kind="skill"><h3>Icons from a simple logo</h3><p>Makes every icon size from a simple logo with Python, when no SVG converter is installed.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/pillow-favicon-set-no-rasterizer/SKILL.md">pillow-favicon-set-no-rasterizer</a></p></li>
+<li id="legal-pages-css-scoping-bleed" data-kind="skill"><h3>Broken privacy and support pages</h3><p>The home page’s styles leak into the privacy, support and legal pages. Separates them and keeps one menu and footer.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/legal-pages-css-scoping-bleed/SKILL.md">legal-pages-css-scoping-bleed</a></p></li>
+<li id="github-pages-flat-deploy-subdir-404" data-kind="skill"><h3>Deployed, but the page is a 404</h3><p>The deploy is green, but a page in a subfolder is missing. The copy step left that folder out.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/github-pages-flat-deploy-subdir-404/SKILL.md">github-pages-flat-deploy-subdir-404</a></p></li>
+<li id="subpage-nav-anchor-baseurl-ssr-label-drift" data-kind="skill"><h3>Menu links that break on subpages</h3><p>Links such as <code>#work</code> fail on every page but the home page. Fixes the paths, and labels that differ when the page loads.</p><p class="src"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/skills/subpage-nav-anchor-baseurl-ssr-label-drift/SKILL.md">subpage-nav-anchor-baseurl-ssr-label-drift</a></p></li>
+</ul></section>
+<!-- skills:ios-dev:end -->
+<section class="group"><h2>The one settings file</h2>
+<figure><pre class="out">app:
   name: MyApp
   bundle_id: com.example.myapp
   scheme: MyApp
   team_id: TEAMID123
   url_scheme: myapp</pre>
-<figcaption>The one settings file, <code>.claude/app.yml</code>. <code>/ios-init</code> writes it for you; every other command reads it.</figcaption>
-</figure>
-<section>
-<h2>Install</h2>
-<div class="code cmds">
-  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
-  <div class="cl"><code class="ct">/plugin install ios-dev@claude-skills</code><button class="copy" type="button" data-copy="/plugin install ios-dev@claude-skills">Copy</button></div>
-</div>
-<p>Then, once in each app’s repo:</p>
-<div class="code cmds">
-  <div class="cl"><code class="ct">/ios-init</code><button class="copy" type="button" data-copy="/ios-init">Copy</button></div>
-</div>
+<figcaption><code>.claude/app.yml</code>. <code>/ios-init</code> writes it for you; every other command reads it.</figcaption></figure>
 </section>
-<section>
-<h2>What you will use</h2>
-<dl class="uses">
-<dt><code>/preview</code></dt>
-<dd>Builds the app on the simulator and takes a screenshot. When you are away from the Mac, it sends the picture to your phone. Add a deep link the app knows to open one screen.</dd>
-<dt><code>/fix</code></dt>
-<dd>Describe what looks wrong. Claude changes the SwiftUI code, rebuilds and shows you a new screenshot.</dd>
-<dt><code>/release</code></dt>
-<dd>Checks the app, uploads it to TestFlight or the App Store and tags the release. It stops at every failed check.</dd>
-<dt><code>/site</code></dt>
-<dd>Creates, deploys and checks the app’s marketing site.</dd>
-<dt>Skills for real iOS bugs</dt>
-<dd>Claude loads one when it meets the problem: launch crashes, SwiftData with CloudKit, camera capture, signing. <a href="../catalog.html">Search them in the catalog</a>.</dd>
-</dl>
-</section>
-<section>
-<h2>Limits and fixes</h2>
-<details>
+
+<section class="group"><h2>Limits and fixes</h2>
+<div><details>
 <summary>What it needs</summary>
 <p>A Mac with Xcode. Claude sends screenshots as files where it can. Otherwise they go to iCloud Drive with an iMessage, which needs your address in <code>IMESSAGE_TO</code>. Releases need an App Store Connect API key.</p>
 </details>
@@ -78,14 +142,10 @@
 <details>
 <summary>Try a release without uploading</summary>
 <p><code>/release testflight --dry-run</code> stops before the upload.</p>
-</details>
+</details><p class="all"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/README.md">Full reference on GitHub</a></p></div>
 </section>
-<section>
-<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/ios-dev/README.md">Full reference on GitHub</a></p>
-</section>
-</div>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../../docs/architecture.html">How the repo fits together</a></p></div></footer>
 <script src="../../site/assets/site.js" defer></script>
 </body>
 </html>

@@ -5,77 +5,242 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>claude-skills: plugins for Claude Code</title>
-<meta name="description" content="Small tools for Claude Code and Copilot. Add the marketplace once, then pick what you want.">
+<meta name="description" content="Plugins for Claude Code, made from real work. When a job or a bug comes up again, Claude already knows what to do.">
 <meta property="og:title" content="claude-skills: plugins for Claude Code">
-<meta property="og:description" content="Small tools for Claude Code and Copilot. Add the marketplace once, then pick what you want.">
+<meta property="og:description" content="Plugins for Claude Code, made from real work. When a job or a bug comes up again, Claude already knows what to do.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>Plugins for Claude&nbsp;Code</h1>
-<p class="lead">Each one came out of real work. Add the marketplace once, then pick what you want.</p>
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="hero">
+<div class="field" aria-hidden="true"><div class="plane">
+<!-- plates:start -->
+<i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1 hot"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0 hot"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4 hot"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3 hot"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2 hot"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1 hot"></i><i class="w3"></i><i class="w0"></i><i class="w2"></i><i class="w4"></i><i class="w1"></i>
+<!-- plates:end -->
+</div></div>
+<div class="wrap"><h1>Never solve<br>it <em>twice</em>.</h1>
+<p class="lead">Plugins for Claude Code, made from real work. When a job or a bug comes up again, Claude already knows what to do.</p>
 <div class="code cmds">
   <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
 </div>
 </div>
 </header>
-<main id="main" class="wrap">
-<ul class="products">
-<li>
-<h2><a href="../docs/features/ios-dev.html">ios-dev</a></h2>
-<p>Build an iOS app, see the screenshot on your phone and ship to TestFlight, all from chat.</p>
+<main id="main">
+<section class="plugin"><div class="wrap">
+<div class="top"><div><h2><a href="../docs/features/ios-dev.html">ios-dev</a></h2>
+<p class="lead">Change an iOS app from chat, see it on your phone, and ship it. Most of these are fixes for bugs met in real apps.</p></div>
 <div class="code cmds">
   <div class="cl"><code class="ct">/plugin install ios-dev@claude-skills</code><button class="copy" type="button" data-copy="/plugin install ios-dev@claude-skills">Copy</button></div>
 </div>
-</li>
-<li>
-<h2><a href="../docs/features/session-compass.html">session-compass</a></h2>
-<p>Shows what each session is doing, what comes next and what is waiting on you.</p>
-<div class="code cmds">
-  <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
 </div>
-</li>
-<li>
-<h2><a href="../docs/features/core-workflow.html">core-workflow</a></h2>
-<p>Turns a lesson from one session into a skill every repo gets, and clears branches you have merged.</p>
+<!-- skills:ios-dev:start -->
+<div class="index">
+<section><h3>Commands you type</h3><ul>
+<li><a href="../docs/features/ios-dev.html#command-ios-init"><code>/ios-init</code>Set up an app for these commands</a></li>
+<li><a href="../docs/features/ios-dev.html#command-preview"><code>/preview</code>Build it and see a screenshot</a></li>
+<li><a href="../docs/features/ios-dev.html#command-fix"><code>/fix</code>Fix what looks wrong, with proof</a></li>
+<li><a href="../docs/features/ios-dev.html#command-release"><code>/release</code>Ship to TestFlight or the App Store</a></li>
+<li><a href="../docs/features/ios-dev.html#command-site"><code>/site</code>Make and publish the app’s website</a></li>
+<li><a href="../docs/features/ios-dev.html#command-ios-scaffold"><code>/ios-scaffold</code>Bring a repo up to standard</a></li>
+</ul></section>
+<section><h3>Build and see it</h3><ul>
+<li><a href="../docs/features/ios-dev.html#app-preview">Screenshots on your phone</a></li>
+<li><a href="../docs/features/ios-dev.html#ios-build">Build for simulator or iPhone</a></li>
+<li><a href="../docs/features/ios-dev.html#demo-recording">Record a feature demo</a></li>
+<li><a href="../docs/features/ios-dev.html#parallel-ios-agent-fixes-single-sim">Many agents, a simulator each</a></li>
+<li><a href="../docs/features/ios-dev.html#xcodebuild-plugin-macro-validation-per-invocation">Package plugins that block a build</a></li>
+</ul></section>
+<section><h3>Ship it</h3><ul>
+<li><a href="../docs/features/ios-dev.html#release">Release with checks at every step</a></li>
+<li><a href="../docs/features/ios-dev.html#ios-scaffold">One standard layout for app repos</a></li>
+<li><a href="../docs/features/ios-dev.html#fastlane-archive-multi-target-signing">Sign an app that has extensions</a></li>
+<li><a href="../docs/features/ios-dev.html#xcode-cloud-post-clone-contract">Xcode Cloud finds no project</a></li>
+<li><a href="../docs/features/ios-dev.html#xcode-cloud-validate">Why Xcode Cloud rejects an archive</a></li>
+<li><a href="../docs/features/ios-dev.html#inapp-whatsnew-popup-and-about-buildinfo">What’s New and About screens</a></li>
+<li><a href="../docs/features/ios-dev.html#release-inapp-vs-asc-whatsnew-surfaces">Two What’s New texts that drift</a></li>
+</ul></section>
+<section><h3>Crashes and hangs</h3><ul>
+<li><a href="../docs/features/ios-dev.html#mainactor-launch-watchdog-audit">Killed at launch, 0x8BADF00D</a></li>
+<li><a href="../docs/features/ios-dev.html#mainactor-runtime-isolation-trap">Random crash while drawing</a></li>
+<li><a href="../docs/features/ios-dev.html#swift6-mainactor-compile-fixes">Swift 6 isolation errors</a></li>
+<li><a href="../docs/features/ios-dev.html#navigationsplitview-single-stack-per-detail-column">iPad-only navigation crash</a></li>
+<li><a href="../docs/features/ios-dev.html#file-handoff-inbox-backstop">One bad share crashes every launch</a></li>
+<li><a href="../docs/features/ios-dev.html#scan-crash-recovery-store">Keep a long scan after a crash</a></li>
+<li><a href="../docs/features/ios-dev.html#devicectl-crashlog-oslog-cli-diagnostics">Crash logs from a real iPhone</a></li>
+<li><a href="../docs/features/ios-dev.html#field-log-duration-clustering-race-diagnosis">Prove a race from field logs</a></li>
+</ul></section>
+<section><h3>SwiftData and iCloud</h3><ul>
+<li><a href="../docs/features/ios-dev.html#swiftdata-cloudkit-model-rules">Models that sync without crashing</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftdata-cloudkit-production-schema">Move the schema to Production</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftdata-inmemory-test-harness">SwiftData tests that don’t crash</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftdata-predicate-optional-coalesce-contains-trap">A query that compiles, then throws</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftdata-rollback-attribute-restore">Undo a save that failed halfway</a></li>
+<li><a href="../docs/features/ios-dev.html#ios-photo-sidecar-store">Where to keep people’s photos</a></li>
+</ul></section>
+<section><h3>SwiftUI and screens</h3><ul>
+<li><a href="../docs/features/ios-dev.html#swiftui-tabbar-swipe-nav-tradeoff">Tab bar and swipe together</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftui-pushed-list-tabbar-scroll-clearance">Last row hidden by the tab bar</a></li>
+<li><a href="../docs/features/ios-dev.html#swiftui-sheet-in-sheet-uikit-present-bridge">Share sheet flashes and closes</a></li>
+<li><a href="../docs/features/ios-dev.html#ios26-toolbar-leading-title-truncation">Title cut to one letter</a></li>
+<li><a href="../docs/features/ios-dev.html#realityview-fullscreencover-black-defer-mount">3D view shows only black</a></li>
+<li><a href="../docs/features/ios-dev.html#alternate-app-icons">Let people pick an app icon</a></li>
+<li><a href="../docs/features/ios-dev.html#query-derived-typeahead-vocabulary">Suggestions that stay fresh</a></li>
+</ul></section>
+<section><h3>Camera and scanning</h3><ul>
+<li><a href="../docs/features/ios-dev.html#avfoundation-capture-delivery-watchdog">Camera stuck after a photo</a></li>
+<li><a href="../docs/features/ios-dev.html#scan-capture-quality-gates">Blurry scans and bad names</a></li>
+<li><a href="../docs/features/ios-dev.html#vision-barcode-cidetector-fallback">QR codes not found on the simulator</a></li>
+<li><a href="../docs/features/ios-dev.html#nonsendable-hardware-handle-inline-io">NFC and Bluetooth in Swift 6</a></li>
+</ul></section>
+<section><h3>On-device AI</h3><ul>
+<li><a href="../docs/features/ios-dev.html#vision-layout-ocr-grounding">Answers that match the document</a></li>
+<li><a href="../docs/features/ios-dev.html#ondevice-generable-anti-hallucination">Output that hangs or invents</a></li>
+<li><a href="../docs/features/ios-dev.html#ondevice-model-eval-harness-kill-criteria">Choose a model by testing it</a></li>
+<li><a href="../docs/features/ios-dev.html#ml-actor-lazy-load-graded-eviction">Load a big model without a freeze</a></li>
+<li><a href="../docs/features/ios-dev.html#async-enrichment-silent-loss-outcome-states">AI results that vanish silently</a></li>
+<li><a href="../docs/features/ios-dev.html#background-assets-apple-hosted-packs">Model downloads that fail to unpack</a></li>
+<li><a href="../docs/features/ios-dev.html#background-assets-manifest-drift-blind-redownload">Don’t download a big model twice</a></li>
+</ul></section>
+<section><h3>Privacy and system features</h3><ul>
+<li><a href="../docs/features/ios-dev.html#biometric-applock">A Face ID lock that holds</a></li>
+<li><a href="../docs/features/ios-dev.html#deep-link-resolver-applock-pathtraversal">Links that slip past the lock</a></li>
+<li><a href="../docs/features/ios-dev.html#pasteboard-universal-clipboard-egress">Copied text leaving the phone</a></li>
+<li><a href="../docs/features/ios-dev.html#diagnostic-export-error-redaction-boundary">Error reports that leak content</a></li>
+<li><a href="../docs/features/ios-dev.html#widget-appgroup-snapshot-bridge">Widgets that go blank</a></li>
+<li><a href="../docs/features/ios-dev.html#siri-app-intents-ios26-reliability">Siri phrases that work</a></li>
+<li><a href="../docs/features/ios-dev.html#shared-action-overload-callsite-audit">One action, too many callers</a></li>
+<li><a href="../docs/features/ios-dev.html#shared-resource-per-owner-scoping">One screen stops another’s work</a></li>
+<li><a href="../docs/features/ios-dev.html#xcodegen-test-targets">Add tests to an app without any</a></li>
+</ul></section>
+<section><h3>The app’s website</h3><ul>
+<li><a href="../docs/features/ios-dev.html#site-pages-deploy-kit">Marketing site on GitHub Pages</a></li>
+<li><a href="../docs/features/ios-dev.html#site-og-favicon-verify">Link previews without a picture</a></li>
+<li><a href="../docs/features/ios-dev.html#pillow-favicon-set-no-rasterizer">Icons from a simple logo</a></li>
+<li><a href="../docs/features/ios-dev.html#legal-pages-css-scoping-bleed">Broken privacy and support pages</a></li>
+<li><a href="../docs/features/ios-dev.html#github-pages-flat-deploy-subdir-404">Deployed, but the page is a 404</a></li>
+<li><a href="../docs/features/ios-dev.html#subpage-nav-anchor-baseurl-ssr-label-drift">Menu links that break on subpages</a></li>
+</ul></section>
+</div>
+<!-- skills:ios-dev:end -->
+<p class="all"><a href="../docs/features/ios-dev.html">What each one does</a></p>
+</div></section>
+<section class="plugin"><div class="wrap">
+<div class="top"><div><h2><a href="../docs/features/core-workflow.html">core-workflow</a></h2>
+<p class="lead">Turn a lesson into a skill every repo gets, write tests that catch more, and keep agents and branches tidy.</p></div>
 <div class="code cmds">
   <div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" type="button" data-copy="/plugin install core-workflow@claude-skills">Copy</button></div>
 </div>
-</li>
-<li>
-<h2><a href="../docs/features/social-post.html">social-post</a></h2>
-<p>Drafts a post for X and LinkedIn. You read it, then send it with one Touch ID tap.</p>
+</div>
+<!-- skills:core-workflow:start -->
+<div class="index">
+<section><h3>Commands you type</h3><ul>
+<li><a href="../docs/features/core-workflow.html#command-learn"><code>/learn</code>Turn a lesson into a skill</a></li>
+<li><a href="../docs/features/core-workflow.html#command-cleanup-branches"><code>/cleanup-branches</code>Delete branches that are merged</a></li>
+<li><a href="../docs/features/core-workflow.html#command-contribute-skill"><code>/contribute-skill</code>Send a new skill back here</a></li>
+</ul></section>
+<section><h3>Everyday work</h3><ul>
+<li><a href="../docs/features/core-workflow.html#tests-with-teeth">Fewer tests that catch more</a></li>
+<li><a href="../docs/features/core-workflow.html#branch-test-checklist">What a human must still test</a></li>
+<li><a href="../docs/features/core-workflow.html#dev-tracker-portable">Track bugs inside the repo</a></li>
+<li><a href="../docs/features/core-workflow.html#learn-lesson">Save what this session taught you</a></li>
+<li><a href="../docs/features/core-workflow.html#contribute">Improve these skills from any repo</a></li>
+<li><a href="../docs/features/core-workflow.html#chrome-form-widgets">Web forms that don’t really fill</a></li>
+</ul></section>
+<section><h3>Working with subagents</h3><ul>
+<li><a href="../docs/features/core-workflow.html#subagent-dispatch">The right model for each job</a></li>
+<li><a href="../docs/features/core-workflow.html#subagent-report-truncation-delivery-contract">Reports cut off halfway</a></li>
+<li><a href="../docs/features/core-workflow.html#subagent-buildverify-tool-grant-check">An agent that waits forever</a></li>
+<li><a href="../docs/features/core-workflow.html#blast-radius-rm-hold-unattended-subagent-stall">A delete that stalls an agent</a></li>
+<li><a href="../docs/features/core-workflow.html#worktree-isolation-guard-refuses-complex-bash">Commands refused in a worktree</a></li>
+<li><a href="../docs/features/core-workflow.html#implementer">Builds one task, test first <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#reviewer">Reviews a change, edits nothing <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#web-researcher">Looks things up, with sources <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#image-parser">Reads screenshots <span class="kind">agent</span></a></li>
+</ul></section>
+<section><h3>GitHub and publishing</h3><ul>
+<li><a href="../docs/features/core-workflow.html#repo-bootstrap">Set up a new repo in one pass</a></li>
+<li><a href="../docs/features/core-workflow.html#github-repo-go-public-preflight-scan">Find secrets before going public</a></li>
+<li><a href="../docs/features/core-workflow.html#github-solo-branch-protection-codeowners">Protect a repo you own alone</a></li>
+<li><a href="../docs/features/core-workflow.html#skills-sh-audit-warn-socket-anomaly-trust-hub-tags">Clear a skills.sh warning</a></li>
+</ul></section>
+<section><h3>Automation and hooks</h3><ul>
+<li><a href="../docs/features/core-workflow.html#launchd-git-automation-self-heal">Scheduled git jobs that die quietly</a></li>
+<li><a href="../docs/features/core-workflow.html#unattended-claude-p-launchd-auth-status-truthfulness">Claude on a schedule, honestly</a></li>
+<li><a href="../docs/features/core-workflow.html#hook-merge-base-diff-command-regex-anchoring">A hook that never fires</a></li>
+<li><a href="../docs/features/core-workflow.html#declarative-hook-rules-inert-without-dispatcher">Hook rules nobody loads</a></li>
+<li><a href="../docs/features/core-workflow.html#claude-mod-store-race-host-rules-checklist">Write a Claude Code mod safely</a></li>
+<li><a href="../docs/features/core-workflow.html#claude-transcript-purge-accreting-stats-archive">Stats that outlive the logs</a></li>
+<li><a href="../docs/features/core-workflow.html#xcode-license-blocks-git-exit-69">Every git command fails, exit 69</a></li>
+<li><a href="../docs/features/core-workflow.html#shellcheck-on-edit">Checks each shell script you edit <span class="kind">hook</span></a></li>
+<li><a href="../docs/features/core-workflow.html#skill-hint">Spots an error it has seen before <span class="kind">hook</span></a></li>
+</ul></section>
+</div>
+<!-- skills:core-workflow:end -->
+<p class="all"><a href="../docs/features/core-workflow.html">What each one does</a></p>
+</div></section>
+<section class="plugin"><div class="wrap show">
+<div><h2><a href="../docs/features/session-compass.html">session-compass</a></h2>
+<p class="lead">See what each session is doing, what comes next and what is waiting on you.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
+</div>
+<p class="all"><a href="../docs/features/session-compass.html">See how it works</a></p></div>
+<div class="settle"><div class="session"><div><p>Cubby · feat/session-mods · PR&nbsp;#42 needs review · Goal: Ship the session mods</p>
+<p>4/6 · <b>! Approve design</b> · Now:&nbsp;Pane · Next:&nbsp;Review</p></div></div></div>
+</div></section>
+<section class="plugin"><div class="wrap show">
+<div><h2><a href="../docs/features/social-post.html">social-post</a></h2>
+<p class="lead">Claude drafts a post for X and LinkedIn. You read it, and only you can send it.</p>
 <div class="code cmds">
   <div class="cl"><code class="ct">/plugin install social-post@claude-skills</code><button class="copy" type="button" data-copy="/plugin install social-post@claude-skills">Copy</button></div>
 </div>
-</li>
-<li>
-<h2><a href="../docs/features/cache-clock.html">cache-clock</a></h2>
-<p>For GitHub Copilot. Asks before you send a message that would cost more because the cache went cold.</p>
+<p class="all"><a href="../docs/features/social-post.html">See how it works</a></p></div>
+<div class="settle"><pre class="out">--- X, public (118 of 280 characters)
+session-compass 0.4 is out. It shows what a Claude Code session is doing, what comes next, and what is waiting on you.
+--- X charges about $0.015
+
+Saved as 20261227-3f4bbc. <b>Nothing was sent.</b></pre></div>
+</div></section>
+<section class="plugin"><div class="wrap show">
+<div><h2><a href="../docs/features/cache-clock.html">cache-clock</a></h2>
+<p class="lead">For GitHub Copilot. It asks before you send a message that costs more because the cache went cold.</p>
 <div class="code cmds">
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">Copy</button></div>
 </div>
-</li>
-</ul>
-<div class="more">
-<p><a href="../docs/catalog.html">Search every skill and command</a></p>
-<p><a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a> makes dashboards, diagrams and videos. It has its own site.</p>
-<p>The skills also work in <a href="https://github.com/abhijitbansal/claude-skills#other-ai-tools-codex-copilot-cli-hermes-">Codex, Copilot CLI and other agents</a>.</p>
+<p class="all"><a href="../docs/features/cache-clock.html">See how it works</a></p></div>
+<div class="settle"><video data-src="../docs/features/showcase/cache-clock/video.mp4" data-poster="../docs/features/showcase/cache-clock/poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" hidden aria-label="17-second silent video: the cache goes cold, and Cache Clock asks before the costly message goes out"></video>
+<noscript><p><a href="../docs/features/showcase/cache-clock/video.mp4">Watch the video</a></p></noscript></div>
+</div></section>
+<section class="plugin"><div class="wrap">
+<div class="top"><div><h2><a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a></h2>
+<p class="lead">Pages, diagrams and videos that work offline. It has its own site.</p></div>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install portable-artifacts@claude-skills</code><button class="copy" type="button" data-copy="/plugin install portable-artifacts@claude-skills">Copy</button></div>
 </div>
+</div>
+<div class="index"><ul>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-dashboard</code>Dashboards from your data files</a></li>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-diagram</code>Diagrams you can explore</a></li>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-explainer</code>Explainers, recaps and slides</a></li>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-motion</code>Short animated videos</a></li>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-demo</code>Demo videos of a web app</a></li>
+<li><a href="https://abhijitbansal.github.io/portable-artifacts/"><code>make-scene</code>Data as a 3D world</a></li>
+</ul></div>
+<p class="all">The skills also work in <a href="https://github.com/abhijitbansal/claude-skills#other-ai-tools-codex-copilot-cli-hermes-">Codex, Copilot CLI and other agents</a>.</p>
+</div></section>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../docs/architecture.html">How the repo fits together</a></p></div></footer>
 <script src="assets/site.js" defer></script>
 </body>
 </html>

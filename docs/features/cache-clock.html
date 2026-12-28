@@ -5,50 +5,42 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cache-clock · claude-skills</title>
-<meta name="description" content="For GitHub Copilot: see when the prompt cache goes cold and get asked before it costs you.">
+<meta name="description" content="GitHub Copilot asks before you send a message that costs more because the cache went cold.">
 <meta property="og:title" content="cache-clock · claude-skills">
-<meta property="og:description" content="For GitHub Copilot: see when the prompt cache goes cold and get asked before it costs you.">
+<meta property="og:description" content="GitHub Copilot asks before you send a message that costs more because the cache went cold.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/cache-clock.html">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<script src="../../site/assets/theme.js"></script>
 <link rel="stylesheet" href="../../site/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>cache-clock</h1>
-<p class="lead">Step away from Copilot for a few minutes and your next message can cost far more. This asks you first.</p>
-</div>
-</header>
-<main id="main" class="wrap">
-<div class="body">
-<figure>
-<video src="showcase/cache-clock/video.mp4" poster="showcase/cache-clock/poster.jpg" width="1280" height="720" controls muted playsinline preload="none"></video>
-<figcaption>17 seconds, no sound. <a href="showcase/cache-clock/how-it-works.html">See how it works, step by step</a>.</figcaption>
-</figure>
-<section>
-<h2>Install</h2>
-<p>For Copilot CLI:</p>
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="head"><div class="wrap"><div><h1>cache-clock</h1>
+<p class="lead">GitHub Copilot asks before you send a message that costs more because the cache went cold.</p></div>
+<div class="body"><p>For Copilot CLI:</p>
 <div class="code cmds">
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">Copy</button></div>
 </div>
 <p>Start a new session and allow it to register hooks when Copilot asks.</p>
-<p>For Copilot chat in VS Code, run this in each repo:</p>
+<p>For Copilot chat in VS Code, in each repo:</p>
 <div class="code cmds">
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project">Copy</button></div>
 </div>
-<p>Then turn on <code>chat.canvases.enabled</code> in the VS Code settings and reload the window.</p>
-</section>
-<section>
-<h2>What you will use</h2>
+<p>Then turn on <code>chat.canvases.enabled</code> in the settings and reload the window.</p></div>
+</div></header>
+<main id="main" class="wrap">
+<figure class="sample settle"><video data-src="showcase/cache-clock/video.mp4" data-poster="showcase/cache-clock/poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" hidden aria-label="17-second silent video: the cache goes cold, and Cache Clock asks before the costly message goes out"></video>
+<noscript><p><a href="showcase/cache-clock/video.mp4">Watch the video</a></p></noscript>
+<figcaption>17 seconds, no sound. <a href="showcase/cache-clock/how-it-works.html">See how it works, step by step</a>.</figcaption></figure>
+<section class="group"><h2>What you will use</h2>
 <dl class="uses">
 <dt>The question</dt>
 <dd>When the cache is cold and sending would cost at least $0.10 more, it asks: Send anyway, or Don’t send. Don’t send costs nothing.</dd>
@@ -63,9 +55,8 @@
 </div></dd>
 </dl>
 </section>
-<section>
-<h2>Limits and fixes</h2>
-<details>
+<section class="group"><h2>Limits and fixes</h2>
+<div><details>
 <summary><code>/cache-clock</code> does nothing</summary>
 <p>Copilot CLI may need experimental mode. Run <code>/experimental on</code>, restart it and accept the prompts.</p>
 </details>
@@ -80,14 +71,10 @@
 <details>
 <summary>What was tested</summary>
 <p>Copilot CLI 1.0.95 and Copilot chat in VS Code. Models with no known price get a warning instead of a question.</p>
-</details>
+</details><p class="all"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/tools/cache-clock/README.md">Full reference on GitHub</a></p></div>
 </section>
-<section>
-<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/tools/cache-clock/README.md">Full reference on GitHub</a></p>
-</section>
-</div>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../../docs/architecture.html">How the repo fits together</a></p></div></footer>
 <script src="../../site/assets/site.js" defer></script>
 </body>
 </html>

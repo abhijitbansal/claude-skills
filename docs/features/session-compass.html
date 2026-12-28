@@ -5,47 +5,45 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>session-compass · claude-skills</title>
-<meta name="description" content="See what each Claude Code session is doing, what comes next and what waits on you.">
+<meta name="description" content="See where every session stands without scrolling back or asking.">
 <meta property="og:title" content="session-compass · claude-skills">
-<meta property="og:description" content="See what each Claude Code session is doing, what comes next and what waits on you.">
+<meta property="og:description" content="See where every session stands without scrolling back or asking.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/session-compass.html">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<script src="../../site/assets/theme.js"></script>
 <link rel="stylesheet" href="../../site/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>session-compass</h1>
-<p class="lead">See where every session stands without scrolling back or asking.</p>
-</div>
-</header>
-<main id="main" class="wrap">
-<div class="body">
-<figure>
-<pre class="out">Cubby · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: Ship the session mods
-4/6 · ! Approve design · Now: Pane · Next: Review · 7 artifacts
-
-❯</pre>
-<figcaption>The band sits above the prompt. The values here are a sample.</figcaption>
-</figure>
-<section>
-<h2>Install</h2>
-<div class="code cmds">
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="head"><div class="wrap"><div><h1>session-compass</h1>
+<p class="lead">See where every session stands without scrolling back or asking.</p></div>
+<div class="body"><div class="code cmds">
   <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
   <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
+</div></div>
+</div></header>
+<main id="main" class="wrap">
+<figure class="sample settle"><div class="session">
+<p class="said">❯ /compass</p>
+<dl>
+<dt>Done</dt><dd><p>✓ Spec · 1 doc</p><p>✓ Build · 2 commits, 1 push</p></dd>
+<dt>Now</dt><dd><p>▸ Pane</p></dd>
+<dt>Next</dt><dd><p>○ Review</p><p>○ Merge</p></dd>
+<dt>Waiting on you</dt><dd><p><b>! Approve design</b></p></dd>
+</dl>
+<div><p>Cubby · feat/session-mods · PR&nbsp;#42 needs review · Goal: Ship the session mods</p>
+<p>4/6 · <b>! Approve design</b> · Now:&nbsp;Pane · Next:&nbsp;Review</p></div>
 </div>
-</section>
-<section>
-<h2>What you will use</h2>
+<figcaption>The timeline, and the band that stays above the prompt. The values are a sample.</figcaption></figure>
+<section class="group"><h2>What you will use</h2>
 <dl class="uses">
 <dt>The band</dt>
 <dd>Up to two lines above the prompt: branch, open pull request, goal, current step, next step and what waits on you. It updates by itself.</dd>
@@ -57,9 +55,8 @@
 <dd>Takes the band away until the goal changes. <code>/compass show</code> brings it back.</dd>
 </dl>
 </section>
-<section>
-<h2>Limits and fixes</h2>
-<details>
+<section class="group"><h2>Limits and fixes</h2>
+<div><details>
 <summary>The pull request does not show</summary>
 <p>It needs the <code>gh</code> command, signed in, and a remote named <code>origin</code>. Pull requests from a fork are not shown.</p>
 </details>
@@ -70,14 +67,10 @@
 <details>
 <summary>The history looks empty after <code>/clear</code></summary>
 <p>History does not carry over a <code>/clear</code>. A resumed session gets its goal and files back.</p>
-</details>
+</details><p class="all"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/session-compass/README.md">Full reference on GitHub</a></p></div>
 </section>
-<section>
-<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/session-compass/README.md">Full reference on GitHub</a></p>
-</section>
-</div>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../../docs/architecture.html">How the repo fits together</a></p></div></footer>
 <script src="../../site/assets/site.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # Skills & Tools Catalog
 
 > Searchable version: [catalog](catalog.html), built from this file by `python3 scripts/build_catalog.py --write`.
-> One row per item, under the heading of its plugin.
+> One row per item, under the heading of its plugin. `Group` and `Title` are what the site shows; write both, and the last column, in plain words.
 
 Four plugins, one Copilot extension, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
 
@@ -15,115 +15,115 @@ The iOS app lifecycle: build, screenshot, deliver to your phone, ship to the App
 standardize the repo, deploy the marketing site — plus a knowledge-skill catalog mined
 from real portfolio bugs. Needs `.claude/app.yml` (schema v2) in the target app repo — `/ios-init` writes it.
 
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `app-preview` | skill | Builds the app on the booted simulator, launches it (optionally deep-linking), screenshots, and delivers the image to your iPhone — iMessage ping for the notification, iCloud Drive for the bytes. Output organized per git branch. |
-| `ios-build` | skill | Builds for simulator or a connected device via `build.sh`, encoding signing and provisioning-profile detection rules. |
-| `release` | skill | Code-complete → App Store Connect: gated pre-flight (compliance strings, entitlement parity, MainActor runtime-trap audit, whatsnew), version bump + `Release-Note:` trailer notes, Fastlane gym/pilot/deliver (xcodebuild+altool fallback), tag, site deploy. `testflight` / `appstore` modes; `--dry-run` stops before upload. |
-| `ios-scaffold` | skill | Idempotent repo standardizer: marketing copy home, Fastfile/Gemfile, `ci_post_clone.sh`, release-hooks dir, architecture checklist, AGENTS.md skeleton. Creates missing, reports drift, never clobbers. |
-| `site-pages-deploy-kit` | skill | The site standard (portfolio model): `site/` source in the app repo → split-repo public GitHub Pages, subtree force-push over an SSH deploy key, og/CSP/favicon lint, skeleton + runbook. |
-| `xcode-cloud-post-clone-contract` | skill | The four-rule `ci_scripts/ci_post_clone.sh` contract (materialize gitignored .xcodeproj, mirror local generation, pin `Package.resolved`, brew-only) + the PR-check / tag-release workflow recipe. |
-| `alternate-app-icons` | skill | Let people pick another app icon in an app whose project XcodeGen generates, and keep the new icon as the default. |
-| `biometric-applock` | skill | Build or review a Face ID and passcode app lock, with four real ways it gets bypassed and how to close them. |
-| `demo-recording` | skill | Record repeatable feature demos and marketing GIFs from the simulator, driven by paced UI tests. |
-| `xcode-cloud-validate` | skill | Find the real App Store rejection behind a generic Xcode Cloud archive failure by validating its export locally. |
-| `xcodegen-test-targets` | skill | Add unit and UI test targets to an XcodeGen app that has none, so the tests really run. |
-| `mainactor-launch-watchdog-audit` | skill (mined) | Launch watchdog 0x8BADF00D SIGKILL + boot-loop from heavy work implicitly on MainActor; off-main idioms + idempotent-retry rule. |
-| `mainactor-runtime-isolation-trap` | skill (mined) | `brk 1` on SwiftUI AsyncRenderer from @MainActor closures stored by UIKit (dynamic color/image providers); `.ips` diagnosis reflex + re-entrancy guards. |
-| `swiftdata-cloudkit-model-rules` | skill (mined) | CloudKit-safe SwiftData: explicit `cloudKitDatabase`, throwing container factory + fallback, single-side inverse, reserved names, centralized schema. |
-| `widget-appgroup-snapshot-bridge` | skill (mined) | App→widget snapshot DTO over an App Group, backfill-on-launch, transient-empty-clobber + App-Lock redaction invariants. |
-| `file-handoff-inbox-backstop` | skill (mined) | Share/action-extension inbox with attempt-cap + quarantine so a poison item can't boot-loop the app. |
-| `deep-link-resolver-applock-pathtraversal` | skill (mined) | One pure resolver for all URL entries; drop links under App-Lock; path-traversal validation. |
-| `vision-layout-ocr-grounding` | skill (mined) | Ground on-device AI on Vision-layout text (never `PDFDocument.string`); versioned sidecar; verify on the cold path. |
-| `ondevice-generable-anti-hallucination` | skill (mined) | Flat `@Generable` (nested hangs iOS 26), verbatim-quote pinning, context-window clipping. |
-| `scan-crash-recovery-store` | skill (mined) | Persist RoomPlan/ARKit results before the hang-prone build step; decode-mismatch clearing; crash marker. |
-| `scan-capture-quality-gates` | skill (mined) | Soft variance-of-Laplacian sharpness gate + scan auto-naming discipline. |
-| `site-og-favicon-verify` | skill (mined) | Teams/iMessage unfurl rules: absolute og:image + true dimensions, self-hosted fonts + CSP, complete favicon set. |
-| `avfoundation-capture-delivery-watchdog` | skill (mined) | Camera capture "gets stuck" with no error — delegate callback never fires after a session teardown/re-mount race; timeout watchdog. |
-| `ios26-toolbar-leading-title-truncation` | skill (mined) | SwiftUI title in `ToolbarItem(.topBarLeading)` renders as a single letter + ellipsis on iOS 26 Liquid Glass. |
-| `swiftdata-inmemory-test-harness` | skill (mined) | First SwiftData test in a target: avoids runner crashes, batch-delete "mandatory OTO nullify inverse" failures, cross-suite races. |
-| `vision-barcode-cidetector-fallback` | skill (mined) | `VNDetectBarcodesRequest` returns nil for a valid barcode on Simulator — CIDetector fallback for reliable decode tests. |
-| `swift6-mainactor-compile-fixes` | skill (mined) | Two Swift 6 MainActor compile diagnostics: general default-MainActor migration (mark pure-compute types `nonisolated`, cascade through callees) plus the narrower synthesized `Decodable`/`Equatable`/`Hashable` conformance case for stateless structs decoded off-main. |
-| `swiftui-tabbar-swipe-nav-tradeoff` | skill (mined) | `TabView` labeled-bar vs swipe-between-tabs tradeoff, and the custom-pager race with deep-link/NFC/Siri tab routing. |
-| `query-derived-typeahead-vocabulary` | skill (mined) | Type-ahead suggestion chips derived from the persistent store instead of a stale hardcoded list; shared, testable filtering. |
-| `github-pages-flat-deploy-subdir-404` | skill (mined) | Flat `cp docs/*.html _site/` deploy model: subdirectory doc pages 404 live despite a green CI build. |
-| `pillow-favicon-set-no-rasterizer` | skill (mined) | Generate a raster favicon set from a simple SVG mark with Pillow when no SVG rasterizer is available. |
-| `legal-pages-css-scoping-bleed` | skill (mined) | Privacy/support/legal pages break from shared-stylesheet hero bleed and hand-duplicated nav/footer drift. |
-| `parallel-ios-agent-fixes-single-sim` | skill (mined) | Fan out subagents to fix independent findings/tasks in an iOS repo without stomping the tree or racing one simulator. |
-| `release-inapp-vs-asc-whatsnew-surfaces` | skill (mined) | In-app What's New/changelog (compiled into the binary) vs. App Store Connect's What's New/What to Test metadata (manual paste) — two surfaces that silently drift; gates the release preflight on both. |
-| `inapp-whatsnew-popup-and-about-buildinfo` | skill | The in-app What's New launch pop-up (version-gated sheet with a pure, unit-tested decider) and the Settings/About build-info screen (build-time git-commit injection) — paste-ready SwiftUI/shell; in-app implementation only, release-time gating stays in the sibling skill. |
-| `ml-actor-lazy-load-graded-eviction` | skill (mined) | Lazy-load a heavy on-device ML resource off actor init, cache load failure, and grade eviction by reason — `.backgrounded` cancels now, `.memoryPressure` defers until in-flight work resolves. |
-| `background-assets-manifest-drift-blind-redownload` | skill (mined) | Apple Background Assets: pull `Manifest.json` schema live via `ba-package template`, sha256-check local caches before re-downloading multi-GB models, immutable pack-id versioning. |
-| `async-enrichment-silent-loss-outcome-states` | skill (mined) | Async AI enrichment that loses a confidence merge needs a distinct visible outcome state — never collapse "not ready" and "ran and lost" into the same silent no-op. |
-| `shared-action-overload-callsite-audit` | skill (mined) | Widening a shared deep-link/enum-case/routing-key action for one new caller silently changes behavior at every other reuse site; audit every call site's intent first. |
-| `field-log-duration-clustering-race-diagnosis` | skill (mined) | Confirm a device-only timeout-race hypothesis (timer arms before its guarded async task exists) by clustering field-log durations near the threshold — no repro needed. |
-| `devicectl-crashlog-oslog-cli-diagnostics` | skill (mined) | Pull the real device crash log before hypothesizing; `devicectl` needs `--` before framework debug flags; `os_log` needs `OS_ACTIVITY_DT_MODE`, not `devicectl --console`. |
-| `navigationsplitview-single-stack-per-detail-column` | skill (mined) | `NavigationSplitView` corrupts its column-path state when more than one `NavigationStack` stays mounted in one detail column — conditionally mount only the active one. |
-| `nonsendable-hardware-handle-inline-io` | skill (mined) | A non-Sendable, session-scoped hardware handle (`NFCTag`, mid-transaction `CBPeripheral`) can't cross into a `@concurrent` helper — do the I/O inline, extract only pure logic. |
-| `diagnostic-export-error-redaction-boundary` | skill (mined) | A "share diagnostics" feature leaks absolute paths/OCR'd content via `String(describing: error)`; redact to domain+code at every export sink. |
-| `subpage-nav-anchor-baseurl-ssr-label-drift` | skill (mined) | A static site's shared nav breaks on subpages (bare `#anchor` hrefs need `BASE_URL` prefixing); SSR-rendered labels drift from a flipped client-side default. |
-| `swiftdata-predicate-optional-coalesce-contains-trap` | skill (mined) | Coalescing an optional column on a `#Predicate` `contains()` LHS compiles but throws `NSInvalidArgumentException` at fetch time — widen the RHS list to `[T?]` instead. |
-| `swiftui-sheet-in-sheet-uikit-present-bridge` | skill (mined) | Any UIKit present(_:animated:) system flow (share sheet, doc picker, camera, QuickLook, mail composer) launched from inside a SwiftUI sheet flashes and self-dismisses — present imperatively on the real top UIKit controller. |
-| `xcodebuild-plugin-macro-validation-per-invocation` | skill (mined) | An SPM build-tool plugin/macro needs `-skipPackagePluginValidation -skipMacroValidation` on every independent `xcodebuild` invocation, never a machine-wide default; includes a repair-agent review-gate note. |
-| `realityview-fullscreencover-black-defer-mount` | skill (mined) | A `.virtual`-camera RealityView renders solid black as a `fullScreenCover` root because the cover's present animation races the scene's first frame — defer the mount. |
-| `swiftui-pushed-list-tabbar-scroll-clearance` | skill (mined) | A custom tab bar attached via `safeAreaInset` to the pager (not the `NavigationStack`) leaves a pushed `List`'s last row clipped — apply the same clearance fix as `ScrollView`. |
-| `ondevice-model-eval-harness-kill-criteria` | skill (mined) | Pick on-device AI models from an empirical offline eval harness with pre-committed kill criteria, not paper/vendor benchmarks — expect broken tooling to eliminate strong candidates. |
-| `swiftdata-cloudkit-production-schema` | skill (mined) | CloudKit schema-lifecycle sharp edges (Production deploys, CD_-prefixed mystery fields, rename safety) — delta on `swiftdata-cloudkit-model-rules`. |
-| `background-assets-apple-hosted-packs` | skill (mined) | Apple-hosted Background Assets delivery/extraction failures (ProcessingPipelineError, TestFlight-only faults) — delta on `background-assets-manifest-drift-blind-redownload`. |
-| `ios-photo-sidecar-store` | skill (mined) | Photo/attachment sidecar-store pattern for DB-backed iOS apps: bytes on disk, thumbnails, trash, iCloud sync, cover photos. |
-| `siri-app-intents-ios26-reliability` | skill (mined) | Siri App Shortcuts reliability on iOS 26: phrase quota, parameterized-phrase matching, donated vocabulary. |
-| `fastlane-archive-multi-target-signing` | skill (mined) | Fastlane archive/export must map a provisioning profile for EVERY signed embedded target, not just the main app. |
-| `pasteboard-universal-clipboard-egress` | skill (mined) | A plain `UIPasteboard.general.string =` write relays off-device via Universal Clipboard and persists indefinitely — scope every copy `.localOnly` + expiry; leave deliberate share-sheet paths alone. |
-| `shared-resource-per-owner-scoping` | skill (mined) | A shared transcriber / capture session / model session / circuit breaker whose stop path checks a bare `Bool` lets any caller tear down anyone's session — compare owner identity, claimed before the first `await`. |
-| `swiftdata-rollback-attribute-restore` | skill (mined) | `ModelContext.rollback()` discards pending inserts but does NOT revert attribute mutations on fetched `@Model` objects — capture prior values before mutating, restore explicitly on failure. |
-| `/ios-init` | command | Scaffold or `--migrate` `.claude/app.yml` (schema v2) — detects scheme/bundle/team/extensions, interviews for the rest, validates. |
-| `/ios-scaffold` | command | Run the repo standardizer and walk DRIFTs one by one. |
-| `/release` | command | `testflight` / `appstore` (`--dry-run`) — the release skill, staged, stopping at every FAIL gate. |
-| `/site` | command | `create` / `deploy` / `verify` the marketing site per the standard. |
-| `/preview` | command | One-shot build + launch + screenshot + deliver, with deep-link and `--no-build` options. |
-| `/fix` | command | Tight UI-bug loop: apply a focused Swift fix, rebuild, screenshot, deliver proof to your phone. |
+| Name | Kind | Group | Title | What it does |
+| --- | --- | --- | --- | --- |
+| `/ios-init` | command | Commands you type | Set up an app for these commands | Finds the app’s settings and writes them to `.claude/app.yml`. Run it once in each app’s repo; every other command reads that file. |
+| `/preview` | command | Commands you type | Build it and see a screenshot | Builds the app on the simulator and takes a screenshot. When you are away from the Mac, it sends the picture to your phone. |
+| `/fix` | command | Commands you type | Fix what looks wrong, with proof | Describe what looks wrong. Claude changes the SwiftUI code, rebuilds and shows you a new screenshot. |
+| `/release` | command | Commands you type | Ship to TestFlight or the App Store | Checks the app, uploads it and tags the release. It stops at every failed check. Add `--dry-run` to stop before the upload. |
+| `/site` | command | Commands you type | Make and publish the app’s website | Creates, deploys and checks the app’s marketing site. |
+| `/ios-scaffold` | command | Commands you type | Bring a repo up to standard | Compares the repo with the standard layout and walks through each difference with you. |
+| `app-preview` | skill | Build and see it | Screenshots on your phone | Builds the app, opens the screen you name and sends you the screenshot. If the file cannot be sent, it goes through iMessage and iCloud Drive. |
+| `ios-build` | skill | Build and see it | Build for simulator or iPhone | Builds for the simulator or a connected iPhone and works out signing and provisioning profiles for you. |
+| `demo-recording` | skill | Build and see it | Record a feature demo | Records the same demo video or GIF from the simulator every time, driven by a UI test. |
+| `parallel-ios-agent-fixes-single-sim` | skill (mined) | Build and see it | Many agents, a simulator each | Lets several agents fix separate problems at once. Each gets its own files, its own simulator and its own build folder. |
+| `xcodebuild-plugin-macro-validation-per-invocation` | skill (mined) | Build and see it | Package plugins that block a build | A Swift package with a build plugin or macro stops `xcodebuild` until you trust it. This passes the right flags on each build instead of changing the whole machine. |
+| `release` | skill | Ship it | Release with checks at every step | Takes finished code to App Store Connect: checks permission texts, entitlements and known crash causes, raises the version, writes the notes, uploads and tags. |
+| `ios-scaffold` | skill | Ship it | One standard layout for app repos | Adds the missing release files, notes and checklists to an app repo. It reports differences and never overwrites your files. |
+| `fastlane-archive-multi-target-signing` | skill (mined) | Ship it | Sign an app that has extensions | The archive works, but the export fails after you add a widget or share extension. Every signed target needs its own profile, not only the app. |
+| `xcode-cloud-post-clone-contract` | skill | Ship it | Xcode Cloud finds no project | Xcode Cloud cannot find the project or resolves other package versions. Four rules for `ci_post_clone.sh`, plus a workflow recipe. |
+| `xcode-cloud-validate` | skill | Ship it | Why Xcode Cloud rejects an archive | Runs the export check on your Mac to find the real App Store error behind a vague Xcode Cloud failure. |
+| `inapp-whatsnew-popup-and-about-buildinfo` | skill | Ship it | What’s New and About screens | Ready-to-paste SwiftUI for a What’s New sheet that shows once per version, and an About screen with the build’s commit. |
+| `release-inapp-vs-asc-whatsnew-surfaces` | skill (mined) | Ship it | Two What’s New texts that drift | The text inside the app and the text in App Store Connect are separate. This checks both before a release. |
+| `mainactor-launch-watchdog-audit` | skill (mined) | Crashes and hangs | Killed at launch, 0x8BADF00D | iOS kills the app because heavy work runs on the main thread at launch, sometimes at every launch. Finds that work and moves it off. |
+| `mainactor-runtime-isolation-trap` | skill (mined) | Crashes and hangs | Random crash while drawing | The app stops with `brk 1` while SwiftUI draws, often from a dynamic colour or image. Shows how to read the crash log and fix the closure. |
+| `swift6-mainactor-compile-fixes` | skill (mined) | Crashes and hangs | Swift 6 isolation errors | Errors after turning on Swift 6 or main-actor isolation by default. Shows which types to mark `nonisolated`, and what to do about `Decodable`. |
+| `navigationsplitview-single-stack-per-detail-column` | skill (mined) | Crashes and hangs | iPad-only navigation crash | `NavigationSplitView` crashes when several `NavigationStack`s stay mounted in one column. Mount only the active one. |
+| `file-handoff-inbox-backstop` | skill (mined) | Crashes and hangs | One bad share crashes every launch | A shared file, such as a very large photo, crashes the app at every start. Counts the attempts and sets the bad file aside. |
+| `scan-crash-recovery-store` | skill (mined) | Crashes and hangs | Keep a long scan after a crash | A long room or AR scan is lost when processing hangs. Saves the raw result first, so the next launch can recover it. |
+| `devicectl-crashlog-oslog-cli-diagnostics` | skill (mined) | Crashes and hangs | Crash logs from a real iPhone | Pulls the crash log and system logs from a connected iPhone before anyone guesses, with the `devicectl` flags that work. |
+| `field-log-duration-clustering-race-diagnosis` | skill (mined) | Crashes and hangs | Prove a race from field logs | A bug happens only on real devices. Failures that cluster near a timeout in the logs point to a race, so you need not reproduce it. |
+| `swiftdata-cloudkit-model-rules` | skill (mined) | SwiftData and iCloud | Models that sync without crashing | The rules CloudKit adds to SwiftData models: defaults, relationships, reserved names, and a fallback when the store will not open. |
+| `swiftdata-cloudkit-production-schema` | skill (mined) | SwiftData and iCloud | Move the schema to Production | What to check before you deploy a CloudKit schema, why `CD_` fields appear, and why renaming a synced property can lose data. |
+| `swiftdata-inmemory-test-harness` | skill (mined) | SwiftData and iCloud | SwiftData tests that don’t crash | The test runner crashes on the second store test, or suites break each other. A test setup that avoids both. |
+| `swiftdata-predicate-optional-coalesce-contains-trap` | skill (mined) | SwiftData and iCloud | A query that compiles, then throws | A `#Predicate` with `??` inside `contains()` compiles, then throws “bad LHS” when it runs. Shows a form that works. |
+| `swiftdata-rollback-attribute-restore` | skill (mined) | SwiftData and iCloud | Undo a save that failed halfway | After a failed save, the screen can show values that were never stored. Keep the old values and put them back yourself. |
+| `ios-photo-sidecar-store` | skill (mined) | SwiftData and iCloud | Where to keep people’s photos | Keeps photo files on disk beside the database, with thumbnails, a trash, iCloud sync and cover photos. |
+| `swiftui-tabbar-swipe-nav-tradeoff` | skill (mined) | SwiftUI and screens | Tab bar and swipe together | SwiftUI gives you a labelled tab bar or swiping between pages, not both. Compares the options and fixes links that open the wrong tab. |
+| `swiftui-pushed-list-tabbar-scroll-clearance` | skill (mined) | SwiftUI and screens | Last row hidden by the tab bar | A custom tab bar covers the end of a list on a pushed screen. Shows where to add the missing space. |
+| `swiftui-sheet-in-sheet-uikit-present-bridge` | skill (mined) | SwiftUI and screens | Share sheet flashes and closes | A share sheet, camera or mail screen opened from inside a sheet closes at once. Present it from the top view controller instead. |
+| `ios26-toolbar-leading-title-truncation` | skill (mined) | SwiftUI and screens | Title cut to one letter | On iOS 26 a title on the leading side of the toolbar shrinks to one letter and dots. Shows how to keep it whole. |
+| `realityview-fullscreencover-black-defer-mount` | skill (mined) | SwiftUI and screens | 3D view shows only black | A RealityKit view is black when it opens full screen, because the scene starts during the animation. Wait, then mount it. |
+| `alternate-app-icons` | skill | SwiftUI and screens | Let people pick an app icon | Adds a choice of app icons to an app built with XcodeGen, and keeps the new icon as the default. |
+| `query-derived-typeahead-vocabulary` | skill (mined) | SwiftUI and screens | Suggestions that stay fresh | Builds typing suggestions from what people have saved, not from a fixed list that goes out of date. |
+| `avfoundation-capture-delivery-watchdog` | skill (mined) | Camera and scanning | Camera stuck after a photo | The shutter button never comes back and there is no error. Adds a timeout and explains the race behind it. |
+| `scan-capture-quality-gates` | skill (mined) | Camera and scanning | Blurry scans and bad names | Warns about blurry photos without blocking plain objects, and stops background text from becoming an item’s name. |
+| `vision-barcode-cidetector-fallback` | skill (mined) | Camera and scanning | QR codes not found on the simulator | Vision finds nothing in a valid QR code on the simulator. Falls back to `CIDetector`, which reads QR codes only. |
+| `nonsendable-hardware-handle-inline-io` | skill (mined) | Camera and scanning | NFC and Bluetooth in Swift 6 | An NFC tag or Bluetooth device cannot be passed to a background helper in Swift 6. Read it in place and move out only the logic. |
+| `vision-layout-ocr-grounding` | skill (mined) | On-device AI | Answers that match the document | The on-device model misreads a scan. Feed it text with its layout from Vision, not the plain text of the PDF. |
+| `ondevice-generable-anti-hallucination` | skill (mined) | On-device AI | Output that hangs or invents | Apple’s on-device model never answers, or fills in made-up values. Keep the output type flat, ask for exact quotes and trim long input. |
+| `ondevice-model-eval-harness-kill-criteria` | skill (mined) | On-device AI | Choose a model by testing it | Runs the candidate models offline on your own cases, with the reasons to reject one written down first. |
+| `ml-actor-lazy-load-graded-eviction` | skill (mined) | On-device AI | Load a big model without a freeze | Loads a heavy model only when it is needed, remembers a failed load, and on a memory warning waits for work in progress before freeing it. |
+| `async-enrichment-silent-loss-outcome-states` | skill (mined) | On-device AI | AI results that vanish silently | A background AI result is dropped and nobody can tell. Gives “not ready” and “ran, but not used” their own visible states. |
+| `background-assets-apple-hosted-packs` | skill (mined) | On-device AI | Model downloads that fail to unpack | A pack hosted by Apple fails to download or unpack, sometimes only in TestFlight. Walks through the known causes. |
+| `background-assets-manifest-drift-blind-redownload` | skill (mined) | On-device AI | Don’t download a big model twice | Gets the current manifest format from Apple’s tool and checks your local copy before downloading a large model again. |
+| `biometric-applock` | skill | Privacy and system features | A Face ID lock that holds | Builds or reviews a Face ID and passcode lock, with four real ways past it and how to close them. |
+| `deep-link-resolver-applock-pathtraversal` | skill (mined) | Privacy and system features | Links that slip past the lock | A link can open a document on top of the lock screen. Sends every link through one check that also rejects bad paths. |
+| `pasteboard-universal-clipboard-egress` | skill (mined) | Privacy and system features | Copied text leaving the phone | Text you copy in the app reaches your other devices and stays there. Limits each copy to this device and lets it expire. |
+| `diagnostic-export-error-redaction-boundary` | skill (mined) | Privacy and system features | Error reports that leak content | A “share diagnostics” button can send file paths and scanned text. Exports only the error’s domain and code. |
+| `widget-appgroup-snapshot-bridge` | skill (mined) | Privacy and system features | Widgets that go blank | A widget goes blank after a sync or shows private items while the app is locked. Shares one safe snapshot between app and widget. |
+| `siri-app-intents-ios26-reliability` | skill (mined) | Privacy and system features | Siri phrases that work | Siri ignores a phrase or opens another app. Covers phrase limits, phrases with values, and words you teach it. |
+| `shared-action-overload-callsite-audit` | skill (mined) | Privacy and system features | One action, too many callers | You change a shared action for one screen and break the others. Check every place that uses it first. |
+| `shared-resource-per-owner-scoping` | skill (mined) | Privacy and system features | One screen stops another’s work | Closing one screen stops the camera or recording another still needs. Tracks who owns the session before stopping it. |
+| `xcodegen-test-targets` | skill | Privacy and system features | Add tests to an app without any | Adds unit and UI test targets to an XcodeGen app, set up so that the tests really run. |
+| `site-pages-deploy-kit` | skill | The app’s website | Marketing site on GitHub Pages | A standard site for an app: the source stays in the app’s repo and is published to a public GitHub Pages repo. |
+| `site-og-favicon-verify` | skill (mined) | The app’s website | Link previews without a picture | A shared link shows no picture or a stretched one. Checks the preview image, page tags and icons. |
+| `pillow-favicon-set-no-rasterizer` | skill (mined) | The app’s website | Icons from a simple logo | Makes every icon size from a simple logo with Python, when no SVG converter is installed. |
+| `legal-pages-css-scoping-bleed` | skill (mined) | The app’s website | Broken privacy and support pages | The home page’s styles leak into the privacy, support and legal pages. Separates them and keeps one menu and footer. |
+| `github-pages-flat-deploy-subdir-404` | skill (mined) | The app’s website | Deployed, but the page is a 404 | The deploy is green, but a page in a subfolder is missing. The copy step left that folder out. |
+| `subpage-nav-anchor-baseurl-ssr-label-drift` | skill (mined) | The app’s website | Menu links that break on subpages | Links such as `#work` fail on every page but the home page. Fixes the paths, and labels that differ when the page loads. |
 
 ## core-workflow (plugin)
 
 The everyday glue, useful in any repo.
 
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `contribute` | skill | Send improvements back to this repo from any working directory: branches, validates with the test suite, opens a PR. |
-| `learn-lesson` | skill | Capture a session lesson (symptom → root cause → fix → evidence) into the skills catalog: dedupes against existing skills, extends or creates, hands off to `contribute` for the PR. |
-| `/learn` | command | Invoke lesson capture from any repo — reports the dedupe verdict and PR URL. |
-| `github-repo-go-public-preflight-scan` | skill | Scan working tree AND full git history for secrets before flipping a GitHub repo private → public. |
-| `github-solo-branch-protection-codeowners` | skill | Branch protection on a solo-owner repo: others' PRs need approval, owner can still self-merge. |
-| `repo-bootstrap` | skill | Set up a new or newly-opened GitHub repo in one idempotent pass: preflight, branch protection and CODEOWNERS (delegated), Claude PR review check, README skeleton, AGENTS.md and CLAUDE.md, go-public scan. Every outward action (remote settings, push, PR) is listed and confirmed in one question. |
-| `tests-with-teeth` | skill | Write the fewest tests that catch every likely fault: list the faults, plant each one, and keep only the new tests that catch something no other test does. Also finds what makes a suite or CI slow or red by chance, with a script that reads a GitHub Actions workflow's history. |
-| `subagent-dispatch` | skill | Pick the model tier and effort before dispatching a subagent, and word the prompt: commit authorization, command limits, report-only reviewers, report delivery, parallel writers, cleanup. |
-| `branch-test-checklist` | skill | At the end of a branch, build an interactive HTML checklist of what a human must still test by hand; needs the portable-artifacts plugin, falls back to Markdown in the PR body. |
-| `/cleanup-branches` | command | Delete branches whose pull request GitHub shows as merged, with the proof printed; list every other branch and never touch it. |
-| `/contribute-skill` | command | Scaffold a new skill into a plugin and open the PR (`--plugin` picks the destination). |
-| `image-parser` | agent | Vision subagent: OCR, screenshot comparison, "is the title cut off?" checks. |
-| `web-researcher` | agent | Docs/API lookup subagent: tight synthesis with sources, not raw page dumps. |
-| `implementer` | agent | Sonnet builder for one bounded task: writes the failing test first, commits only when the dispatch prompt allows it, and reports once. |
-| `reviewer` | agent | Opus reviewer for a diff or PR: reports every finding with confidence and severity, and never edits code. |
-| `shellcheck-on-edit` | hook | PostToolUse hook — lints any `.sh` file the agent edits. |
-| `skill-hint` | hook | PostToolUse and PostToolUseFailure hook — points the model at a lesson skill when its literal error text appears in a Bash result (three exact-string rows). |
-| `hook-merge-base-diff-command-regex-anchoring` | skill (mined) | Two-dot git diff against a moving ref leaks unrelated commits into a hook check; anchor command-matching regexes to statement position; fail-open sentinel writes. |
-| `claude-transcript-purge-accreting-stats-archive` | skill (mined) | Claude Code purges session transcripts after ~30 days — an "all-time" stats pipeline needs a committed, per-field-max-merged accreting archive, not live re-mining. |
-| `launchd-git-automation-self-heal` | skill (mined) | launchd git jobs die silently on a dirty tree, a missing clone, or a stale retry branch — bootstrap outside the script, hard-reset before pull, `checkout -B` for retries. |
-| `unattended-claude-p-launchd-auth-status-truthfulness` | skill (mined) | Unattended claude -p launchd jobs: preflight OAuth before the run, build status text from real exit codes, fall back to a non-terminal ping, keep the live checkout on main and probe doctor under the plist's environment. |
-| `declarative-hook-rules-inert-without-dispatcher` | skill (mined) | A declarative hook-rule-file format is inert unless something in the settings stack actually loads it — verify the dispatcher before authoring rules. |
-| `subagent-buildverify-tool-grant-check` | skill (mined) | A subagent whose acceptance test needs a build/test run silently stalls forever if its tool grant lacks Bash — check the grant before dispatching build/verify work. |
-| `subagent-report-truncation-delivery-contract` | skill (mined) | Subagent reports get cut off mid-finding and SendMessage relays fail — give every dispatch a report-delivery contract (verdict first, line cap, END OF REPORT marker). |
-| `blast-radius-rm-hold-unattended-subagent-stall` | skill (mined) | rm -rf in agent-written scripts is held by the Blast Radius hook for 10 minutes and stalls unattended subagents — use mktemp -d and never delete. |
-| `xcode-license-blocks-git-exit-69` | skill (mined) | Every git command exits 69 after an Xcode update until the user runs sudo xcodebuild -license accept — detect it once, use CLT git read-only, hold commits. |
-| `worktree-isolation-guard-refuses-complex-bash` | skill (mined) | The worktree isolation guard refuses -C, chains, eval, source, heredocs and computed command names — one plain command per call, Write for file content. |
-| `claude-mod-store-race-host-rules-checklist` | skill (mined) | Claude Code mod checklist: $.store has no compare-and-swap and is shared across sessions, keep $ in register.tsx, next(e) first — serial write chain and fail-closed hooks. |
-| `dev-tracker-portable` | skill (mined) | In-repo dev tracker starter kit (one markdown ledger + archives + capture/list/fix/learn modes), the proven Cubby system genericized. |
-| `chrome-form-widgets` | skill (mined) | Form_input reports success on react-select, Workday dropdowns, checkboxes and radios without committing the value — per-widget recipes and read-back checks for claude-in-chrome form filling. |
-| `skills-sh-audit-warn-socket-anomaly-trust-hub-tags` | skill (mined) | skills.sh shows Socket Warn, Trust Hub tags (OBFUSCATION, INDIRECT_PROMPT_INJECTION) or "isn't available in this repository" — flag-to-fix table, prompt-injection hardening, safe git reads of untrusted repos. |
+| Name | Kind | Group | Title | What it does |
+| --- | --- | --- | --- | --- |
+| `/learn` | command | Commands you type | Turn a lesson into a skill | Turns a lesson from this session into a skill and opens a pull request. It extends an existing skill when there is one. |
+| `/cleanup-branches` | command | Commands you type | Delete branches that are merged | Deletes branches whose pull request GitHub shows as merged. Everything else stays. Add `--list` to only look. |
+| `/contribute-skill` | command | Commands you type | Send a new skill back here | Starts a new skill in the plugin you choose, on its own branch. You fill it in, then open the pull request. |
+| `tests-with-teeth` | skill | Everyday work | Fewer tests that catch more | Lists what could break, breaks it on purpose, and keeps only the tests that catch something no other test does. Also finds why a suite or CI is slow or fails by chance. |
+| `branch-test-checklist` | skill | Everyday work | What a human must still test | Makes an interactive page of what you must still try by hand before merging. Needs `portable-artifacts`; without it you get a plain list. |
+| `dev-tracker-portable` | skill (mined) | Everyday work | Track bugs inside the repo | Keeps features, issues and tasks in a Markdown file in the repo, with an archive. Ask to add, list or fix one. |
+| `learn-lesson` | skill | Everyday work | Save what this session taught you | Writes down the symptom, cause, fix and proof as a skill. Looks for a similar skill first, so there are no copies. |
+| `contribute` | skill | Everyday work | Improve these skills from any repo | Makes a branch, runs the checks and opens a pull request here, wherever you are working. |
+| `chrome-form-widgets` | skill (mined) | Everyday work | Web forms that don’t really fill | Claude in Chrome says a dropdown or checkbox is set when it is not. A recipe for each widget, and a check that the value stuck. |
+| `subagent-dispatch` | skill | Working with subagents | The right model for each job | Picks the model and effort for a job, and words the prompt so the agent knows what it may do and how to report. |
+| `subagent-report-truncation-delivery-contract` | skill (mined) | Working with subagents | Reports cut off halfway | Long reports lose their end. Asks for the verdict first, a length limit and an end marker. |
+| `subagent-buildverify-tool-grant-check` | skill (mined) | Working with subagents | An agent that waits forever | An agent told to run a build has no permission to run commands, so it stalls. Check its tools before you send it. |
+| `blast-radius-rm-hold-unattended-subagent-stall` | skill (mined) | Working with subagents | A delete that stalls an agent | A safety hook holds `rm -rf` for 10 minutes while nobody is there to answer. Have the agent leave its files for you to remove. |
+| `worktree-isolation-guard-refuses-complex-bash` | skill (mined) | Working with subagents | Commands refused in a worktree | A guard refuses long shell commands in a worktree. Run one plain command at a time and write files with the Write tool. |
+| `implementer` | agent | Working with subagents | Builds one task, test first | Builds one task, writing the failing test first. It commits only if you allow it, and reports once. |
+| `reviewer` | agent | Working with subagents | Reviews a change, edits nothing | Lists every problem it finds in a change, with severity and how sure it is. It never edits code. |
+| `web-researcher` | agent | Working with subagents | Looks things up, with sources | Reads documentation and web pages, and returns a short answer with links. |
+| `image-parser` | agent | Working with subagents | Reads screenshots | Reads text from pictures, compares screenshots and answers questions such as “is the title cut off?” |
+| `repo-bootstrap` | skill | GitHub and publishing | Set up a new repo in one pass | Sets up branch protection, code owners, Claude reviews, a README and agent notes. Asks once before anything leaves your machine. |
+| `github-repo-go-public-preflight-scan` | skill | GitHub and publishing | Find secrets before going public | Looks for secrets in the files and in the whole git history before a private repo becomes public. |
+| `github-solo-branch-protection-codeowners` | skill | GitHub and publishing | Protect a repo you own alone | Other people’s pull requests need your approval, and you can still merge your own. |
+| `skills-sh-audit-warn-socket-anomaly-trust-hub-tags` | skill (mined) | GitHub and publishing | Clear a skills.sh warning | Explains what each skills.sh security warning means and what to change to clear it. |
+| `launchd-git-automation-self-heal` | skill (mined) | Automation and hooks | Scheduled git jobs that die quietly | A scheduled job stops after one bad run. Makes the next run recover from leftover changes, a missing clone or an old branch. |
+| `unattended-claude-p-launchd-auth-status-truthfulness` | skill (mined) | Automation and hooks | Claude on a schedule, honestly | A scheduled `claude -p` loses its sign-in, or says it worked when it did not. Checks first and reports the real result. |
+| `hook-merge-base-diff-command-regex-anchoring` | skill (mined) | Automation and hooks | A hook that never fires | A hook compares with the wrong commit or matches the wrong command. Shows how to compare and match correctly. |
+| `declarative-hook-rules-inert-without-dispatcher` | skill (mined) | Automation and hooks | Hook rules nobody loads | A rule file does nothing unless something reads it. Check what loads it before you write rules. |
+| `claude-mod-store-race-host-rules-checklist` | skill (mined) | Automation and hooks | Write a Claude Code mod safely | A checklist for mods: updates that overwrite each other, what the host refuses, and what to do when a hook fails. |
+| `claude-transcript-purge-accreting-stats-archive` | skill (mined) | Automation and hooks | Stats that outlive the logs | Claude Code deletes session logs after about 30 days. Keeps a growing archive, so all-time numbers stay right. |
+| `xcode-license-blocks-git-exit-69` | skill (mined) | Automation and hooks | Every git command fails, exit 69 | After an Xcode update, git stops until you accept the licence. Spots it once and tells you the command to run. |
+| `shellcheck-on-edit` | hook | Automation and hooks | Checks each shell script you edit | A hook that runs shellcheck on a `.sh` file right after Claude edits it, if shellcheck is installed. |
+| `skill-hint` | hook | Automation and hooks | Spots an error it has seen before | A hook that names the right skill when one of a few known errors appears in a command’s output. |
 
 ## portable-artifacts (companion plugin, own repo)
 
-Dashboards, diagrams, explainer pages, 3D scenes and animated videos from a prompt, built locally and offline by any coding agent (`make-dashboard`, `make-diagram`, `make-explainer`, `make-motion`, `make-scene`). It moved to its own repo, [abhijitbansal/portable-artifacts](https://github.com/abhijitbansal/portable-artifacts), and its skills are not counted or listed here. This marketplace still lists it with a `git-subdir` source, so `portable-artifacts@claude-skills` keeps installing it.
+Dashboards, diagrams, explainer pages, 3D scenes and animated videos from a prompt, built locally and offline by any coding agent (`make-dashboard`, `make-demo`, `make-diagram`, `make-explainer`, `make-motion`, `make-scene`). It moved to its own repo, [abhijitbansal/portable-artifacts](https://github.com/abhijitbansal/portable-artifacts), and its skills are not counted or listed here. This marketplace still lists it with a `git-subdir` source, so `portable-artifacts@claude-skills` keeps installing it.
 
 ```
 /plugin marketplace add abhijitbansal/portable-artifacts
@@ -136,9 +136,9 @@ Guide and gallery: [abhijitbansal.github.io/portable-artifacts](https://abhijitb
 
 Session compass: a timeline of each session (done, now, next, waiting on you), its open pull request and what it produced, as a compass band, a /compass pane and a compass_status tool.
 
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `session-compass` | mod | A line above the prompt with the goal, the current and next step, the open pull request and what waits on you. `/compass` opens the full timeline. |
+| Name | Kind | Group | Title | What it does |
+| --- | --- | --- | --- | --- |
+| `session-compass` | mod | The plugin | Goal, next step and what waits on you | A band above the prompt with the goal, the current and next step, the open pull request and what waits on you. `/compass` opens the full timeline. |
 
 Guide: [session-compass](features/session-compass.html).
 
@@ -146,9 +146,9 @@ Guide: [session-compass](features/session-compass.html).
 
 A prompt-cache clock for GitHub Copilot CLI and VS Code's Copilot chat.
 
-| Name | Kind | What it does |
-| --- | --- | --- |
-| `/cache-clock` | extension | Shows when the prompt cache goes cold and what the next message costs, and asks before a costly cold send goes out. |
+| Name | Kind | Group | Title | What it does |
+| --- | --- | --- | --- | --- |
+| `/cache-clock` | extension | The plugin | When the cache goes cold and what it costs | Shows when the prompt cache goes cold and what the next message costs, and asks before a costly cold message goes out. |
 
 Guide: [cache-clock](features/cache-clock.html).
 
@@ -156,9 +156,9 @@ Guide: [cache-clock](features/cache-clock.html).
 
 Post to X and LinkedIn from any repo: an agent prepares the draft, you read it, tap Touch ID once, and it goes out through the official APIs (macOS).
 
-| Name | Type | What it does |
-| --- | --- | --- |
-| `social-post` | skill | Prepares a post for X, LinkedIn or both, with images, a video or a link. The user posts it by hand with the text copied and the site opened, or sends it by API with the price shown first. Nothing is posted twice. |
+| Name | Kind | Group | Title | What it does |
+| --- | --- | --- | --- | --- |
+| `social-post` | skill | The plugin | Draft once, post to X and LinkedIn | Writes a post for X, LinkedIn or both, with images, a video or a link. You post it by hand, or send it with one tap after seeing the price. Nothing is posted twice. |
 
 Guide: [social-post](features/social-post.html).
 

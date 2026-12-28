@@ -6,34 +6,32 @@
 <title>How Cache Clock works</title>
 <meta name="description" content="Cache Clock for GitHub Copilot CLI and VS Code shows when your prompt cache goes cold, prices the cold send, and asks before it goes out.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%232c4cd0' stroke-width='3'/%3E%3Cpath d='M16 8v8l5 3' fill='none' stroke='%232c4cd0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="../../../../site/assets/theme.js"></script>
 <style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../../../../site/assets/fonts/archivo-latin-variable.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400 700;font-display:swap;src:url(../../../../site/assets/fonts/jetbrains-mono-latin-variable.woff2) format('woff2')}
 :root{
-  color-scheme: light dark;
-  --bg:#f7f7f4; --surface:#ffffff; --border:#e3e3dc; --border-bright:#8e8e8a;
-  --text:#17191c; --text-dim:#575c63; --accent:#2c4cd0;
-  --ok:#1d7443; --warn:#836000; --risk:#b3301d; --info:#1b6a94;
+  color-scheme:light dark;
+  --bg:light-dark(#f8f3ea,#0b0715); --surface:light-dark(#fffcf6,#17102a); --border:light-dark(#ddd2bd,#3a2d52); --border-bright:light-dark(#8d8072,#7d6c9c);
+  --text:light-dark(#1d1420,#f7ebe0); --text-dim:light-dark(#5b4f60,#b9aecb); --accent:light-dark(#b5350f,#ff7f61);
+  --ok:light-dark(#1d6b3d,#6cc492); --warn:light-dark(#7a5000,#e3b94d); --risk:light-dark(#ad2809,#ff8d75); --info:light-dark(#17566a,#7fc3d4);
   --accent-dim:color-mix(in srgb,var(--accent) 14%,transparent);
   --ok-dim:color-mix(in srgb,var(--ok) 14%,transparent);
   --risk-dim:color-mix(in srgb,var(--risk) 14%,transparent);
-  --lift:rgb(18 22 20 / .12); --halo:22%;
+  --lift:light-dark(rgb(94 62 30 / .14),rgb(0 0 0 / .45)); --halo:27%;
   --t-label:.75rem; --t-small:.875rem; --t-body:1rem; --t-lead:1.25rem;
   --t-h2:1.625rem; --t-h1:clamp(2.25rem,5.5vw,4rem);
   --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem; --s-5:1.5rem; --s-6:2rem; --s-7:3rem; --s-8:4.5rem;
   --r-1:4px; --r-2:10px;
-  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
-  --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Archivo,'Helvetica Neue',Arial,sans-serif; --serif:var(--sans);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#111316; --surface:#181b1f; --border:#262a30; --border-bright:#62676c;
-    --text:#e8e8e3; --text-dim:#9ba1a9; --accent:#93a6ff;
-    --ok:#6cc492; --warn:#e3b94d; --risk:#f0806b; --info:#6fb8dc;
-    --lift:rgb(0 0 0 / .45); --halo:32%;
-  }
-}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-html{font-size:17px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{font-size:17px;-webkit-text-size-adjust:100%;}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{:root,[data-theme]{color-scheme:light!important}}
 body{margin:0;background:var(--bg);color:var(--text);font:400 var(--t-body)/1.6 var(--sans);font-kerning:normal;font-synthesis:none;overflow-wrap:break-word}
 ::selection{background:var(--accent-dim)}
 a{color:var(--accent)}
@@ -50,6 +48,9 @@ nav.toc .wrap{display:flex;gap:var(--s-4);overflow-x:auto;padding-top:var(--s-2)
 nav.toc a{font:600 var(--t-label)/1 var(--mono);color:var(--text-dim);text-decoration:none;white-space:nowrap;padding:var(--s-2) 0;border-bottom:2px solid transparent}
 nav.toc a[aria-current="true"]{color:var(--text);border-bottom-color:var(--accent)}
 nav.toc a:hover{color:var(--text)}
+nav.toc .theme{position:sticky;right:0;display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;margin:-.25rem 0 -.25rem auto;border:0;background:var(--bg);box-shadow:var(--s-4) 0 0 var(--bg);color:inherit;cursor:pointer}
+nav.toc .theme svg{width:1.1rem;height:1.1rem}
+[hidden]{display:none!important}
 section{scroll-margin-top:3.5rem}
 
 /* header */
@@ -77,8 +78,7 @@ figcaption .fig{font:600 var(--t-label)/1 var(--mono);color:var(--text);margin-r
 .film{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:1px solid var(--border);border-radius:var(--r-2)}
 .scroll{overflow-x:auto}
 .scroll svg{display:block;min-width:36rem;width:100%;max-width:44rem;height:auto}
-.hint{display:none;font:var(--t-label)/1 var(--mono);color:var(--text-dim);margin-top:var(--s-2)}
-@media (max-width:40rem){.hint{display:block}.frame{padding:var(--s-4)}}
+@media (max-width:40rem){.frame{padding:var(--s-4)}}
 
 /* bars */
 .bars{display:grid;gap:var(--s-3);grid-template-columns:minmax(0,1fr)}
@@ -104,7 +104,7 @@ figcaption .fig{font:600 var(--t-label)/1 var(--mono);color:var(--text);margin-r
 .kpi .n{font-size:var(--t-small);color:var(--text-dim);margin-top:var(--s-1)}
 
 /* chips */
-.chip{display:inline-block;font:600 var(--t-label)/1 var(--mono);border:1px solid currentColor;border-radius:var(--r-1);padding:.25rem .5rem;white-space:nowrap}
+.chip{display:inline-block;font:600 var(--t-label)/1.3 var(--mono);border:1px solid currentColor;border-radius:var(--r-1);padding:.25rem .5rem;max-width:100%}
 .chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.risk{color:var(--risk)} .chip.info{color:var(--info)}
 
 /* code */
@@ -160,11 +160,22 @@ ul.plain li{margin:var(--s-2) 0}
 footer{padding:var(--s-8) 0 var(--s-8)}
 svg text{font-family:var(--mono)}
 @media print{nav.toc{display:none}:root{color-scheme:light}}
+h1{font-weight:900;font-stretch:74%;word-spacing:.1em}
+h2{font-weight:850;font-stretch:80%;letter-spacing:-.015em}
+h3{font-weight:750}
+svg.narrow{display:none}
+@media (max-width:44rem){
+  svg.wide{display:none}
+  .fstep .out{padding-left:2.1rem}
+  .scroll svg.narrow{display:block;min-width:0}
+  pre:not(.columns),pre:not(.columns) code{white-space:pre-wrap;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="../../cache-clock.html">cache-clock</a>
   <a href="#problem">1 Problem</a>
   <a href="#clock">2 Clock</a>
   <a href="#guard">3 Guard</a>
@@ -172,6 +183,7 @@ svg text{font-family:var(--mono)}
   <a href="#resume">5 Resume</a>
   <a href="#report">6 Report</a>
   <a href="#measured">7 Measured &amp; limits</a>
+  <button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></nav>
 
 <main class="wrap">
@@ -224,10 +236,9 @@ svg text{font-family:var(--mono)}
 
   <figure>
     <div class="frame scroll" style="padding:var(--s-4)">
-      <svg viewBox="0 0 620 170" role="img" aria-label="Timeline for Claude Sonnet 5.5: a call at 0 seconds makes the cache warm until 300 seconds; a send at 320 seconds, 20 seconds after expiry, reads 0 tokens and writes 44,388">
+      <svg class="wide" viewBox="0 0 620 170" role="img" aria-label="Timeline for Claude Sonnet 5.5: a call at 0 seconds makes the cache warm until 300 seconds; a send at 320 seconds, 20 seconds after expiry, reads 0 tokens and writes 44,388">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-dim)"/></marker></defs>
         <!-- axis: 0..340s -> x 30..590 -->
-        <line x1="30" y1="95" x2="600" y2="95" stroke="var(--border-bright)" stroke-width="1"/>
         <rect x="30" y="80" width="494" height="30" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.5"/>
         <text x="40" y="100" font-size="13" fill="var(--text)">cache warm · TTL 300 s</text>
         <rect x="524" y="80" width="66" height="30" rx="4" fill="var(--risk-dim)" stroke="var(--risk)" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -243,7 +254,20 @@ svg text{font-family:var(--mono)}
         <text x="590" y="146" font-size="13" fill="var(--risk)" text-anchor="end" font-weight="600">320 s · resend: read 0, wrote 44,388</text>
         <text x="590" y="164" font-size="12" fill="var(--text-dim)" text-anchor="end">20 s after expiry</text>
       </svg>
-      <div class="hint">scroll sideways to see the whole timeline →</div>
+      <svg class="narrow" viewBox="0 0 340 262" role="img" aria-label="Timeline for Claude Sonnet 5.5: a call at 0 seconds makes the cache warm until 300 seconds; a send at 320 seconds, 20 seconds after expiry, reads 0 tokens and writes 44,388">
+        <line x1="10" y1="60" x2="10" y2="100" stroke="var(--text-dim)" stroke-width="1.75"/>
+        <text x="10" y="52" font-size="14" fill="var(--text)" font-weight="600">0 s · last call</text>
+        <line x1="292" y1="28" x2="292" y2="100" stroke="var(--text-dim)" stroke-width="1.75"/>
+        <text x="330" y="18" font-size="14" fill="var(--text)" text-anchor="end">300 s · cacheExpiresAt</text>
+        <rect x="10" y="100" width="282" height="40" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.5"/>
+        <text x="22" y="125" font-size="14" fill="var(--text)">cache warm · TTL 300 s</text>
+        <rect x="292" y="100" width="38" height="40" rx="4" fill="var(--risk-dim)" stroke="var(--risk)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <text x="311" y="125" font-size="13" fill="var(--text)" text-anchor="middle">cold</text>
+        <line x1="311" y1="140" x2="311" y2="176" stroke="var(--risk)" stroke-width="2.5"/>
+        <text x="330" y="196" font-size="14" fill="var(--risk)" text-anchor="end" font-weight="600">320 s · resend</text>
+        <text x="330" y="218" font-size="14" fill="var(--risk)" text-anchor="end" font-weight="600">read 0, wrote 44,388</text>
+        <text x="330" y="240" font-size="14" fill="var(--text-dim)" text-anchor="end">20 s after expiry</text>
+      </svg>
     </div>
     <figcaption><span class="fig">Fig. 3</span>The cache expired exactly when Copilot said it would. The resend 20&nbsp;s later read nothing and rewrote the context.</figcaption>
   </figure>
@@ -413,7 +437,7 @@ about 37.2k tokens at $2.25/M = $0.08 (a warm send would read them for $0.003).
 node ~/.copilot/extensions/cache-clock/report.mjs --since 7d   # or 12h, all; --json for raw numbers</code></pre>
 
   <span class="cap">Sample output — the test machine after the README’s experiments</span>
-  <pre><code>model                   calls  cold after idle  prefix breaks  rewritten  extra paid  total spent  idle before cold sends
+  <pre class="columns"><code>model                   calls  cold after idle  prefix breaks  rewritten  extra paid  total spent  idle before cold sends
 Claude Sonnet 5.5           5                1              0      37.1k       $0.08        $0.16  5m
 GPT-6 Luna                201                1              2      44.9k      $0.005        $0.14  31m
 
@@ -456,9 +480,8 @@ extra paid for cold rewrites: $0.08 of $0.29 spent · about $0.46 per week at th
   <p>Two sessions were warmed at 14:55Z, then resumed with <code>copilot --resume &lt;id&gt; -p</code>, guard threshold at $0.</p>
   <figure>
     <div class="frame scroll" style="padding:var(--s-4)">
-      <svg viewBox="0 0 620 170" role="img" aria-label="Luna timeline: reported TTL 30 minutes. A send at 29 minutes read 0 and wrote 20,771 (served cold). A send at 31 minutes was refused with 0 credits.">
+      <svg class="wide" viewBox="0 0 620 170" role="img" aria-label="Luna timeline: reported TTL 30 minutes. A send at 29 minutes read 0 and wrote 20,771 (served cold). A send at 31 minutes was refused with 0 credits.">
         <!-- 0..32 min -> x 30..590 (17.5 px/min) -->
-        <line x1="30" y1="90" x2="600" y2="90" stroke="var(--border-bright)" stroke-width="1"/>
         <rect x="30" y="76" width="525" height="28" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.5"/>
         <text x="40" y="95" font-size="13" fill="var(--text)">reported warm · 30 min</text>
         <!-- expiry at 30 => x=555 -->
@@ -473,7 +496,19 @@ extra paid for cold rewrites: $0.08 of $0.29 spent · about $0.46 per week at th
         <text x="566" y="162" font-size="13" fill="var(--risk)" text-anchor="end" font-weight="600">31 min · refused, 0 credits</text>
         <rect x="573" y="76" width="17" height="28" rx="4" fill="var(--risk-dim)" stroke="var(--risk)" stroke-width="1.5" stroke-dasharray="6 5"/>
       </svg>
-      <div class="hint">scroll sideways to see the whole timeline →</div>
+      <svg class="narrow" viewBox="0 0 340 262" role="img" aria-label="Luna timeline: reported TTL 30 minutes. A send at 29 minutes read 0 and wrote 20,771 (served cold). A send at 31 minutes was refused with 0 credits.">
+        <line x1="310" y1="28" x2="310" y2="60" stroke="var(--text-dim)" stroke-width="1.75"/>
+        <text x="330" y="18" font-size="14" fill="var(--text)" text-anchor="end">30 min · reported expiry</text>
+        <rect x="10" y="60" width="300" height="40" rx="4" fill="var(--ok-dim)" stroke="var(--ok)" stroke-width="1.5"/>
+        <text x="22" y="85" font-size="14" fill="var(--text)">reported warm · 30 min</text>
+        <rect x="310" y="60" width="20" height="40" rx="4" fill="var(--risk-dim)" stroke="var(--risk)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <line x1="300" y1="100" x2="300" y2="132" stroke="var(--warn)" stroke-width="2.5"/>
+        <text x="292" y="134" font-size="14" fill="var(--warn)" text-anchor="end" font-weight="600">29 min · allowed</text>
+        <text x="292" y="156" font-size="14" fill="var(--warn)" text-anchor="end" font-weight="600">clock said warm</text>
+        <text x="292" y="178" font-size="14" fill="var(--warn)" text-anchor="end" font-weight="600">read 0, wrote 20,771</text>
+        <line x1="320" y1="100" x2="320" y2="210" stroke="var(--risk)" stroke-width="2.5"/>
+        <text x="330" y="232" font-size="14" fill="var(--risk)" text-anchor="end" font-weight="600">31 min · refused, 0 credits</text>
+      </svg>
     </div>
     <figcaption><span class="fig">Fig. 9</span>The 29-minute send was already fully cold, one minute before Copilot’s reported expiry. The reported expiry is an upper bound on Luna, not a guarantee.</figcaption>
   </figure>
@@ -542,5 +577,6 @@ extra paid for cold rewrites: $0.08 of $0.29 spent · about $0.46 per week at th
   mark();window.addEventListener('resize',mark);
 })();
 </script>
+<script src="../../../../site/assets/site.js"></script>
 </body>
 </html>

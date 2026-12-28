@@ -26,9 +26,21 @@ catalog:
     - id: search-by-plugin
       steps: ['Fill "Search the catalog" with "social-post"']
       expect: 'shows "1 result"'
+    - id: search-error-message
+      steps: ['Fill "Search the catalog" with "NSInvalidArgumentException"']
+      expect: 'shows "1 result"'
+    - id: search-straight-apostrophe
+      steps: ['Fill "Search the catalog" with "two what''s new texts"']
+      expect: 'shows "1 result"'
     - id: search-and-filter
       steps: ['Fill "Search the catalog" with "image-parser"', 'Click "Commands"']
       expect: 'shows "No matches. Try another word or filter."'
+  status: approved
+
+architecture:
+  route: /architecture.html
+  purpose: Show how the marketplace, the plugins, the adapters and the setup script connect.
+  sources: [docs/architecture.html, site/assets/**]
   status: approved
 
 core-workflow:
