@@ -27,7 +27,8 @@ Drives `claude-skills-contribute` from any repo or machine.
 3. If this added, renamed or removed a skill, command, agent or hook, update the
    catalog in the same PR: edit its row in `docs/skills-catalog.md` (the one list
    written by hand), then run `python3 scripts/build_catalog.py --write` to
-   rebuild `docs/catalog.html`. Without it CI fails and names what is missing. A
+   rebuild the lists on the catalog, the home page and the plugin's page (commit every
+   page it names). Rebuild after changing a `description` too. Without it CI fails and names what is missing. A
    new plugin also needs a page in `docs/features/`, a row on `site/index.html`
    and a `README.md`.
    Skip this step only for changes that touch no skill/command/agent/hook (e.g. a pure bugfix inside an existing skill's script).

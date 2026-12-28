@@ -48,7 +48,10 @@ def test_each_cache_clock_timeline_has_a_phone_version():
     text = (ROOT / "docs" / SHOWCASE / "how-it-works.html").read_text(encoding="utf-8")
     wide, narrow = (re.findall(rf'<svg class="{kind}"[^>]*aria-label="([^"]+)"', text) for kind in ("wide", "narrow"))
     assert len(wide) == 2 and wide == narrow
-    assert text.count("<svg") == 4, "a drawing without a phone version would be cut off"
+    drawn = lambda kind: [sorted(set(re.findall(r"\d[\d,]*", " ".join(re.findall(r"<text[^>]*>([^<]+)", body)))))
+                          for body in re.findall(rf'<svg class="{kind}".*?</svg>', text, re.S)]
+    assert drawn("wide") == drawn("narrow"), "the phone drawing must show the same numbers"
+    assert len(re.findall(r"<svg[^>]*role=.img", text)) == 4, "a drawing without a phone version would be cut off"
 
 
 def test_a_video_on_the_home_page_loads_only_when_scrolled_to():
@@ -61,7 +64,7 @@ def test_a_video_on_the_home_page_loads_only_when_scrolled_to():
 @pytest.mark.parametrize("page", sorted(p.relative_to(ROOT).as_posix() for p in [ROOT / "site/index.html", *(ROOT / "docs").rglob("*.html")]))
 def test_every_page_with_the_site_style_has_both_themes_and_the_switch(page):
     text = (ROOT / page).read_text(encoding="utf-8")
-    if "assets/site.css" in text:
+    if "assets/site.css" in text or "assets/theme.js" in text:
         assert "assets/theme.js" in text and text.count('class="theme"') == 1
 
 

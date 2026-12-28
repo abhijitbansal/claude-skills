@@ -175,3 +175,4 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-be
 /* Moved and retired pages. */
 .notice{padding-block:0 clamp(3rem,10vw,8rem)}
 .notice p+p{margin-top:.75rem}
+@media print{:root,[data-theme]{color-scheme:light!important}}

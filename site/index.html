@@ -58,7 +58,7 @@
 <li><a href="../docs/features/ios-dev.html#app-preview">Screenshots on your phone</a></li>
 <li><a href="../docs/features/ios-dev.html#ios-build">Build for simulator or iPhone</a></li>
 <li><a href="../docs/features/ios-dev.html#demo-recording">Record a feature demo</a></li>
-<li><a href="../docs/features/ios-dev.html#parallel-ios-agent-fixes-single-sim">Many agents, one simulator</a></li>
+<li><a href="../docs/features/ios-dev.html#parallel-ios-agent-fixes-single-sim">Many agents, a simulator each</a></li>
 <li><a href="../docs/features/ios-dev.html#xcodebuild-plugin-macro-validation-per-invocation">Package plugins that block a build</a></li>
 </ul></section>
 <section><h3>Ship it</h3><ul>
@@ -100,7 +100,7 @@
 <section><h3>Camera and scanning</h3><ul>
 <li><a href="../docs/features/ios-dev.html#avfoundation-capture-delivery-watchdog">Camera stuck after a photo</a></li>
 <li><a href="../docs/features/ios-dev.html#scan-capture-quality-gates">Blurry scans and bad names</a></li>
-<li><a href="../docs/features/ios-dev.html#vision-barcode-cidetector-fallback">Barcodes not found on the simulator</a></li>
+<li><a href="../docs/features/ios-dev.html#vision-barcode-cidetector-fallback">QR codes not found on the simulator</a></li>
 <li><a href="../docs/features/ios-dev.html#nonsendable-hardware-handle-inline-io">NFC and Bluetooth in Swift 6</a></li>
 </ul></section>
 <section><h3>On-device AI</h3><ul>
@@ -110,7 +110,7 @@
 <li><a href="../docs/features/ios-dev.html#ml-actor-lazy-load-graded-eviction">Load a big model without a freeze</a></li>
 <li><a href="../docs/features/ios-dev.html#async-enrichment-silent-loss-outcome-states">AI results that vanish silently</a></li>
 <li><a href="../docs/features/ios-dev.html#background-assets-apple-hosted-packs">Model downloads that fail to unpack</a></li>
-<li><a href="../docs/features/ios-dev.html#background-assets-manifest-drift-blind-redownload">Ship gigabytes only once</a></li>
+<li><a href="../docs/features/ios-dev.html#background-assets-manifest-drift-blind-redownload">Don’t download a big model twice</a></li>
 </ul></section>
 <section><h3>Privacy and system features</h3><ul>
 <li><a href="../docs/features/ios-dev.html#biometric-applock">A Face ID lock that holds</a></li>
@@ -163,10 +163,10 @@
 <li><a href="../docs/features/core-workflow.html#subagent-buildverify-tool-grant-check">An agent that waits forever</a></li>
 <li><a href="../docs/features/core-workflow.html#blast-radius-rm-hold-unattended-subagent-stall">A delete that stalls an agent</a></li>
 <li><a href="../docs/features/core-workflow.html#worktree-isolation-guard-refuses-complex-bash">Commands refused in a worktree</a></li>
-<li><a href="../docs/features/core-workflow.html#implementer">Builds one task, test first</a></li>
-<li><a href="../docs/features/core-workflow.html#reviewer">Reviews a change, edits nothing</a></li>
-<li><a href="../docs/features/core-workflow.html#web-researcher">Looks things up, with sources</a></li>
-<li><a href="../docs/features/core-workflow.html#image-parser">Reads screenshots</a></li>
+<li><a href="../docs/features/core-workflow.html#implementer">Builds one task, test first <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#reviewer">Reviews a change, edits nothing <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#web-researcher">Looks things up, with sources <span class="kind">agent</span></a></li>
+<li><a href="../docs/features/core-workflow.html#image-parser">Reads screenshots <span class="kind">agent</span></a></li>
 </ul></section>
 <section><h3>GitHub and publishing</h3><ul>
 <li><a href="../docs/features/core-workflow.html#repo-bootstrap">Set up a new repo in one pass</a></li>
@@ -182,8 +182,8 @@
 <li><a href="../docs/features/core-workflow.html#claude-mod-store-race-host-rules-checklist">Write a Claude Code mod safely</a></li>
 <li><a href="../docs/features/core-workflow.html#claude-transcript-purge-accreting-stats-archive">Stats that outlive the logs</a></li>
 <li><a href="../docs/features/core-workflow.html#xcode-license-blocks-git-exit-69">Every git command fails, exit 69</a></li>
-<li><a href="../docs/features/core-workflow.html#shellcheck-on-edit">Checks each shell script you edit</a></li>
-<li><a href="../docs/features/core-workflow.html#skill-hint">Spots an error it has seen before</a></li>
+<li><a href="../docs/features/core-workflow.html#shellcheck-on-edit">Checks each shell script you edit <span class="kind">hook</span></a></li>
+<li><a href="../docs/features/core-workflow.html#skill-hint">Spots an error it has seen before <span class="kind">hook</span></a></li>
 </ul></section>
 </div>
 <!-- skills:core-workflow:end -->
@@ -196,8 +196,8 @@
   <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
 </div>
 <p class="all"><a href="../docs/features/session-compass.html">See how it works</a></p></div>
-<div class="settle"><div class="session"><div><p>Cubby · feat/session-mods · PR #42 needs review · Goal: Ship the session mods</p>
-<p>4/6 · <b>! Approve design</b> · Now: Pane · Next: Review</p></div></div></div>
+<div class="settle"><div class="session"><div><p>Cubby · feat/session-mods · PR&nbsp;#42 needs review · Goal: Ship the session mods</p>
+<p>4/6 · <b>! Approve design</b> · Now:&nbsp;Pane · Next:&nbsp;Review</p></div></div></div>
 </div></section>
 <section class="plugin"><div class="wrap show">
 <div><h2><a href="../docs/features/social-post.html">social-post</a></h2>
@@ -219,7 +219,7 @@ Saved as 20261227-3f4bbc. <b>Nothing was sent.</b></pre></div>
   <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">Copy</button></div>
 </div>
 <p class="all"><a href="../docs/features/cache-clock.html">See how it works</a></p></div>
-<div class="settle"><video data-src="../docs/features/showcase/cache-clock/video.mp4" data-poster="../docs/features/showcase/cache-clock/poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" aria-label="17-second silent video: the cache goes cold, and Cache Clock asks before the costly message goes out"></video>
+<div class="settle"><video data-src="../docs/features/showcase/cache-clock/video.mp4" data-poster="../docs/features/showcase/cache-clock/poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" hidden aria-label="17-second silent video: the cache goes cold, and Cache Clock asks before the costly message goes out"></video>
 <noscript><p><a href="../docs/features/showcase/cache-clock/video.mp4">Watch the video</a></p></noscript></div>
 </div></section>
 <section class="plugin"><div class="wrap">

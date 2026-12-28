@@ -43,6 +43,7 @@ class Item(NamedTuple):
     title: str
     text: str
     source: str
+    root: Path
 
     @property
     def place(self):
@@ -81,7 +82,7 @@ def items(root=ROOT):
             problems.append(f"{name} is listed under {plugin}, but {source} does not exist")
         if any(item.source == source for item in found):
             problems.append(f"{name} is listed twice under {plugin}")
-        found.append(Item(plugin, name, kind, group, title, text, source))
+        found.append(Item(plugin, name, kind, group, title, text, source, root))
     listed = {item.source for item in found}
     shipped = {p.relative_to(root).as_posix() for pattern in SHIPPED for p in root.glob(pattern)}
     problems += [f"{path} has no row in {LIST}" for path in sorted(shipped - listed)]
@@ -109,10 +110,20 @@ def _slug(text):
     return "group-" + re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def _kind(item):
+    return f' <span class="kind">{item.kind}</span>'
+
+
+def _description(item):
+    """The one-line description in the item's own file: it holds the error messages people search for."""
+    found = re.search(r"^description: *(.+)$", (item.root / item.source).read_text(encoding="utf-8"), re.M)
+    return found[1].strip("\"'").replace('\\"', '"') if found else ""
+
+
 def _entry(item, place=True):
     """One item in full: what the catalog and the plugin's page show."""
-    where = f' id="{item.place}"' if place else ""
-    label = "" if item.kind == "skill" else f' <span class="kind">{item.kind}</span>'
+    where = f' id="{item.place}"' if place else f' data-search="{html.escape(_description(item))}"'
+    label = "" if item.kind == "skill" else _kind(item)
     return (f'<li{where} data-kind="{item.kind}"><h3>{_inline(item.title)}</h3><p>{_inline(item.text)}</p>'
             f'<p class="src"><a href="{GITHUB}{item.source}">{html.escape(item.name)}</a>{label}</p></li>')
 
@@ -136,7 +147,7 @@ def _index(found):
     for name, rows in _by(found, "group").items():
         links = "\n".join(
             f'<li><a href="../{FEATURE.format(plugin=i.plugin)}#{i.place}">'
-            f'{f"<code>{i.name}</code>" if i.kind == "command" else ""}{_inline(i.title)}</a></li>' for i in rows)
+            f'{f"<code>{i.name}</code>" if i.kind == "command" else ""}{_inline(i.title)}{_kind(i) if i.kind in ("agent", "hook") else ""}</a></li>' for i in rows)
         out.append(f"<section><h3>{_inline(name)}</h3><ul>\n{links}\n</ul></section>")
     return out + ["</div>"]
 
@@ -157,6 +168,8 @@ def pages(root=ROOT):
               **{FEATURE.format(plugin=p): {f"skills:{p}": _feature(rows)} for p, rows in listed.items()}}
     out = {}
     for page, lists in wanted.items():
+        if not (root / page).is_file():
+            raise SystemExit(f"{page} does not exist: a plugin with more than one item needs its own page")
         text = (root / page).read_text(encoding="utf-8")
         there = [m.group(1) for m in MARKER.finditer(text)]
         if sorted(there) != sorted(lists):

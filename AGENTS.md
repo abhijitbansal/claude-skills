@@ -55,10 +55,11 @@ editing a skill for an unrelated reason.
   catalog, the home page and each plugin's page. `Group` and `Title` are what
   visitors read, so write them and the last column in plain words. CI
   fails when something ships without a row, a row has nothing behind it, or a
-  page is stale (`tests/pytest/test_build_catalog.py`). Never edit a list
+  page is stale (`tests/pytest/test_build_catalog.py`). The catalog's search also
+  reads each item's own `description`, so rebuild after changing one. Never edit a list
   between the `start` and `end` markers. State no skill counts anywhere else. A new
   plugin also needs a page in `docs/features/`, a row on `site/index.html` and a
-  `README.md`.
+  `README.md`; with more than one item, both pages need its `skills:<plugin>` markers.
 
 ---
 
@@ -178,7 +179,7 @@ branch, opens a PR, and merges once CI is green and review passes.
   anomaly and AI review packs it writes, as `smokejumper/REVIEW.md` says. CI
   (`site-qa.yml`) runs the checks on such PRs, without the AI review. It checks the
   light theme only, so look at dark by hand (the switch is in the top bar). Scroll
-  and 3D effects are CSS only, few, and off for reduced motion. A new page needs an entry in
+  and 3D effects are CSS only, few, and still for reduced motion. A new page needs an entry in
   `smokejumper/specs/specs.yaml`.
 - **Local gate for the mod** (`session-compass`). CI does not run its
   TypeScript tests or type check, so run before you push, from the repo root:

@@ -124,3 +124,12 @@ def test_check_fails_on_a_stale_page_and_write_fixes_it(repo):
 
 def test_the_real_catalog_is_current():
     assert build_catalog.main(["--check"]) == 0
+
+
+def test_the_catalog_search_finds_error_messages():
+    """The page invites people to paste an error message; the plain texts no longer hold them."""
+    page = (ROOT / "docs/catalog.html").read_text(encoding="utf-8")
+    searched = " ".join(re.findall(r' data-search="([^"]*)"', page))
+    assert page.count(' data-search="') == len(build_catalog.items())
+    for error in ("NSInvalidArgumentException", "VNDetectBarcodesRequest", "0x8BADF00D", "AsyncRenderer"):
+        assert error in searched, error

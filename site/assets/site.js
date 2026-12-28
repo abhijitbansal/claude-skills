@@ -45,22 +45,32 @@
     night.addEventListener('change', label);
     toggle.addEventListener('click', function () {
       var theme = other();
-      root.setAttribute('data-theme', theme);
-      try { localStorage.setItem('theme', theme); } catch (e) { /* it lasts for this page only */ }
+      // Picking what the system already uses means following the system again.
+      var system = theme === (night.matches ? 'dark' : 'light');
+      if (system) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', theme);
+      try {
+        if (system) localStorage.removeItem('theme'); else localStorage.setItem('theme', theme);
+      } catch (e) { /* it lasts for this page only */ }
       label();
     });
+    new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
   // A video loads, and plays silently, only once it is on screen.
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   all('video[data-src]').forEach(function (video) {
+    var resume = !still;
+    video.hidden = false;
     new IntersectionObserver(function (entries) {
       var seen = entries[entries.length - 1].isIntersecting;
       if (seen && !video.src) {
         video.poster = video.getAttribute('data-poster');
         video.src = video.getAttribute('data-src');
-        if (!still) video.play().catch(function () { /* autoplay is blocked: the controls remain */ });
+      }
+      if (seen && resume) {
+        video.play().catch(function () { /* autoplay is blocked: the controls remain */ });
       } else if (!seen && video.src) {
+        resume = !video.paused;   // one the visitor paused stays paused
         video.pause();
       }
     }, { threshold: 0.25 }).observe(video);
@@ -68,13 +78,16 @@
 
   var search = document.getElementById('search');
   if (!search) return;
+  search.parentNode.hidden = false;
+  function plain(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'"); }
   var items = all('.skills li'), buttons = all('.filters button'), count = document.querySelector('.count'), kind = 'all';
-  // An item is found by its text, its kind and the plugin it belongs to.
+  // An item is found by its text, its kind, its plugin and its own description, which names the error messages.
   var texts = items.map(function (item) {
-    return [item.closest('.group').querySelector('h2').textContent, item.getAttribute('data-kind'), item.textContent].join(' ').toLowerCase();
+    return plain([item.closest('.group').querySelector('h2').textContent, item.getAttribute('data-kind'), item.textContent,
+      item.getAttribute('data-search')].join(' '));
   });
   function apply() {
-    var words = search.value.trim().toLowerCase().split(/\s+/), shown = 0;
+    var words = plain(search.value.trim()).split(/\s+/), shown = 0;
     items.forEach(function (item, i) {
       item.hidden = !((kind === 'all' || item.getAttribute('data-kind') === kind) &&
         words.every(function (word) { return texts[i].indexOf(word) !== -1; }));
