@@ -81,7 +81,6 @@ def test_changed_media_is_refused(mac):
 def test_an_opened_post_is_never_sent_until_the_owner_says_it_is_not_there(mac, monkeypatch):
     draft_id = new(mac, "--x", "On X", "--linkedin", "On LinkedIn")
     assert mac.run("open", draft_id, "--only", "linkedin") == 0
-    assert mac.run("open", draft_id, "--only", "linkedin") == 0  # again is fine
     assert mac.run("list") == 0 and "LinkedIn opened" in mac.out
     monkeypatch.setattr(cli, "is_terminal", lambda: True)
     assert mac.run("send", draft_id) == 1
@@ -116,6 +115,45 @@ def test_a_failed_copy_leaves_the_draft_ready(mac):
     mac.env.mac = fail
     assert mac.run("open", draft_id) == 1 and "pbcopy failed" in mac.out
     assert mac.run("list") == 0 and "X ready" in mac.out
+
+
+def test_opened_is_on_disk_before_the_text_can_be_pasted(mac):
+    draft_id, seen = new(mac, "--x", "On X"), []
+    mac.env.mac = lambda args, text=None: seen.append(cli.drafts.load(draft_id, root=mac.env.posts).state("x")["state"])
+    assert mac.run("open", draft_id) == 0 and seen[0] == "opened"
+
+
+def test_an_opened_post_is_handed_over_again_only_when_asked(mac):
+    draft_id = new(mac, "--x", "On X")
+    assert mac.run("open", draft_id) == 0
+    assert mac.run("open", draft_id) == 1
+    assert "--again" in mac.out and "scheduled" in mac.out and copied(mac) == ["On X"]
+    assert mac.run("open", draft_id, "--again") == 0 and copied(mac) == ["On X", "On X"]
+
+
+@pytest.mark.parametrize("broken", [["/usr/bin/open", "-R"], ["/usr/bin/open", "https://x.com/compose/post"]])
+def test_a_finder_or_browser_failure_says_what_to_do_by_hand(mac, broken):
+    def some(args, text=None):
+        if args[:2] == broken:
+            raise Refused("open failed")
+        mac.calls.append((args, text))
+
+    draft_id = new(mac, "--x", "On X", "--image", str(png(mac.tmp / "a.png")), "--alt", "A square")
+    mac.env.mac = some
+    assert mac.run("open", draft_id) == 0
+    assert len(mac.calls) == 2 and "open failed" in mac.out
+    assert handoff.COMPOSE["x"] in mac.out and "media-0.png" in mac.out and "opened" in mac.out
+
+
+def test_a_scheduled_post_is_not_to_be_resolved_as_not_posted(mac):
+    draft_id = new(mac, "--x", "On X")
+    assert mac.run("open", draft_id) == 0
+    assert "neither posted nor scheduled" in mac.out
+
+
+def test_the_draft_command_says_when_a_text_is_too_long_to_open(mac):
+    draft_id = new(mac, "--linkedin", "a" * 2995, "--link", "https://a.co/b", "--link-title", "T")
+    assert f"open {draft_id}" not in mac.out and "3000" in mac.out and f"send {draft_id}" in mac.out
 
 
 def test_the_draft_command_says_how_to_open_it(mac):

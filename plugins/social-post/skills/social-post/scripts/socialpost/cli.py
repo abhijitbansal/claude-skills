@@ -60,6 +60,7 @@ def _parser():
     p = add("open", "copy the text, show the media and open the site, for a person to post by hand")
     p.add_argument("id")
     p.add_argument("--only", choices=SITES)
+    p.add_argument("--again", action="store_true", help="it was opened before, and it was neither posted nor scheduled")
     add("setup", "owner: build the Touch ID helper")
     p = add("signin", "owner: sign in to a site")
     p.add_argument("site", choices=SITES)
@@ -72,12 +73,12 @@ def _parser():
     p = add("send", "owner: read the post, tap once, and it goes out")
     p.add_argument("id")
     p.add_argument("--only", choices=SITES)
-    p = add("resolve", "owner: say what you found when a site never confirmed a post")
+    p = add("resolve", "owner: say what became of a post that was opened, or that a site never confirmed")
     p.add_argument("id")
     p.add_argument("site", choices=SITES)
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--posted", metavar="URL", help="it is there, at this address")
-    group.add_argument("--not-posted", action="store_true", help="it is not there and may be sent again")
+    group.add_argument("--not-posted", action="store_true", help="it is not there, not scheduled either, and may be sent again")
     return parser
 
 
@@ -112,9 +113,13 @@ def _report(draft, sites, say):
         if now["state"] == "posted":
             say(f"{NAMES[site]}: posted {now['url']}")
             continue
-        opened = now["state"] == "opened"
-        say(f"{NAMES[site]}: " + ("opened, for you to post by hand" if opened else now.get("error", "not sent")))
-        if opened or now["state"] == "unknown":
+        if now["state"] == "opened":
+            say(f"{NAMES[site]}: opened, for you to post by hand; send skips it. Leave it so while it is scheduled. Then:\n"
+                f"    once it is up:  {COMMAND} resolve {draft.id} {site} --posted <address>\n"
+                f"    only if it is neither posted nor scheduled:  {COMMAND} resolve {draft.id} {site} --not-posted")
+            continue
+        say(f"{NAMES[site]}: {now.get('error', 'not sent')}")
+        if now["state"] == "unknown":
             say(f"  Look at your {NAMES[site]} profile, then run one of:\n"
                 f"    {COMMAND} resolve {draft.id} {site} --posted <address>\n    {COMMAND} resolve {draft.id} {site} --not-posted")
     return all(draft.state(s)["state"] == "posted" for s in sites)
@@ -133,9 +138,14 @@ def _draft(env, args, say):
     draft = drafts.create(**texts, images=list(zip(args.image, args.alt)), video=args.video, link=args.link,
                           link_title=args.link_title, ai_media=args.ai_media, root=env.posts)
     say(drafts.preview(draft))
-    only = [f" --only {s}" for s in draft.sites] if len(draft.sites) > 1 else [""]
-    say(f"\nSaved as {draft.id}. Nothing was sent. To post it by hand:\n" + "\n".join(f"    {COMMAND} open {draft.id}{o}" for o in only)
-        + f"\nOr the owner sends it through the API with:\n    {COMMAND} send {draft.id}")
+    say(f"\nSaved as {draft.id}. Nothing was sent. To post it by hand:")
+    for site in draft.sites:
+        try:
+            handoff.text_for(draft, site)
+            say(f"    {COMMAND} open {draft.id}" + (f" --only {site}" if len(draft.sites) > 1 else ""))
+        except Refused as err:
+            say(f"    not for {NAMES[site]}: {err}")
+    say(f"Or the owner sends it through the API with:\n    {COMMAND} send {draft.id}")
     return True
 
 
@@ -146,10 +156,15 @@ def _open(env, args, say):
     site = args.only or draft.sites[0]
     if site not in draft.sites:
         raise Refused(f"the draft has no text for {NAMES[site]}")
-    if not handoff.hand_over(draft, site, env.mac):
+    failed = handoff.hand_over(draft, site, env.mac, args.again)
+    if failed is None:
         _report(draft, [site], say)
+        if draft.state(site)["state"] == "opened":
+            say("It was opened before, so it may be posted or scheduled already. If it is neither, add --again.")
         return False
-    say(f"The {NAMES[site]} text is on the clipboard and the site is open. Paste it, then post or schedule it there.")
+    say(f"The {NAMES[site]} text is on the clipboard. Paste it at {handoff.COMPOSE[site]}, then post or schedule it there.")
+    for problem in failed:
+        say(f"{problem}: do that step yourself")
     for item in draft.media:
         say(f"Add {item.path}" + (f"\n    alt text: {item.alt}" if item.alt else ""))
     if draft.ai_media:

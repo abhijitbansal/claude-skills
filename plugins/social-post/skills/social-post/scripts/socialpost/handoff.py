@@ -5,9 +5,9 @@ import subprocess
 from pathlib import Path
 
 from . import drafts, limits
-from .common import NAMES, Refused
+from .common import Refused
 
-COMPOSE = {"x": "https://x.com/compose/post", "linkedin": "https://www.linkedin.com/feed/?shareActive=true"}
+COMPOSE = {"x": "https://x.com/compose/post", "linkedin": "https://www.linkedin.com/preload/sharebox/"}
 TIMEOUT = 30
 
 
@@ -30,17 +30,26 @@ def text_for(draft, site):
     return text
 
 
-def hand_over(draft, site, mac):
-    """False when the post is, or may be, on the site already. `opened` is on disk before the site opens, so `send` can never post it too."""
+def hand_over(draft, site, mac, again=False):
+    """Returns what failed after the copy. `opened` is on disk before the text can be pasted, so `send` can never post it too."""
     with drafts.locked(draft):
-        if draft.state(site)["state"] not in ("ready", "opened"):
-            return False
+        before = dict(draft.state(site))
+        if before["state"] not in (("ready", "opened") if again else ("ready",)):
+            return None
         for item in draft.media:
             item.read()
-        mac(["/usr/bin/pbcopy"], text_for(draft, site))
-        draft.state(site).pop("error", None)
+        text = text_for(draft, site)
         draft.save_site(site, state="opened")
-    if draft.media:
-        mac(["/usr/bin/open", "-R", *(str(item.path) for item in draft.media)])
-    mac(["/usr/bin/open", COMPOSE[site]])
-    return True
+        try:
+            mac(["/usr/bin/pbcopy"], text)
+        except Refused:
+            draft.save_site(site, state=before["state"])
+            raise
+    steps = [["/usr/bin/open", "-R", *(str(item.path) for item in draft.media)]] if draft.media else []
+    failed = []
+    for args in [*steps, ["/usr/bin/open", COMPOSE[site]]]:
+        try:
+            mac(args)
+        except Refused as err:
+            failed.append(str(err))
+    return failed
