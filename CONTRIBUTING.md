@@ -17,7 +17,7 @@ any AGENTS.md-aware agent.
 | `plugins/` | the four plugins (`ios-dev`, `core-workflow`, `session-compass`, `social-post`) — `ios-dev` ships skills and commands, `core-workflow` adds agents and hooks, `session-compass` is a function-hook mod, and `social-post` ships one skill with Python scripts and a Swift helper. `portable-artifacts` lives in [its own repo](https://github.com/abhijitbansal/portable-artifacts); the marketplace lists it with a `git-subdir` source |
 | `tools/` | the Copilot CLI extension (`cache-clock`) |
 | `adapters/` | wire the skills into non-Claude tools |
-| `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (repo shape, inventory counts, subagent rules, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |
+| `AGENTS.md`, `CLAUDE.md` | contributor + agent conventions — `AGENTS.md` owns process (repo shape, the skills list, subagent rules, branch/commit/CI workflow); `CLAUDE.md` owns the behavioral guidelines |
 | `setup/`, `templates/`, `claude-setup.toml` | the owner's personal machine seed — safe to ignore |
 | `tests/` | bats + pytest suites |
 
@@ -30,6 +30,8 @@ any AGENTS.md-aware agent.
    `.claude/app.yml`) over hardcoding any one project's names or paths.
 3. Put scripts under the skill's own directory; make them `set -euo pipefail`
    and portable (macOS bash 3.2 + Linux).
+4. Add a row for it in `docs/skills-catalog.md`, then run
+   `python3 scripts/build_catalog.py --write` to rebuild the site's catalog.
 
 ## Before opening a PR
 

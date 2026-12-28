@@ -2,333 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>claude-skills — plugins for Claude Code</title>
-<meta name="description" content="A Claude Code plugin marketplace: an iOS build-and-ship loop, a session compass that lives above the prompt, a Copilot cache guard, and workflow helpers. One copy command to install; adapters for Codex, Copilot CLI and AGENTS.md agents.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%238f5410'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.5'%20fill='%231b1915'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='3'%20fill='%23f4f1ea'/%3E%3C/svg%3E">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#8f5410">
-<!-- Open Graph / unfurl. Absolute URLs assume the default Pages URL; adjust if you set a custom domain. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-skills: plugins for Claude Code</title>
+<meta name="description" content="Small tools for Claude Code and Copilot. Add the marketplace once, then pick what you want.">
+<meta property="og:title" content="claude-skills: plugins for Claude Code">
+<meta property="og:description" content="Small tools for Claude Code and Copilot. Add the marketplace once, then pick what you want.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="claude-skills">
-<meta property="og:title" content="claude-skills — plugins for Claude Code">
-<meta property="og:description" content="iOS builds and releases from chat, a session compass above the prompt, a Copilot cache guard and workflow helpers. One copy command to install.">
 <meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/">
 <meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="claude-skills — plugins for Claude Code, mined from real sessions. 4 plugins, 82 skills, 9 commands.">
+<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="claude-skills — plugins for Claude Code">
-<meta name="twitter:description" content="iOS from chat, a session compass above the prompt, a Copilot cache guard. One copy command to install.">
-<meta name="twitter:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 </head>
-<body class="accent-gold">
-<a class="skip" href="#top">Skip to content</a>
-
-<nav class="site" aria-label="Site">
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="dot"></span>claude-skills</a>
-    <div class="nav-links">
-      <a href="#spotlight">Spotlight</a>
-      <a href="#plugins">Plugins</a>
-      <a href="#how">How it works</a>
-      <a href="#install">Install</a>
-      <a href="../docs/catalog.html">Catalog</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: auto. Press to change.">theme: auto</button>
-      <a class="nav-cta" href="https://github.com/abhijitbansal/claude-skills">GitHub ↗</a>
-    </div>
-  </div>
-</nav>
-
-<main id="top" class="wrap">
-
-  <!-- HERO -->
-  <header class="hero">
-    <span class="kicker"><span class="pulse"></span>Claude Code plugin marketplace · MIT</span>
-    <h1>Plugins for the Claude Code dev loop, each from a real job.</h1>
-    <p class="lead">iOS apps built, previewed and shipped from chat, a line above the prompt that says where each session stands, and a Copilot extension that asks before a cold prompt cache costs you. Four plugins and one Copilot extension, each one line to install. The artifact skills (dashboards, diagrams, explainers, 3D scenes and MP4 films) have their own repo, <a href="#portable-artifacts">linked below</a>.</p>
-    <div class="hero-cmd">
-      <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> marketplace add abhijitbansal/claude-skills</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/claude-skills">copy</button></div></div>
-      <p class="hint">Paste it into Claude Code, then <code>/plugin install &lt;name&gt;@claude-skills</code> for any plugin below. The skills also port to Codex and Copilot CLI.</p>
-    </div>
-    <div class="inventory" aria-label="Repository at a glance">
-      <span>4 plugins · 82 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
-      <span>Tested on macOS and Ubuntu</span>
-      <span>Markdown, shell, stdlib Python and TypeScript hooks; the Cache Clock report needs Node 18+</span>
-    </div>
-  </header>
-
-  <!-- SPOTLIGHT -->
-  <section id="spotlight">
-    <div class="eyebrow">Spotlight</div>
-    <h2 class="title">A cost guard for Copilot, and a compass above the prompt.</h2>
-    <p class="section-lead">The newest work: a Copilot extension and a mod. Both run locally, and each is one line to install.</p>
-
-    <article class="spot flip" id="cache-clock">
-      <div class="spot-media media-stack">
-        <figure>
-          <video id="cc-video" autoplay muted loop playsinline controls preload="metadata" poster="../docs/features/showcase/cache-clock/poster.jpg" aria-label="A 17-second silent explainer: a cache write costs 25 times a read on Claude, the cache counts down to cold, and Cache Clock asks before the cold send, which costs 0 AI credits if you don't send."><source src="../docs/features/showcase/cache-clock/video.mp4" type="video/mp4"></video>
-          <figcaption><b>Cache Clock</b> in 17 seconds: the clock, the price, and one question before a cold send.</figcaption>
-        </figure>
-      </div>
-      <div class="spot-text">
-        <p class="tagline">cache-clock · GitHub Copilot CLI and VS Code</p>
-        <h3>Know before a cold prompt cache costs you</h3>
-        <p>Copilot bills tokens in AI credits, and a cache write costs far more than a read: 25× on Claude Sonnet 5.5, whose cache lives 5 minutes. Step away and the next message rewrites the whole conversation at the write price. Cache Clock shows that clock and that price, and asks before a costly cold send goes out.</p>
-        <ol class="howlist" aria-label="How Cache Clock works">
-          <li><b>The clock.</b> Every model call reports when its cache expires and what a read and a write cost. <code>/cache-clock</code> shows the time left and what the next send costs warm and cold; a heads-up comes just before expiry.</li>
-          <li><b>The question.</b> When the cache is cold and the rewrite costs at least $0.10 more than a warm send, it asks: <b>Send anyway</b> or <b>Don't send</b>. Don't send stops it before any model call, at 0 AI credits. It asks once per cold cache. Local commands like <code>/model</code> and <code>!</code> shell escapes are never guarded; every other <code>/name</code>, including <code>/compact</code> and skill commands, is. A cold send on a model with no known price only warns once, then sends.</li>
-          <li><b>The report.</b> <code>report.mjs</code> reads every saved Copilot session and totals what cold sends already cost you, per model.</li>
-        </ol>
-        <div class="code cmds"><div class="cl"><code class="ct">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">copy</button></div><div class="cl"><code class="ct">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project   # VS Code: run in each repo</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh -s -- --project">copy</button></div></div>
-        <p class="hint" style="margin-top:10px">Then <code>/cache-clock help</code> in Copilot CLI. For VS Code's Copilot chat, install it into each repo instead (the second line, ending in <code>sh -s -- --project</code>: it copies the extension to <code>.github/extensions</code>), set <code>"chat.canvases.enabled": true</code> in VS Code settings, then type <code>/cache-clock</code> in full: it works, but VS Code does not list it in the <code>/</code> menu. The install is pinned to the release tag <code>cache-clock-v1.2.2</code> and checks a SHA-256 for every file.</p>
-        <div class="callout warn"><span class="ti">If /cache-clock does nothing after install</span>Copilot CLI may still need experimental mode before it loads the extension. Run <code>/experimental on</code>, reload Copilot CLI, and accept the permission prompts when it asks.<div class="code cmds" style="margin-top:10px"><div class="cl"><code class="ct">/experimental on</code><button class="copy" data-copy="/experimental on">copy</button></div></div></div>
-        <div class="links">
-          <a href="../docs/features/cache-clock.html">Cache Clock guide</a>
-          <a href="../docs/features/showcase/cache-clock/how-it-works.html">Visual explainer</a>
-          <a href="https://github.com/abhijitbansal/claude-skills/tree/main/tools/cache-clock">Source ↗</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="spot">
-      <div class="spot-media">
-        <div class="term" role="img" aria-label="A terminal after a commit. The session-compass band sits above the prompt with the repo, worktree and branch, the open pull request, the goal, step 3 of 5, one item waiting on you, the current and next step and the artifact count.">
-          <div class="term-bar"><i></i><i></i><i></i><span>claude — claude-skills</span></div>
-          <div class="term-body">
-            <div class="ln">⏺ Ran git commit</div>
-            <div class="ln dim">  [feat/session-mods 9c04f1e] feat: barcode fallback</div>
-            <div class="sep"></div>
-            <div class="ln band sc">claude-skills · worktrees/claude-mods (feat/session-mods) · PR #42 needs review · Goal: barcode fallback
-3/5 · ! Pick the retry limit · Now: Fix failing tests · Next: Review · 4 artifacts</div>
-            <div class="sep"></div>
-            <div class="ln"><span class="prompt">❯</span> </div>
-          </div>
-        </div>
-        <div class="term-label"><span>session-compass band</span><span>sample values</span></div>
-      </div>
-      <div class="spot-text">
-        <p class="tagline">session-compass · mod</p>
-        <h3>Where each session stands, above the prompt</h3>
-        <p><b>session-compass</b> shows what a session is building, what comes next and what is waiting on you, and <code>/compass</code> opens the timeline.</p>
-        <ol class="howlist" aria-label="How the mod works">
-          <li><b>What you see.</b> One band of up to two lines above the prompt: repo, branch, the open pull request and what it waits for, goal, plan position, what waits on you, the current and next step and what the session has produced, always up and updated as the session moves.</li>
-          <li><b>Where it comes from.</b> Little is asked of the model. session-compass records commits, pushes, pull requests and published files as tool calls succeed, and the model sets the goal and the plan through one small tool.</li>
-          <li><b>How it is built.</b> A mod is a plugin written as TypeScript hooks that wrap Claude Code's own behaviour: each hook sees a tool call before it runs and the result after, and passes both through unchanged. The band draws its line and then whatever the next hook drew, so it stacks with other mods. Records stay on your machine and the mod makes no model call; it asks GitHub only for the open pull request of a branch you pushed.</li>
-        </ol>
-        <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install session-compass@claude-skills</code><button class="copy" data-copy="/plugin install session-compass@claude-skills">copy</button></div></div>
-        <div class="links">
-          <a href="../docs/features/mods.html">session-compass guide</a>
-          <a href="https://github.com/abhijitbansal/claude-skills/tree/main/plugins/session-compass">session-compass source ↗</a>
-        </div>
-      </div>
-    </article>
-    <script>(function(){if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;['cc-video'].forEach(function(id){var v=document.getElementById(id);if(v){v.removeAttribute('autoplay');v.pause();v.controls=true;}});})();</script>
-  </section>
-
-  <!-- PLUGINS -->
-  <section id="plugins">
-    <div class="eyebrow">Plugins</div>
-    <h2 class="title">The rest, by what they do.</h2>
-    <p class="section-lead">Every plugin is self-contained and installs on its own. Each row ends with its install line and a guide that covers usage and internals.</p>
-
-    <div class="plist">
-
-      <article class="prow">
-        <div class="name">
-          <h3><a href="../docs/features/ios-dev.html">ios-dev</a></h3>
-          <span class="meta">59 skills · 6 commands</span>
-          <p class="what">Build, preview and ship iOS apps from chat, with the simulator screenshot delivered to your phone.</p>
-          <p class="flow"><b>edit</b> → <b>/preview</b> → simulator build → screenshot → iCloud Drive + iMessage ping → <b>/fix</b> → <b>/release</b> → TestFlight or App Store</p>
-          <div class="get">
-            <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install ios-dev@claude-skills</code><button class="copy" data-copy="/plugin install ios-dev@claude-skills">copy</button></div></div>
-            <a class="guide-link" href="../docs/features/ios-dev.html">ios-dev guide</a>
-          </div>
-        </div>
-        <ul>
-          <li><code>/ios-init</code> writes <code>.claude/app.yml</code> once: scheme, bundle ID, team, URL scheme. Every other command reads it.</li>
-          <li><code>/preview</code> builds on the booted simulator, launches, deep-links and screenshots, then drops the image in iCloud Drive and pings your iPhone over iMessage. <code>/fix</code> applies a UI change and proves it the same way.</li>
-          <li><code>/release</code> runs a gated pre-flight, a Fastlane build and upload to TestFlight or the App Store, then tags the release; App Store mode can also deploy the marketing site.</li>
-          <li>Dozens of skills mined from real app bugs: Swift 6 MainActor traps, SwiftData with CloudKit, Vision OCR grounding, launch watchdogs, widget bridges.</li>
-        </ul>
-      </article>
-
-      <article class="prow">
-        <div class="name">
-          <h3><a href="../docs/features/core-workflow.html">core-workflow</a></h3>
-          <span class="meta">22 skills · 3 commands · 4 agents · 2 hooks</span>
-          <p class="what">The workflow layer: lessons that become skills, merged-branch cleanup and four worker agents.</p>
-          <p class="flow"><b>/learn</b> → dedupe against the catalog → draft the skill → PR → merged → every repo on the next update</p>
-          <div class="get">
-            <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> install core-workflow@claude-skills</code><button class="copy" data-copy="/plugin install core-workflow@claude-skills">copy</button></div></div>
-            <a class="guide-link" href="../docs/features/core-workflow.html">core-workflow guide</a>
-          </div>
-        </div>
-        <ul>
-          <li><code>/learn</code> captures a lesson from the session as a new or extended skill and opens a PR; once merged, every other repo inherits it on the next plugin update. <code>/contribute-skill</code> does the same for any change.</li>
-          <li><code>/cleanup-branches</code> deletes branches whose pull request GitHub shows as merged, prints the proof, and never touches the rest. A hook lints shell scripts after every edit.</li>
-          <li>Agents <code>image-parser</code> and <code>web-researcher</code> take screenshots and documentation lookups out of the main context.</li>
-          <li><code>implementer</code> builds one task and <code>reviewer</code> reports on a diff; <code>subagent-dispatch</code> says which model to use and how to word the prompt. <code>branch-test-checklist</code> lists what to test by hand.</li>
-        </ul>
-      </article>
-
-      <article class="prow">
-        <div class="name">
-          <h3><a href="../docs/features/cache-clock.html">cache-clock</a></h3>
-          <span class="meta">Copilot extension · CLI and VS Code · no npm dependencies</span>
-          <p class="what">A prompt-cache clock for GitHub Copilot CLI and VS Code's Copilot chat. It shows when the cache goes cold and what the next send costs, and asks before a costly cold send goes out.</p>
-          <p class="flow"><b>assistant.usage</b> → clock per model → prompt submitted → cold and costly? → Send anyway / Don't send (0 AI credits)</p>
-          <div class="get">
-            <div class="code cmds"><div class="cl"><code class="ct">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">copy</button></div><div class="cl"><code class="ct"><span class="k">node</span> ~/.copilot/extensions/cache-clock/report.mjs --since 7d</code><button class="copy" data-copy="node ~/.copilot/extensions/cache-clock/report.mjs --since 7d">copy</button></div></div>
-            <a class="guide-link" href="../docs/features/cache-clock.html">cache-clock guide</a> · <a class="guide-link" href="../docs/features/showcase/cache-clock/how-it-works.html">visual explainer</a>
-          </div>
-        </div>
-        <ul>
-          <li>Reads expiry, TTL and per-token prices from Copilot's own <code>assistant.usage</code> events. Through Copilot, a Claude Sonnet 5.5 cache write costs 25× a read and the cache lives 5 minutes.</li>
-          <li><code>/cache-clock</code> shows the card: time left, warm vs cold price, session tally. A heads-up appears just before expiry.</li>
-          <li>Optional keep-warm, off until <code>/cache-clock keepwarm on</code> and it costs money: a tiny ping before expiry keeps the cache warm for 3 hours after your last message (up to 12), and stops at payback, the budget, the window end or the daily limit. The setting is global, but each open session has its own window, budget and 24-hour ceiling: at most 362 pings in 24 hours and the daily dollar limit (default $2.00, set between $0.10 and $20) per session; deleting the ledger file resets it. Only one process per session pings: its lock is taken over after 30 minutes without a refresh. Tested against a fake host only: it is not yet confirmed that a live Copilot labels the ping&rsquo;s message as ours, so leave it off for now.</li>
-          <li>The report reads every persisted Copilot session and totals what cold sends already cost. In VS Code it needs <code>"chat.canvases.enabled": true</code>.</li>
-        </ul>
-      </article>
-
-      <article class="prow" id="portable-artifacts">
-        <div class="name">
-          <h3><a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a></h3>
-          <span class="meta">companion plugin · now in its own repo</span>
-          <p class="what">Decks, diagrams, dashboards, 3D scenes and MP4 films from one prompt: files that open offline, built by whatever coding agent you already use.</p>
-          <div class="get">
-            <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> marketplace add abhijitbansal/portable-artifacts</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/portable-artifacts">copy</button></div><div class="cl"><code class="ct"><span class="k">/plugin</span> install portable-artifacts@portable-artifacts</code><button class="copy" data-copy="/plugin install portable-artifacts@portable-artifacts">copy</button></div><div class="cl"><code class="ct"><span class="k">npx</span> skills add abhijitbansal/portable-artifacts --skill make-dashboard make-diagram make-explainer make-motion make-scene</code><button class="copy" data-copy="npx skills add abhijitbansal/portable-artifacts --skill make-dashboard make-diagram make-explainer make-motion make-scene">copy</button></div><div class="cl"><code class="ct">git clone https://github.com/abhijitbansal/portable-artifacts</code><button class="copy" data-copy="git clone https://github.com/abhijitbansal/portable-artifacts">copy</button></div><div class="cl"><code class="ct"><span class="k">node</span> portable-artifacts/plugins/portable-artifacts/bin/install.mjs codex</code><button class="copy" data-copy="node portable-artifacts/plugins/portable-artifacts/bin/install.mjs codex">copy</button></div></div>
-            <a class="guide-link" href="https://abhijitbansal.github.io/portable-artifacts/">site and gallery</a> · <a class="guide-link" href="https://github.com/abhijitbansal/portable-artifacts">repository</a>
-          </div>
-        </div>
-        <ul>
-          <li>It used to live in this repo. If you already added this marketplace, <code>portable-artifacts@claude-skills</code> still works: it resolves to the new repo, so existing installs keep updating.</li>
-          <li>Other agents: install the five skills with <code>npx skills</code>, or clone the repo and run its installer for Codex, Copilot CLI, Gemini CLI or any AGENTS.md agent.</li>
-        </ul>
-      </article>
-
-      <article class="prow compact">
-        <div class="name">
-          <h3><a href="../docs/catalog.html">Everything, searchable</a></h3>
-          <span class="meta">82 skills · 9 commands · agents · hooks · Copilot extension</span>
-        </div>
-        <p class="what">The catalog lists every skill, command, agent, hook and tool with a search box and type filters, each linked back to the plugin it ships in. <a href="../docs/catalog.html">Open the catalog</a></p>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- HOW A PLUGIN WORKS -->
-  <section id="how">
-    <div class="eyebrow">How it works</div>
-    <h2 class="title">A plugin is a folder.</h2>
-    <p class="section-lead">One marketplace file lists the plugins. Each plugin is a directory of Markdown and scripts that Claude Code reads on install. Nothing is compiled.</p>
-    <div class="anatomy">
-      <pre class="tree"><b>.claude-plugin/marketplace.json</b>   <i>lists 4 plugins, plus one hosted in its own repo</i>
-
-<b>plugins/ios-dev/</b>
-├─ .claude-plugin/plugin.json    <i>name, version, description</i>
-├─ skills/app-preview/SKILL.md   <i>loaded when a task matches</i>
-├─ skills/release/SKILL.md
-├─ commands/preview.md           <i>becomes /preview</i>
-└─ commands/release.md           <i>becomes /release</i>
-
-<b>plugins/core-workflow/</b>
-├─ hooks/hooks.json              <i>PostToolUse → shellcheck</i>
-└─ agents/web-researcher.md      <i>a subagent</i>
-
-<b>plugins/session-compass/</b>
-└─ hooks/register.tsx            <i>a mod: TypeScript hooks</i>
-
-<b>plugins/social-post/</b>
-└─ skills/social-post/SKILL.md   <i>posts to X and LinkedIn, after your tap</i>
-
-<b>adapters/install.sh</b>               <i>ports skills/ elsewhere</i></pre>
-      <div class="parts">
-        <div class="part"><span class="k">marketplace</span><span class="v"><code>/plugin marketplace add</code> registers this repo. Each <code>/plugin install</code> copies one plugin folder and registers what it contains. Nothing else on the machine changes.</span></div>
-        <div class="part"><span class="k">skills/</span><span class="v">A folder with a <code>SKILL.md</code>. Claude loads it when a task matches its description, or when you type its name as a slash command. Scripts and reference files ship next to it.</span></div>
-        <div class="part"><span class="k">commands/</span><span class="v">One Markdown file per slash command, holding the prompt it runs.</span></div>
-        <div class="part"><span class="k">hooks/</span><span class="v">Shell scripts wired to events in <code>hooks.json</code>: lint on every edit, or point at a lesson skill when its exact error text appears.</span></div>
-        <div class="part"><span class="k">agents/</span><span class="v">Markdown definitions of subagents with their own tools and model, for work that should not fill the main context.</span></div>
-        <div class="part"><span class="k">mods</span><span class="v">TypeScript function hooks that wrap Claude Code's own behaviour and can draw a band above the prompt or open a pane. session-compass is a mod.</span></div>
-        <div class="part"><span class="k">other agents</span><span class="v"><code>adapters/install.sh</code> writes the same skills into Codex, Copilot CLI or an AGENTS.md agent. <code>setup/setup.sh</code> rebuilds a whole machine from one TOML file; the <a href="../docs/machine-setup.html">machine-setup runbook</a> has the round trip.</span></div>
-      </div>
-    </div>
-    <p class="arch-note" style="margin-top:22px">Full detail, with every file: the <a href="../docs/architecture.html">architecture overview</a>.</p>
-  </section>
-
-  <!-- INSTALL -->
-  <section id="install">
-    <div class="eyebrow">Install</div>
-    <h2 class="title">Two ways in.</h2>
-    <p class="section-lead">Claude Code is the main path. The plugins are Markdown, shell, stdlib Python and TypeScript with no build step, and the Cache Clock report needs Node 18+.</p>
-    <div class="install-rows">
-
-      <div class="irow">
-        <div><h3>Claude Code</h3><p>Inside any session. Install only what you need; each plugin is self-contained.</p></div>
-        <div class="code cmds"><div class="cl"><code class="ct"><span class="k">/plugin</span> marketplace add abhijitbansal/claude-skills</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/claude-skills">copy</button></div><div class="cl"><code class="ct"><span class="k">/plugin</span> install ios-dev@claude-skills</code><button class="copy" data-copy="/plugin install ios-dev@claude-skills">copy</button></div><div class="cl"><code class="ct"><span class="k">/plugin</span> install session-compass@claude-skills</code><button class="copy" data-copy="/plugin install session-compass@claude-skills">copy</button></div></div>
-      </div>
-
-      <div class="irow">
-        <div><h3>Other agents</h3><p>Wire the same skills into Codex, Copilot CLI or any AGENTS.md agent from a checkout of the repo.</p></div>
-        <div class="code cmds"><div class="cl"><code class="ct">git clone https://github.com/abhijitbansal/claude-skills</code><button class="copy" data-copy="git clone https://github.com/abhijitbansal/claude-skills">copy</button></div><div class="cl"><code class="ct">cd claude-skills</code><button class="copy" data-copy="cd claude-skills">copy</button></div><div class="cl"><code class="ct">bash adapters/install.sh codex</code><button class="copy" data-copy="bash adapters/install.sh codex">copy</button></div><div class="cl"><code class="ct">bash adapters/install.sh all   <span class="c"># every target</span></code><button class="copy" data-copy="bash adapters/install.sh all">copy</button></div></div>
-      </div>
-
-    </div>
-    <p class="arch-note" style="margin-top:18px">Seeding a whole machine instead? Run <code>setup/setup.sh</code> and follow the
-      <a href="../docs/machine-setup.html">machine-setup runbook</a>.</p>
-  </section>
-
-  <!-- DOCS -->
-  <section id="docs" class="tight">
-    <div class="eyebrow">Go deeper</div>
-    <h2 class="title">Guides and references.</h2>
-    <div class="parts" style="max-width:760px">
-      <div class="part"><span class="k"><a href="../docs/catalog.html">Catalog</a></span><span class="v">Every skill, command, agent, hook and tool, searchable and filterable.</span></div>
-      <div class="part"><span class="k"><a href="../docs/architecture.html">Architecture</a></span><span class="v">How the marketplace, the plugins, the Cache Clock extension, the adapters and the machine setup fit together.</span></div>
-      <div class="part"><span class="k"><a href="../docs/machine-setup.html">Machine setup</a></span><span class="v">Rebuild a Claude Code environment on a new machine from one TOML manifest: <code>capture.sh</code> snapshots, <code>setup.sh</code> restores, <code>contribute.sh</code> round-trips changes back.</span></div>
-      <div class="part"><span class="k"><a href="../docs/features/cache-clock.html">Cache Clock</a></span><span class="v">The Copilot CLI cache guard: the <a href="../docs/features/showcase/cache-clock/how-it-works.html">visual explainer</a>, the <a href="../docs/features/showcase/cache-clock/diagram/cache-clock-architecture.html">architecture diagram</a>, measured TTLs and prices, and the cold-send report.</span></div>
-      <div class="part"><span class="k"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/USAGE.md">Usage guide</a></span><span class="v">The project's how-to guide on GitHub, including contributing a skill back.</span></div>
-    </div>
-  </section>
-
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="field">
+<div class="wrap">
+<nav class="bar" aria-label="Site"><a href="index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
+<h1>Plugins for Claude&nbsp;Code</h1>
+<p class="lead">Each one came out of real work. Add the marketplace once, then pick what you want.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+</div>
+</div>
+</header>
+<main id="main" class="wrap">
+<ul class="products">
+<li>
+<h2><a href="../docs/features/ios-dev.html">ios-dev</a></h2>
+<p>Build an iOS app, see the screenshot on your phone and ship to TestFlight, all from chat.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install ios-dev@claude-skills</code><button class="copy" type="button" data-copy="/plugin install ios-dev@claude-skills">Copy</button></div>
+</div>
+</li>
+<li>
+<h2><a href="../docs/features/session-compass.html">session-compass</a></h2>
+<p>Shows what each session is doing, what comes next and what is waiting on you.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install session-compass@claude-skills</code><button class="copy" type="button" data-copy="/plugin install session-compass@claude-skills">Copy</button></div>
+</div>
+</li>
+<li>
+<h2><a href="../docs/features/core-workflow.html">core-workflow</a></h2>
+<p>Turns a lesson from one session into a skill every repo gets, and clears branches you have merged.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" type="button" data-copy="/plugin install core-workflow@claude-skills">Copy</button></div>
+</div>
+</li>
+<li>
+<h2><a href="../docs/features/social-post.html">social-post</a></h2>
+<p>Drafts a post for X and LinkedIn. You read it, then send it with one Touch ID tap.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin install social-post@claude-skills</code><button class="copy" type="button" data-copy="/plugin install social-post@claude-skills">Copy</button></div>
+</div>
+</li>
+<li>
+<h2><a href="../docs/features/cache-clock.html">cache-clock</a></h2>
+<p>For GitHub Copilot. Asks before you send a message that would cost more because the cache went cold.</p>
+<div class="code cmds">
+  <div class="cl"><code class="ct long">curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh</code><button class="copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/abhijitbansal/claude-skills/cache-clock-v1.2.2/tools/cache-clock/install.sh | sh">Copy</button></div>
+</div>
+</li>
+</ul>
+<div class="more">
+<p><a href="../docs/catalog.html">Search every skill and command</a></p>
+<p><a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a> makes dashboards, diagrams and videos. It has its own site.</p>
+<p>The skills also work in <a href="https://github.com/abhijitbansal/claude-skills#other-ai-tools-codex-copilot-cli-hermes-">Codex, Copilot CLI and other agents</a>.</p>
+</div>
 </main>
-
-<footer class="site">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <b>claude-skills</b>
-        A Claude Code plugin marketplace<br>by Abhijit Bansal.
-      </div>
-      <div>
-        <b>Guides</b>
-        <a href="../docs/features/mods.html">session-compass</a>
-        <a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a>
-        <a href="../docs/features/ios-dev.html">ios-dev</a>
-        <a href="../docs/features/core-workflow.html">core-workflow</a>
-        <a href="../docs/features/cache-clock.html">cache-clock</a>
-      </div>
-      <div>
-        <b>Project</b>
-        <a href="https://github.com/abhijitbansal/claude-skills">GitHub repository ↗</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/CONTRIBUTING.md">Contributing</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/SECURITY.md">Security policy</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>
-      </div>
-    </div>
-    <div class="foot-meta">
-      <span class="lic">MIT licensed</span>
-      <span>Tested on macOS and Ubuntu</span>
-    </div>
-  </div>
-</footer>
-
-<script src="assets/site.js"></script>
+<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

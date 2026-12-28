@@ -1,10 +1,8 @@
 # Repository Architecture
 
-> Visual version: [architecture.html](architecture.html) (open in a browser)
-
 `claude-skills` is three things in one repo:
 
-1. A **Claude Code plugin marketplace** hosting four focused plugins, and listing one more from its own repo.
+1. A **Claude Code plugin marketplace** hosting focused plugins, and listing one more from its own repo.
 2. A home for a **standalone tool**: the Cache Clock extension for Copilot CLI.
 3. **Adapters** that wire the same skills into Codex, Copilot CLI, and any AGENTS.md-aware agent.
 
@@ -15,11 +13,11 @@ Plus private **seed machinery** that rebuilds the owner's full dev environment o
 ```mermaid
 flowchart TD
   MP["marketplace.json (.claude-plugin/)"]
-  IOS["ios-dev — 59 skills · 6 cmds"]
-  CW["core-workflow — 22 skills · 3 cmds · 4 agents · 2 hooks"]
+  IOS["ios-dev — skills · commands"]
+  CW["core-workflow — skills · commands · agents · hooks"]
   PA["portable-artifacts — own repo · git-subdir"]
   SC["session-compass — compass band · /compass pane"]
-  SP["social-post — 1 skill · X and LinkedIn"]
+  SP["social-post — X and LinkedIn"]
   CCLK[("tools/cache-clock — Copilot CLI extension")]
   AD["adapters/install.sh"]
   SEED["setup/ — setup.sh · capture.sh · contribute.sh"]

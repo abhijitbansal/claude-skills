@@ -35,13 +35,14 @@ Beyond the plugins: a Copilot CLI cache guard (`tools/cache-clock`) and the comp
 Other agents: `npx skills add abhijitbansal/portable-artifacts --skill make-dashboard make-diagram make-explainer make-motion make-scene` (`npx skills` does not install sibling skills for you: `make-explainer` needs `make-diagram` and `make-dashboard` beside it, and `make-scene` needs them to lift a diagram or a chart, so name all five as shown), or clone the repo and run `node portable-artifacts/plugins/portable-artifacts/bin/install.mjs codex` (also `copilot`, `gemini`, `agents`). If you already added this marketplace, `portable-artifacts@claude-skills` still works: it resolves to the new repo. [Changelog](https://github.com/abhijitbansal/portable-artifacts/blob/main/plugins/portable-artifacts/CHANGELOG.md).
 
 **Feature guides:** [portable-artifacts](https://abhijitbansal.github.io/portable-artifacts/) (own site) ·
-[session-compass](https://abhijitbansal.github.io/claude-skills/features/mods.html) ·
+[session-compass](https://abhijitbansal.github.io/claude-skills/features/session-compass.html) ·
 [ios-dev](https://abhijitbansal.github.io/claude-skills/features/ios-dev.html) ·
 [core-workflow](https://abhijitbansal.github.io/claude-skills/features/core-workflow.html) ·
-[social-post](plugins/social-post/README.md)
+[social-post](https://abhijitbansal.github.io/claude-skills/features/social-post.html) ·
+[cache-clock](https://abhijitbansal.github.io/claude-skills/features/cache-clock.html)
 
-**Docs:** [Architecture](docs/architecture.md) ([visual](https://abhijitbansal.github.io/claude-skills/architecture.html)) ·
-[Skills & Tools Catalog](docs/skills-catalog.md) ([visual](https://abhijitbansal.github.io/claude-skills/catalog.html)) ·
+**Docs:** [Architecture](docs/architecture.md) ·
+[Skills & Tools Catalog](docs/skills-catalog.md) ([searchable](https://abhijitbansal.github.io/claude-skills/catalog.html)) ·
 [Usage guide](USAGE.md)
 
 ## Installation
@@ -90,9 +91,8 @@ a fake Copilot host only: it is not yet confirmed that a live Copilot labels the
 as ours, so leave it off for now.
 
 Full reference: [tools/cache-clock/README.md](tools/cache-clock/README.md) ·
-[guide](docs/features/cache-clock.html) ·
+[guide](https://abhijitbansal.github.io/claude-skills/features/cache-clock.html) ·
 [visual explainer](docs/features/showcase/cache-clock/how-it-works.html) ·
-[architecture diagram](docs/features/showcase/cache-clock/diagram/cache-clock-architecture.html) ·
 [17-second video](docs/features/showcase/cache-clock/video.mp4) (made with make-motion 1.x)
 
 ### Other AI tools (Codex, Copilot CLI, Hermes, …)

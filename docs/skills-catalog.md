@@ -1,6 +1,7 @@
 # Skills & Tools Catalog
 
-> Visual version: [searchable catalog](catalog.html) (open in a browser)
+> Searchable version: [catalog](catalog.html), built from this file by `python3 scripts/build_catalog.py --write`.
+> One row per item, under the heading of its plugin.
 
 Four plugins, one Copilot extension, one adapter script (and a companion plugin that lives in its own repo). Install only what you need:
 
@@ -22,7 +23,11 @@ from real portfolio bugs. Needs `.claude/app.yml` (schema v2) in the target app 
 | `ios-scaffold` | skill | Idempotent repo standardizer: marketing copy home, Fastfile/Gemfile, `ci_post_clone.sh`, release-hooks dir, architecture checklist, AGENTS.md skeleton. Creates missing, reports drift, never clobbers. |
 | `site-pages-deploy-kit` | skill | The site standard (portfolio model): `site/` source in the app repo → split-repo public GitHub Pages, subtree force-push over an SSH deploy key, og/CSP/favicon lint, skeleton + runbook. |
 | `xcode-cloud-post-clone-contract` | skill | The four-rule `ci_scripts/ci_post_clone.sh` contract (materialize gitignored .xcodeproj, mirror local generation, pin `Package.resolved`, brew-only) + the PR-check / tag-release workflow recipe. |
-| `alternate-app-icons`, `biometric-applock`, `demo-recording`, `xcode-cloud-validate`, `xcodegen-test-targets` | skills | Focused how-to skills for their named features. |
+| `alternate-app-icons` | skill | Let people pick another app icon in an app whose project XcodeGen generates, and keep the new icon as the default. |
+| `biometric-applock` | skill | Build or review a Face ID and passcode app lock, with four real ways it gets bypassed and how to close them. |
+| `demo-recording` | skill | Record repeatable feature demos and marketing GIFs from the simulator, driven by paced UI tests. |
+| `xcode-cloud-validate` | skill | Find the real App Store rejection behind a generic Xcode Cloud archive failure by validating its export locally. |
+| `xcodegen-test-targets` | skill | Add unit and UI test targets to an XcodeGen app that has none, so the tests really run. |
 | `mainactor-launch-watchdog-audit` | skill (mined) | Launch watchdog 0x8BADF00D SIGKILL + boot-loop from heavy work implicitly on MainActor; off-main idioms + idempotent-retry rule. |
 | `mainactor-runtime-isolation-trap` | skill (mined) | `brk 1` on SwiftUI AsyncRenderer from @MainActor closures stored by UIKit (dynamic color/image providers); `.ips` diagnosis reflex + re-entrancy guards. |
 | `swiftdata-cloudkit-model-rules` | skill (mined) | CloudKit-safe SwiftData: explicit `cloudKitDatabase`, throwing container factory + fallback, single-side inverse, reserved names, centralized schema. |
@@ -131,7 +136,21 @@ Guide and gallery: [abhijitbansal.github.io/portable-artifacts](https://abhijitb
 
 Session compass: a timeline of each session (done, now, next, waiting on you), its open pull request and what it produced, as a compass band, a /compass pane and a compass_status tool.
 
-Visual guide: [session-compass](features/mods.html).
+| Name | Kind | What it does |
+| --- | --- | --- |
+| `session-compass` | mod | A line above the prompt with the goal, the current and next step, the open pull request and what waits on you. `/compass` opens the full timeline. |
+
+Guide: [session-compass](features/session-compass.html).
+
+## cache-clock (Copilot extension)
+
+A prompt-cache clock for GitHub Copilot CLI and VS Code's Copilot chat.
+
+| Name | Kind | What it does |
+| --- | --- | --- |
+| `/cache-clock` | extension | Shows when the prompt cache goes cold and what the next message costs, and asks before a costly cold send goes out. |
+
+Guide: [cache-clock](features/cache-clock.html).
 
 ## social-post (plugin)
 
@@ -141,7 +160,7 @@ Post to X and LinkedIn from any repo: an agent prepares the draft, you read it, 
 | --- | --- | --- |
 | `social-post` | skill | Prepares a post for X, LinkedIn or both, with images, a video or a link. The user posts it by hand with the text copied and the site opened, or sends it by API with the price shown first. Nothing is posted twice. |
 
-Guide: [social-post](../plugins/social-post/README.md).
+Guide: [social-post](features/social-post.html).
 
 ## adapters (multi-tool)
 

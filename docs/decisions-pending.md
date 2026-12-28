@@ -10,11 +10,9 @@ test-board close (A), diagram legend overlay (A), the dashed legend word
 record of what shipped and the other options. The fontsource recommendation (B)
 was not taken, so no lockfile change was made.
 
-**2026-12-24 (smokejumper site QA):** three defaults to confirm. (1) CI runs
+**2026-12-24 (smokejumper site QA):** two defaults to confirm. (1) CI runs
 `scripts/site-qa.sh` on PRs that touch the site, but not as a required check; the AI review runs
-in agent sessions only, since CI would need a paid model key. (2) Three accessibility rules are ignored on the five Cache Clock diagram pages
-(`smokejumper.config.yaml`), because Archify generates them; the other option is to fix Archify and
-regenerate. (3) smokejumper runs as a pinned `npx` package, so the repo gets no `package.json`.
+in agent sessions only, since CI would need a paid model key. (2) smokejumper runs as a pinned `npx` package, so the repo gets no `package.json`.
 
 **2026-12-24 (PR #78):** `test-board`, `prompt-craft`, `linear-pm` and `second-wind`
 were removed, so the test-board entry is gone from this list. The
@@ -44,16 +42,6 @@ Setup writes `~/.claude/CLAUDE.md` (never over an existing one), and
 - **A (default, shipped):** a folder source. Right for the owner's dev machine.
 - **B:** the GitHub source (`abhijitbansal/claude-skills`) unless a dev flag is
   passed. Right for a machine that only consumes the plugins.
-
-### Site wording that invites strangers to run the machine seed
-
-`site/index.html` and the README present `setup.sh` next to the plugin
-installs, though `templates/` and `claude-setup.toml` are the owner's seed data.
-
-- **A (default, shipped):** leave the wording; the README already says public
-  users can ignore `templates/` and the toml.
-- **B:** reword the site line so the seed reads as the owner's machine setup,
-  and keep the plugin install as the public path.
 
 ## make-diagram page: legend overlay vs the fit, and the legend in Play on phones (PR #39, 2026-10-14)
 

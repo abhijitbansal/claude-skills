@@ -2,263 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>claude-skills — Repository Architecture</title>
-<meta name="description" content="One repo, every agent — the claude-skills plugin marketplace, standalone CLI tools, and adapters that wire the same skills into Codex, Copilot CLI, and any AGENTS.md-aware agent.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%230e8fb0'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.5'%20fill='%230a1420'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='3'%20fill='%23e8b94a'/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The architecture page has moved · claude-skills</title>
+<meta name="description" content="The architecture page has moved. This page takes you there.">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">
+<link rel="canonical" href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">
 <link rel="icon" href="../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../site/apple-touch-icon.png">
-<meta name="theme-color" content="#8f5410">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="claude-skills">
-<meta property="og:title" content="claude-skills — Repository Architecture">
-<meta property="og:description" content="One repo, every agent — marketplace, CLI tools, and adapters across Claude Code, Codex, Copilot CLI, and AGENTS.md agents.">
-<meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/architecture.html">
-<meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
 <link rel="stylesheet" href="../site/assets/site.css">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-<style>
-  /* page-scoped: overview diagram (nodes come from site.css) + plugin/flow accents, all on shared tokens */
-  .arch{margin:0}
-  .arch .plug-row{grid-template-columns:repeat(5,1fr);margin:0}
-  .arch .chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:14px}
-  .arch .node{min-width:0}
-  .arch :is(.nt,.pn){overflow-wrap:anywhere}
-  .arch .own{border-style:dashed}
-  .arch .link,.arch .down{font-family:var(--font-mono);font-size:12.5px;line-height:1.4;color:var(--text-dim);text-align:center}
-  .arch .link i,.arch .down i{display:block;font-style:normal;font-size:18px;line-height:1.2;color:var(--accent)}
-  .arch .down{margin:12px 0}
-  .arch .from-end{text-align:right}.arch .to-start{text-align:left}
-  .arch :is(.from-end,.to-start) i{padding:0 88px}
-  @media(max-width:960px){
-    .arch .plug-row{grid-template-columns:repeat(2,1fr)}.arch .own{grid-column:1/-1}
-    .arch .chain{grid-template-columns:1fr;gap:10px}
-    .arch .down:is(.from-end,.to-start){text-align:center}.arch .down:is(.from-end,.to-start) i{padding:0}
-    .arch .link i{transform:rotate(90deg)}
-  }
-  @media(max-width:560px){.arch{padding:22px 16px}}
-
-  /* plugin cards: shared .card + accent left bar */
-  .pcard{border-left:4px solid var(--accent)}
-  .pcard.cy{border-left-color:var(--cyan)}
-  .pcard.go{border-left-color:var(--gold)}
-  .pcard.vi{border-left-color:var(--violet)}
-  .pcard h3{margin:0 0 4px;font-size:17px;font-family:var(--font-head)}
-  .pcard h3 code{font-family:var(--font-mono);font-size:.92em;background:none;border:none;padding:0;color:var(--text)}
-  .pcard .sub{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);margin:0 0 12px}
-  .pcard ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--text-dim)}
-  .pcard li{margin:4px 0}
-  .pcard li strong{color:var(--text);font-weight:600}
-  .pcard li code{font-family:var(--font-mono);font-size:.86em}
-
-  /* install-flow pipelines */
-  .flow{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px 24px;margin-bottom:14px}
-  .flow h3{margin:0 0 4px;font-size:16px;font-family:var(--font-head)}
-  .flow .who{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:12px}
-  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-  .pstep{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;
-    font-family:var(--font-mono);font-size:13px;color:var(--text-dim)}
-  .pstep.hot{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);font-weight:600}
-  .psep{color:var(--text-dim);font-family:var(--font-mono)}
-
-  .doc-foot{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);margin-top:36px}
-</style>
 </head>
-<body class="accent-cyan">
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="site">
-  <div class="wrap">
-    <a class="brand" href="../site/index.html"><span class="dot"></span>claude-skills</a>
-    <div class="nav-links">
-      <a href="../site/index.html#plugins">Features</a>
-      <a href="catalog.html">Catalog</a>
-      <a href="architecture.html" aria-current="page">Architecture</a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: auto. Press to change.">theme: auto</button>
-      <a class="nav-cta" href="https://github.com/abhijitbansal/claude-skills">GitHub ↗</a>
-    </div>
-  </div>
-</nav>
-
-<header class="page-head wrap">
-  <div class="crumbs"><a href="../site/index.html">Home</a><span class="sep">/</span>Architecture</div>
-  <span class="kicker" style="margin-top:14px"><span class="pulse"></span>Repository architecture</span>
-  <h1>One repo, every agent</h1>
-  <p class="lead"><code>claude-skills</code> is a Claude Code <b>plugin marketplace</b>, a home for a standalone <b>tool</b> (the Cache Clock extension for Copilot CLI), and a set of <b>adapters</b> that wire the same skills into Codex, Copilot CLI, and any AGENTS.md-aware agent — plus private seed machinery that rebuilds a full dev environment on a fresh machine.</p>
+<header class="field">
+<div class="wrap">
+<nav class="bar" aria-label="Site"><a href="../site/index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
+<h1>The architecture page has moved</h1>
+<p class="lead">You are being taken to the new page.</p>
+</div>
 </header>
-
 <main id="main" class="wrap">
-
-  <section class="tight">
-    <h2 class="eyebrow cyan">System overview</h2>
-    <div class="arch reveal">
-      <div class="chain">
-        <div class="node seed"><div class="nt">setup/</div><div class="ns">setup.sh · capture.sh · contribute.sh</div></div>
-        <div class="link">local_plugins step <i aria-hidden="true">→</i></div>
-        <div class="node"><div class="nt">Claude Code</div><div class="ns">CLI, desktop, web, IDE</div></div>
-        <div class="link">/plugin marketplace add <i aria-hidden="true">→</i></div>
-        <div class="node mk"><div class="nt">marketplace.json</div><div class="ns">.claude-plugin/</div></div>
-      </div>
-      <div class="down from-end">lists five plugins; the dashed one lives in its own repo (git-subdir) <i aria-hidden="true">↓</i></div>
-      <div class="plug-row">
-        <a class="pnode" href="features/ios-dev.html"><div class="pn">ios-dev</div><div class="pc">59 skills · 6 cmds</div></a>
-        <a class="pnode" href="features/core-workflow.html"><div class="pn">core-workflow</div><div class="pc">22 skills · 3 cmds · 4 agents · 2 hooks</div></a>
-        <a class="pnode" href="features/mods.html"><div class="pn">session-compass</div><div class="pc">compass band · /compass pane</div></a>
-        <div class="pnode"><div class="pn">social-post</div><div class="pc">1 skill · X and LinkedIn</div></div>
-        <a class="pnode own" href="https://abhijitbansal.github.io/portable-artifacts/"><div class="pn">portable-artifacts</div><div class="pc">own repo · git-subdir</div></a>
-      </div>
-      <div class="down to-start">skills/ of ios-dev, core-workflow and social-post <i aria-hidden="true">↓</i></div>
-      <div class="chain">
-        <div class="node ad"><div class="nt">adapters/install.sh</div><div class="ns">the same SKILL.md files</div></div>
-        <div class="link">links or indexes skills <i aria-hidden="true">→</i></div>
-        <div class="node"><div class="nt">Codex · Copilot</div><div class="ns">AGENTS.md agents</div></div>
-        <div class="link">its own install.sh <i aria-hidden="true">←</i></div>
-        <div class="node cli"><div class="nt">tools/cache-clock</div><div class="ns">Copilot CLI extension</div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tight">
-    <h2 class="eyebrow violet">The four plugins</h2>
-    <div class="grid cols-3">
-      <div class="card pcard cy reveal">
-        <h3><code>ios-dev</code></h3>
-        <p class="sub">build → screenshot → phone → ship</p>
-        <ul>
-          <li><strong>app-preview</strong> — build on simulator, screenshot, deliver to iPhone (iMessage ping + iCloud Drive)</li>
-          <li><strong>ios-build</strong> — sim/device builds with signing auto-detection</li>
-          <li><strong>release</strong> — archive → .ipa → validate → upload to App Store Connect</li>
-          <li><strong>/preview, /fix</strong> commands — screenshot to your iPhone in one shot</li>
-        </ul>
-      </div>
-      <div class="card pcard vi reveal">
-        <h3><code>core-workflow</code></h3>
-        <p class="sub">everyday glue</p>
-        <ul>
-          <li><strong>learn-lesson</strong> — a lesson from the session becomes a skill and a PR</li>
-          <li><strong>contribute</strong> — push changes back to this repo from anywhere</li>
-          <li><strong>agents</strong> — image-parser (vision), web-researcher (docs lookup), implementer (builds), reviewer (reports)</li>
-          <li><strong>subagent-dispatch, branch-test-checklist</strong> — which model does what; what to test by hand</li>
-          <li><strong>hook</strong> — shellcheck on every .sh Edit/Write</li>
-        </ul>
-      </div>
-      <div class="card pcard go reveal">
-        <h3><code>session-compass</code></h3>
-        <p class="sub">what each session has done, is doing and has next</p>
-        <ul>
-          <li><strong>compass band</strong>, <strong>/compass pane</strong> and <strong>compass_status tool</strong> — what each session has done, is doing and has next, its open pull request and what it produced</li>
-            </ul>
-          </div>
-      <div class="card pcard vi reveal">
-        <h3><code>social-post</code></h3>
-        <p class="sub">draft, read, tap, posted</p>
-        <ul>
-          <li><strong>social-post</strong> — an agent prepares a post for X and LinkedIn; you read it and send it with one Touch ID tap (macOS)</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="tight">
-    <h2 class="eyebrow violet">Companion plugin</h2>
-    <div class="grid cols-3">
-      <div class="card pcard go reveal">
-        <h3><code>portable-artifacts</code></h3>
-        <p class="sub">companion plugin, now in its own repo</p>
-        <ul>
-          <li>Dashboards, diagrams, explainer pages, 3D scenes and animated videos from a prompt, offline. The marketplace lists it with a <code>git-subdir</code> source, so <code>portable-artifacts@claude-skills</code> still installs it.</li>
-          <li><a href="https://github.com/abhijitbansal/portable-artifacts">Repository</a> · <a href="https://abhijitbansal.github.io/portable-artifacts/">site and gallery</a></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="tight">
-    <h2 class="eyebrow green">How installs flow</h2>
-    <div class="flow reveal">
-      <h3>Public user — Claude Code</h3>
-      <p class="who">anyone, two commands</p>
-      <div class="pipe">
-        <span class="pstep hot">/plugin marketplace add abhijitbansal/claude-skills</span>
-        <span class="psep">→</span>
-        <span class="pstep hot">/plugin install &lt;name&gt;@claude-skills</span>
-        <span class="psep">→</span>
-        <span class="pstep">skills + commands + hooks live</span>
-      </div>
-      <div class="code cmds" style="margin-top:12px"><div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" data-copy="/plugin marketplace add abhijitbansal/claude-skills">copy</button></div><div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" data-copy="/plugin install core-workflow@claude-skills">copy</button></div></div>
-    </div>
-    <div class="flow reveal">
-      <h3>Public user — other agents</h3>
-      <p class="who">clone, then one script</p>
-      <div class="pipe">
-        <span class="pstep">git clone</span>
-        <span class="psep">→</span>
-        <span class="pstep hot">adapters/install.sh codex | copilot | agents-md</span>
-        <span class="psep">→</span>
-        <span class="pstep">same SKILL.md files, symlinked or indexed</span>
-      </div>
-    </div>
-    <div class="flow reveal">
-      <h3>Owner — fresh machine seed</h3>
-      <p class="who">setup.sh, ten idempotent steps</p>
-      <div class="pipe">
-        <span class="pstep">preflight</span><span class="psep">→</span>
-        <span class="pstep">claude</span><span class="psep">→</span>
-        <span class="pstep">marketplaces</span><span class="psep">→</span>
-        <span class="pstep">plugins</span><span class="psep">→</span>
-        <span class="pstep">skills</span><span class="psep">→</span>
-        <span class="pstep">skills_schedule</span><span class="psep">→</span>
-        <span class="pstep">dotfiles</span><span class="psep">→</span>
-        <span class="pstep">guidelines</span><span class="psep">→</span>
-        <span class="pstep hot">local_plugins</span><span class="psep">→</span>
-        <span class="pstep">symlinks</span>
-      </div>
-    </div>
-
-    <div class="callout"><span class="ti">One source of truth</span>The owner's machines install the repo's own plugins through the same marketplace mechanism the public uses (<code>local_plugins</code> step) — there is no second code path to drift.</div>
-
-    <p class="doc-foot">Markdown twin: <a href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">docs/architecture.md</a> · Catalog: <a href="catalog.html">skills &amp; tools catalog</a> · Repo: <a href="https://github.com/abhijitbansal/claude-skills">github.com/abhijitbansal/claude-skills</a></p>
-  </section>
-
+<div class="more">
+<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">Read the architecture notes on GitHub</a></p>
+</div>
 </main>
-
-<footer class="site">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div><b>claude-skills</b>A Claude Code plugin marketplace<br>by Abhijit Bansal.</div>
-      <div>
-        <b>Features</b>
-        <a href="features/cache-clock.html">Cache Clock</a>
-        <a href="https://abhijitbansal.github.io/portable-artifacts/">portable-artifacts</a>
-        <a href="features/mods.html">session-compass</a>
-        <a href="features/ios-dev.html">ios-dev</a>
-        <a href="features/core-workflow.html">core-workflow</a>
-      </div>
-      <div>
-        <b>Explore</b>
-        <a href="catalog.html">Skills &amp; tools catalog</a>
-        <a href="architecture.html">Architecture</a>
-        <a href="machine-setup.html">Machine-setup runbook</a>
-      </div>
-      <div>
-        <b>Project</b>
-        <a href="https://github.com/abhijitbansal/claude-skills">GitHub repository ↗</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/CONTRIBUTING.md">Contributing</a>
-        <a href="https://github.com/abhijitbansal/claude-skills/blob/main/SECURITY.md">Security policy</a>
-      </div>
-    </div>
-    <div class="foot-meta">
-      <span class="lic">MIT licensed</span>
-      <span>4 plugins · 82 skills · 9 commands · 4 agents · 2 hooks · 1 Copilot extension</span>
-      <span>Tested on macOS &amp; Ubuntu</span>
-    </div>
-  </div>
-</footer>
-
-<script src="../site/assets/site.js"></script>
+<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<script src="../site/assets/site.js" defer></script>
 </body>
 </html>

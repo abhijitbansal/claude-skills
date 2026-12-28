@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>social-post · claude-skills</title>
+<meta name="description" content="Draft a post for X and LinkedIn with Claude, read it, and send it with one Touch ID tap.">
+<meta property="og:title" content="social-post · claude-skills">
+<meta property="og:description" content="Draft a post for X and LinkedIn with Claude, read it, and send it with one Touch ID tap.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/features/social-post.html">
+<meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="claude-skills: plugins for Claude Code">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../site/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../site/apple-touch-icon.png">
+<link rel="stylesheet" href="../../site/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="field">
+<div class="wrap">
+<nav class="bar" aria-label="Site"><a href="../../site/index.html">claude-skills</a><a href="../../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
+<h1>social-post</h1>
+<p class="lead">Claude writes the draft. You read it, and only you can send it.</p>
+</div>
+</header>
+<main id="main" class="wrap">
+<div class="body">
+<figure>
+<pre class="out">--- X, public (118 of 280 characters)
+session-compass 0.4 is out. It shows what a Claude Code session is doing, what comes next, and what is waiting on you.
+--- X charges about $0.015
+
+Saved as 20261227-3f4bbc. Nothing was sent.</pre>
+<figcaption>A saved draft, as the tool prints it, shortened.</figcaption>
+</figure>
+<section>
+<h2>Install</h2>
+<div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/plugin install social-post@claude-skills</code><button class="copy" type="button" data-copy="/plugin install social-post@claude-skills">Copy</button></div>
+</div>
+</section>
+<section>
+<h2>What you will use</h2>
+<dl class="uses">
+<dt>Ask for a post</dt>
+<dd>Say what to announce, and add pictures, a video or a link. Claude writes one text for each site and shows you both.</dd>
+<dt>Post it by hand</dt>
+<dd>Claude copies the text, shows the pictures in Finder and opens the site. No sign-in or setup needed.</dd>
+<dt>Or send it with a tap</dt>
+<dd>You run one command, read the exact post and its price, and touch the sensor. Agents cannot send.</dd>
+<dt>Test it first</dt>
+<dd><code>check</code> signs in and uploads but posts nothing. <code>test</code> posts one line and deletes it, which costs about $0.03 on X.</dd>
+</dl>
+</section>
+<section>
+<h2>Limits and fixes</h2>
+<details>
+<summary>What it needs</summary>
+<p>macOS with Touch ID, Python 3.9 or later and the Xcode command line tools.</p>
+</details>
+<details>
+<summary>What it costs</summary>
+<p>X charges $0.015 a post, or $0.20 with a link, and a little more for a described picture (December 2026). LinkedIn charges nothing.</p>
+</details>
+<details>
+<summary>LinkedIn’s rules</summary>
+<p>Its API terms forbid using the APIs “to automate posting”. Read them and decide whether a tool where you approve each post is fine for you.</p>
+</details>
+<details>
+<summary>A site never confirmed the post</summary>
+<p>Look at your profile, then run the <code>resolve</code> line that was printed. The tool will not post it twice.</p>
+</details>
+</section>
+<section>
+<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/plugins/social-post/README.md">Setup and reference on GitHub</a></p>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<script src="../../site/assets/site.js" defer></script>
+</body>
+</html>
