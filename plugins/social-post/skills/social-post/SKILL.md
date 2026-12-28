@@ -1,6 +1,6 @@
 ---
 name: social-post
-description: "Prepare a post for X, LinkedIn or both, with images, a video or a link, and let the user send it through the official APIs after one Touch ID tap (macOS). Use when the user asks to post, share or announce something on X, Twitter or LinkedIn, to turn a draft file into a post, or to set up or fix the social-post sign-ins."
+description: "Prepare a post for X, LinkedIn or both, with images, a video or a link, and let the user post it by hand (text copied, site opened) or send it through the official APIs after one Touch ID tap (macOS). Use when the user asks to post, share or announce something on X, Twitter or LinkedIn, to turn a draft file into a post, or to set up or fix the social-post sign-ins."
 ---
 
 # social-post
@@ -9,7 +9,7 @@ You prepare the post. The user reads it and sends it. Never send for them.
 
 **Commands:** `python3 <this skill's folder>/scripts/social_post.py <command>`. `--help` lists every option.
 
-- **Yours:** `draft`, `show`, `list`. They read no secret and use no network.
+- **Yours:** `draft`, `show`, `list`, `open`. They read no secret and call no site API. Run `open` only when the user is ready to post: it replaces the clipboard and opens their browser.
 - **The user's, in their own terminal:** `setup`, `signin`, `signout`, `check`, `test`, `send`, `resolve`. Never run these, never wrap one in a pseudo-terminal, and never edit files in `~/Library/Application Support/social-post`.
 
 ## Prepare a post
@@ -28,9 +28,17 @@ You prepare the post. The user reads it and sends it. Never send for them.
    - `--link` goes into the X text. On LinkedIn it becomes a card, which needs `--link-title`; next to media it goes into the text.
    - `--ai-media` when a picture or video was made with AI. X labels the post. LinkedIn has no such field here, so say it in the text if it matters.
    - A draft file with frontmatter: pass only the post text, not the frontmatter or notes.
-4. Show the user the preview, then give them one line to run in a new terminal, with the real path filled in: `python3 <skill>/scripts/social_post.py send <id>`. Say what X will charge.
+4. Show the user the preview, then ask how they want to post it: by hand (`open`, below, no setup needed) or through the API. For the API, give them one line to run in a new terminal, with the real path filled in: `python3 <skill>/scripts/social_post.py send <id>`. Say what X will charge.
 
-A draft cannot be edited. Make a new one, and the old one just stays unsent.
+A draft cannot be edited. Make a new one, and the old one just stays unsent. If the old one was opened, ask first whether it is posted or scheduled.
+
+## Post by hand with `open`
+
+`python3 <skill>/scripts/social_post.py open <id>` copies the text, shows the media in Finder and opens the site's composer. The user pastes, adds the media and posts or schedules it there. It needs no sign-in and no setup.
+
+- A draft for two sites needs `--only x` or `--only linkedin`, one at a time, because the clipboard holds one text.
+- LinkedIn makes its card from the link, so the link is in the copied text. Alt text and the AI label are not carried over: the command prints them for the user to set.
+- The draft is then `opened`: `send` skips it, and `open` needs `--again`, so it cannot go out twice. Leave it so while the post is scheduled. When it is up, give the user the printed `resolve ... --posted` line. `--not-posted` and `--again` are only for a post the user says is neither posted nor scheduled.
 
 ## After `send`
 

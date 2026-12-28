@@ -139,7 +139,7 @@ Post to X and LinkedIn from any repo: an agent prepares the draft, you read it, 
 
 | Name | Type | What it does |
 | --- | --- | --- |
-| `social-post` | skill | Prepares a post for X, LinkedIn or both, with images, a video or a link. The user sends it, sees the price first, and nothing is posted twice. |
+| `social-post` | skill | Prepares a post for X, LinkedIn or both, with images, a video or a link. The user posts it by hand with the text copied and the site opened, or sends it by API with the price shown first. Nothing is posted twice. |
 
 Guide: [social-post](../plugins/social-post/README.md).
 

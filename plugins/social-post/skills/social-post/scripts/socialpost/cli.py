@@ -1,4 +1,4 @@
-"""The command. `draft`, `show` and `list` are for anyone; every other command is the owner's and needs a terminal."""
+"""The command. `draft`, `show`, `list` and `open` are for anyone; every other command is the owner's and needs a terminal."""
 
 import argparse
 import getpass
@@ -10,7 +10,7 @@ import webbrowser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import drafts, linkedin_api, live, send, signin, x_api
+from . import drafts, handoff, linkedin_api, live, send, signin, x_api
 from .common import HOME, NAMES, SITES, Refused, lock, private_dir
 from .http import NoAnswer, Rejected
 from .vault import Vault
@@ -27,6 +27,7 @@ class Env:
         self.home, self.vault, self.posts = home, vault or Vault(home), home / "posts"
         self.x_base, self.linkedin_base, self.sleep = x_base, linkedin_base, sleep
         self.browser, self.port, self.ask_secret = webbrowser.open, signin.PORT, getpass.getpass
+        self.mac = handoff.run_mac
 
 
 COMMAND = f"python3 {shlex.quote(str(Path(__file__).resolve().parents[1] / 'social_post.py'))}"
@@ -56,6 +57,10 @@ def _parser():
     p.add_argument("--ai-media", action="store_true", help="X labels the post as made with AI")
     add("show", "show a draft and what happened to it").add_argument("id")
     add("list", "list the drafts")
+    p = add("open", "copy the text, show the media and open the site, for a person to post by hand")
+    p.add_argument("id")
+    p.add_argument("--only", choices=SITES)
+    p.add_argument("--again", action="store_true", help="it was opened before, and it was neither posted nor scheduled")
     add("setup", "owner: build the Touch ID helper")
     p = add("signin", "owner: sign in to a site")
     p.add_argument("site", choices=SITES)
@@ -68,12 +73,12 @@ def _parser():
     p = add("send", "owner: read the post, tap once, and it goes out")
     p.add_argument("id")
     p.add_argument("--only", choices=SITES)
-    p = add("resolve", "owner: say what you found when a site never confirmed a post")
+    p = add("resolve", "owner: say what became of a post that was opened, or that a site never confirmed")
     p.add_argument("id")
     p.add_argument("site", choices=SITES)
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--posted", metavar="URL", help="it is there, at this address")
-    group.add_argument("--not-posted", action="store_true", help="it is not there and may be sent again")
+    group.add_argument("--not-posted", action="store_true", help="it is not there, not scheduled either, and may be sent again")
     return parser
 
 
@@ -108,6 +113,11 @@ def _report(draft, sites, say):
         if now["state"] == "posted":
             say(f"{NAMES[site]}: posted {now['url']}")
             continue
+        if now["state"] == "opened":
+            say(f"{NAMES[site]}: opened, for you to post by hand; send skips it. Leave it so while it is scheduled. Then:\n"
+                f"    once it is up:  {COMMAND} resolve {draft.id} {site} --posted <address>\n"
+                f"    only if it is neither posted nor scheduled:  {COMMAND} resolve {draft.id} {site} --not-posted")
+            continue
         say(f"{NAMES[site]}: {now.get('error', 'not sent')}")
         if now["state"] == "unknown":
             say(f"  Look at your {NAMES[site]} profile, then run one of:\n"
@@ -128,7 +138,38 @@ def _draft(env, args, say):
     draft = drafts.create(**texts, images=list(zip(args.image, args.alt)), video=args.video, link=args.link,
                           link_title=args.link_title, ai_media=args.ai_media, root=env.posts)
     say(drafts.preview(draft))
-    say(f"\nSaved as {draft.id}. Nothing was sent. The owner sends it with:\n    {COMMAND} send {draft.id}")
+    say(f"\nSaved as {draft.id}. Nothing was sent. To post it by hand:")
+    for site in draft.sites:
+        try:
+            handoff.text_for(draft, site)
+            say(f"    {COMMAND} open {draft.id}" + (f" --only {site}" if len(draft.sites) > 1 else ""))
+        except Refused as err:
+            say(f"    not for {NAMES[site]}: {err}")
+    say(f"Or the owner sends it through the API with:\n    {COMMAND} send {draft.id}")
+    return True
+
+
+def _open(env, args, say):
+    draft = drafts.load(args.id, root=env.posts)
+    if args.only is None and len(draft.sites) > 1:
+        raise Refused("the draft is for two sites and the clipboard holds one text: add --only x or --only linkedin")
+    site = args.only or draft.sites[0]
+    if site not in draft.sites:
+        raise Refused(f"the draft has no text for {NAMES[site]}")
+    failed = handoff.hand_over(draft, site, env.mac, args.again)
+    if failed is None:
+        _report(draft, [site], say)
+        if draft.state(site)["state"] == "opened":
+            say("It was opened before, so it may be posted or scheduled already. If it is neither, add --again.")
+        return False
+    say(f"The {NAMES[site]} text is on the clipboard. Paste it at {handoff.COMPOSE[site]}, then post or schedule it there.")
+    for problem in failed:
+        say(f"{problem}: do that step yourself")
+    for item in draft.media:
+        say(f"Add {item.path}" + (f"\n    alt text: {item.alt}" if item.alt else ""))
+    if draft.ai_media:
+        say("The media was made with AI: set the site's own label for that.")
+    _report(draft, [site], say)
     return True
 
 

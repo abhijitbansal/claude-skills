@@ -1,7 +1,7 @@
 """Sends a draft: at most once per site, whatever goes wrong.
 
-A site's state is `ready` (nothing was posted), `unknown` (it may have been) or `posted`. `unknown` is on disk before the create call, so a crash can
-only leave a draft too careful, never ready to post again.
+A site's state is `ready` (nothing was posted), `unknown` (it may have been), `opened` (a person posts it by hand)
+or `posted`. `unknown` is on disk before the create call, so a crash can only leave a draft too careful, never ready to post again.
 """
 
 import time
@@ -27,7 +27,7 @@ def _look_up(draft, site, client):
 
 def _send_one(draft, site, client):
     state = draft.state(site)["state"]
-    if state == "posted":
+    if state in ("posted", "opened"):
         return
     if state == "unknown":
         _look_up(draft, site, client)
@@ -59,7 +59,7 @@ def send(draft, clients):
 def resolve(draft, site, posted):
     """The person looked: `posted` is the post's address, or None when it is not there and may be sent again."""
     with drafts.locked(draft):
-        if site not in draft.sites or draft.state(site)["state"] != "unknown":
+        if site not in draft.sites or draft.state(site)["state"] not in ("unknown", "opened"):
             raise Refused(f"there is nothing to resolve for {NAMES[site]}")
         if posted is None:
             draft.state(site).pop("error", None)
