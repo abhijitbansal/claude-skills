@@ -4,30 +4,71 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The architecture page has moved · claude-skills</title>
-<meta name="description" content="The architecture page has moved. This page takes you there.">
-<meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url=https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">
-<link rel="canonical" href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">
+<title>How the repo fits together · claude-skills</title>
+<meta name="description" content="One marketplace for Claude Code, and the same skills for other agents.">
+<meta property="og:title" content="How the repo fits together · claude-skills">
+<meta property="og:description" content="One marketplace for Claude Code, and the same skills for other agents.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhijitbansal.github.io/claude-skills/architecture.html">
+<meta property="og:image" content="https://abhijitbansal.github.io/claude-skills/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Never solve it twice. Plugins for Claude Code.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../site/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../site/apple-touch-icon.png">
+<script src="../site/assets/theme.js"></script>
 <link rel="stylesheet" href="../site/assets/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="field">
-<div class="wrap">
-<nav class="bar" aria-label="Site"><a href="../site/index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a></nav>
-<h1>The architecture page has moved</h1>
-<p class="lead">You are being taken to the new page.</p>
-</div>
-</header>
+<nav class="nav" aria-label="Site"><div class="wrap"><a href="../site/index.html">claude-skills</a><a href="../docs/catalog.html">Catalog</a><a href="https://github.com/abhijitbansal/claude-skills">GitHub</a><button class="theme" type="button" aria-label="Switch theme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></nav>
+<header class="head"><div class="wrap"><div><h1>One repo, every <em>agent</em></h1>
+<p class="lead">A marketplace for Claude Code, one tool for Copilot, and an adapter that gives other agents the same skills.</p></div></div></header>
 <main id="main" class="wrap">
-<div class="more">
-<p><a href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">Read the architecture notes on GitHub</a></p>
+<div class="arch" role="group" aria-label="How the parts connect">
+<div class="chain">
+<div class="node"><b>setup/</b><span>Sets up a new machine</span></div>
+<div class="link">installs the plugins <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+<div class="node"><b>Claude Code</b><span>CLI, desktop, web and IDE</span></div>
+<div class="link">reads the plugin list <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+<div class="node key"><b>marketplace.json</b><span>In .claude-plugin/</span></div>
 </div>
+<p class="down">lists these plugins; the dashed one lives in its own repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg></p>
+<div class="row5">
+<a href="features/ios-dev.html" class="node"><b>ios-dev</b><span>Skills and commands</span></a>
+<a href="features/core-workflow.html" class="node"><b>core-workflow</b><span>Skills, commands, agents and hooks</span></a>
+<a href="features/session-compass.html" class="node"><b>session-compass</b><span>A band and a pane</span></a>
+<a href="features/social-post.html" class="node"><b>social-post</b><span>One skill</span></a>
+<a href="https://abhijitbansal.github.io/portable-artifacts/" class="node own"><b>portable-artifacts</b><span>Its own repo</span></a>
+</div>
+<p class="down">the skills of ios-dev, core-workflow and social-post <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg></p>
+<div class="chain">
+<div class="node"><b>adapters/install.sh</b><span>The same SKILL.md files</span></div>
+<div class="link">links or lists them <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+<div class="node"><b>Codex, Copilot and others</b><span>Any agent that reads AGENTS.md</span></div>
+<div class="link">has its own installer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="back"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></div>
+<a href="features/cache-clock.html" class="node"><b>cache-clock</b><span>An extension for Copilot</span></a>
+</div>
+</div>
+<section class="group"><h2>Install in Claude Code</h2>
+<div class="body"><div class="code cmds">
+  <div class="cl"><code class="ct">/plugin marketplace add abhijitbansal/claude-skills</code><button class="copy" type="button" data-copy="/plugin marketplace add abhijitbansal/claude-skills">Copy</button></div>
+  <div class="cl"><code class="ct">/plugin install core-workflow@claude-skills</code><button class="copy" type="button" data-copy="/plugin install core-workflow@claude-skills">Copy</button></div>
+</div><p>The owner’s machines install the plugins the same way, so there is no second path to maintain.</p></div>
+</section>
+<section class="group"><h2>Install in other agents</h2>
+<div class="body"><p>Clone the repo, then run one of these. The skills are linked or listed, not copied.</p><div class="code cmds">
+  <div class="cl"><code class="ct">adapters/install.sh codex</code><button class="copy" type="button" data-copy="adapters/install.sh codex">Copy</button></div>
+  <div class="cl"><code class="ct">adapters/install.sh copilot</code><button class="copy" type="button" data-copy="adapters/install.sh copilot">Copy</button></div>
+  <div class="cl"><code class="ct">adapters/install.sh agents-md</code><button class="copy" type="button" data-copy="adapters/install.sh agents-md">Copy</button></div>
+</div></div>
+</section>
+<section class="group"><h2>Set up a new machine</h2>
+<div class="body"><p><code>setup/setup.sh</code> runs these steps. Each can run again without harm.</p><ul class="steps"><li>preflight</li><li>claude</li><li>marketplaces</li><li>plugins</li><li>skills</li><li>skills_schedule</li><li>dotfiles</li><li>guidelines</li><li>local_plugins</li><li>symlinks</li></ul><p class="all"><a href="https://github.com/abhijitbansal/claude-skills/blob/main/docs/architecture.md">Read the architecture notes on GitHub</a></p></div>
+</section>
 </main>
-<footer><div class="wrap">Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</div></footer>
+<footer><div class="wrap"><p>Made by Abhijit Bansal. Free under the <a href="https://github.com/abhijitbansal/claude-skills/blob/main/LICENSE">MIT licence</a>.</p><p><a href="../docs/architecture.html" aria-current="page">How the repo fits together</a></p></div></footer>
 <script src="../site/assets/site.js" defer></script>
 </body>
 </html>

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build the list in docs/catalog.html from docs/skills-catalog.md.
+"""Build every list on the site from docs/skills-catalog.md.
 
 The Markdown list is the only one written by hand: one table row per skill,
 command, agent, hook, mod or extension, under the heading of its plugin. This
-script puts it between the catalog:start and catalog:end markers of the page,
-and refuses when something is shipped but not listed, or listed but not shipped.
+script puts it between the markers of three kinds of page: the catalog
+(catalog:start), the home page (skills:<plugin>:start, plates:start) and each
+plugin's own page (skills:<plugin>:start). It refuses when something is shipped
+but not listed, or listed but not shipped.
 
 Run: python3 scripts/build_catalog.py [--check | --write]
 """
@@ -16,8 +18,9 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST = "docs/skills-catalog.md"
-PAGE = "docs/catalog.html"
-START, END = "<!-- catalog:start -->", "<!-- catalog:end -->"
+CATALOG, HOME, FEATURE = "docs/catalog.html", "site/index.html", "docs/features/{plugin}.html"
+MARKER = re.compile(r"<!-- (\S+):start -->.*?<!-- \1:end -->", re.S)
+COLUMNS = ("Name", "Kind", "Group", "Title", "What it does")
 GITHUB = "https://github.com/abhijitbansal/claude-skills/blob/main/"
 SOURCES = {
     "skill": "plugins/{plugin}/skills/{name}/SKILL.md",
@@ -36,12 +39,19 @@ class Item(NamedTuple):
     plugin: str
     name: str
     kind: str
+    group: str
+    title: str
     text: str
     source: str
 
+    @property
+    def place(self):
+        """Its id on the plugin's page. A command and a skill can share a name."""
+        return "command-" + self.name[1:] if self.name.startswith("/") else self.name
+
 
 def _rows(markdown):
-    """(plugin, name, kind, text) of each row of a table whose first column is Name."""
+    """(plugin, name, kind, group, title, text) of each row of a table whose first column is Name."""
     plugin, listing = None, False
     for line in markdown.splitlines():
         if line.startswith("## "):
@@ -53,14 +63,16 @@ def _rows(markdown):
         if cells[0] == "Name":
             listing = True
         elif listing and not set(cells[0]) <= set("-: "):
-            if len(cells) != 3:
-                raise SystemExit(f"{LIST}: this row needs three cells: {line}")
-            yield plugin, cells[0].strip("`"), cells[1].split(" ")[0], cells[2]
+            if len(cells) != len(COLUMNS):
+                raise SystemExit(f"{LIST}: this row needs five cells ({', '.join(COLUMNS)}): {line}")
+            if not all(cells):
+                raise SystemExit(f"{LIST}: this row has an empty cell: {line}")
+            yield plugin, cells[0].strip("`"), cells[1].split(" ")[0], *cells[2:]
 
 
 def items(root=ROOT):
     found, problems = [], []
-    for plugin, name, kind, text in _rows((root / LIST).read_text(encoding="utf-8")):
+    for plugin, name, kind, group, title, text in _rows((root / LIST).read_text(encoding="utf-8")):
         if kind not in SOURCES:
             problems.append(f"{name}: unknown kind {kind!r} (known: {', '.join(SOURCES)})")
             continue
@@ -69,7 +81,7 @@ def items(root=ROOT):
             problems.append(f"{name} is listed under {plugin}, but {source} does not exist")
         if any(item.source == source for item in found):
             problems.append(f"{name} is listed twice under {plugin}")
-        found.append(Item(plugin, name, kind, text, source))
+        found.append(Item(plugin, name, kind, group, title, text, source))
     listed = {item.source for item in found}
     shipped = {p.relative_to(root).as_posix() for pattern in SHIPPED for p in root.glob(pattern)}
     problems += [f"{path} has no row in {LIST}" for path in sorted(shipped - listed)]
@@ -80,46 +92,95 @@ def items(root=ROOT):
 
 def _inline(text):
     text = html.escape(text, quote=False)
+    text = re.sub(r"`(--[^`]+)`", r'<code class="flag">\1</code>', text)   # a flag is not split at its dashes
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
     return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
 
 
-def page(root=ROOT):
-    """The whole catalog page, with a fresh list."""
-    out, plugin = [], None
-    for item in items(root):
-        if item.plugin != plugin:
-            if plugin:
-                out.append("</ul></section>")
-            plugin = item.plugin
-            out.append(f'<section class="group"><h2>{plugin}</h2><ul class="items">')
-        label = "" if item.kind == "skill" else f' <span class="kind">{item.kind}</span>'
-        out.append(
-            f'<li data-kind="{item.kind}"><h3><a href="{GITHUB}{item.source}">{html.escape(item.name)}</a>{label}</h3>'
-            f'<p>{_inline(item.text)}</p></li>')
-    out.append("</ul></section>")
-    old = (root / PAGE).read_text(encoding="utf-8")
-    if old.count(START) != 1 or old.count(END) != 1:
-        raise SystemExit(f"{PAGE} needs one {START} and one {END}")
-    head, rest = old.split(START)
-    return "\n".join([head + START, *out, END]) + rest.split(END)[1]
+def _by(found, key):
+    """{key: [items]}, in the order of the list."""
+    out = {}
+    for item in found:
+        out.setdefault(getattr(item, key), []).append(item)
+    return out
+
+
+def _slug(text):
+    return "group-" + re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _entry(item, place=True):
+    """One item in full: what the catalog and the plugin's page show."""
+    where = f' id="{item.place}"' if place else ""
+    label = "" if item.kind == "skill" else f' <span class="kind">{item.kind}</span>'
+    return (f'<li{where} data-kind="{item.kind}"><h3>{_inline(item.title)}</h3><p>{_inline(item.text)}</p>'
+            f'<p class="src"><a href="{GITHUB}{item.source}">{html.escape(item.name)}</a>{label}</p></li>')
+
+
+def _catalog(found):
+    return [f'<section class="group"><h2>{plugin}</h2><ul class="skills">\n' + "\n".join(_entry(i, place=False) for i in rows)
+            + "\n</ul></section>" for plugin, rows in _by(found, "plugin").items()]
+
+
+def _feature(found):
+    groups = _by(found, "group")
+    jump = "".join(f'<a href="#{_slug(name)}">{_inline(name)}</a>' for name in groups)
+    return [f'<nav class="jump" aria-label="Skills by group">{jump}</nav>'] + [
+        f'<section class="group" id="{_slug(name)}"><h2>{_inline(name)}</h2><ul class="skills">\n' + "\n".join(map(_entry, rows))
+        + "\n</ul></section>" for name, rows in groups.items()]
+
+
+def _index(found):
+    """Titles only, each linked to its place on the plugin's page."""
+    out = ['<div class="index">']
+    for name, rows in _by(found, "group").items():
+        links = "\n".join(
+            f'<li><a href="../{FEATURE.format(plugin=i.plugin)}#{i.place}">'
+            f'{f"<code>{i.name}</code>" if i.kind == "command" else ""}{_inline(i.title)}</a></li>' for i in rows)
+        out.append(f"<section><h3>{_inline(name)}</h3><ul>\n{links}\n</ul></section>")
+    return out + ["</div>"]
+
+
+def _plates(found):
+    """The field behind the headline: one plate for each item, a few of them lit."""
+    return ["".join(f'<i class="w{k * 7 % 5}{" hot" if k % 17 == 8 else ""}"></i>' for k in range(len(found)))]
+
+
+def pages(root=ROOT):
+    """{page: its text with fresh lists}."""
+    found = items(root)
+    plugins = _by(found, "plugin")
+    # A plugin with one item needs no list: its page and its place on the home page are about that item.
+    listed = {plugin: rows for plugin, rows in plugins.items() if len(rows) > 1}
+    wanted = {CATALOG: {"catalog": _catalog(found)},
+              HOME: {"plates": _plates(found), **{f"skills:{p}": _index(rows) for p, rows in listed.items()}},
+              **{FEATURE.format(plugin=p): {f"skills:{p}": _feature(rows)} for p, rows in listed.items()}}
+    out = {}
+    for page, lists in wanted.items():
+        text = (root / page).read_text(encoding="utf-8")
+        there = [m.group(1) for m in MARKER.finditer(text)]
+        if sorted(there) != sorted(lists):
+            raise SystemExit(f"{page} needs one <!-- name:start --> and <!-- name:end --> for each of: {', '.join(lists)}")
+        out[page] = MARKER.sub(lambda m: "\n".join([f"<!-- {m[1]}:start -->", *lists[m[1]], f"<!-- {m[1]}:end -->"]), text)
+    return out
 
 
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="fail when the page is stale (the default)")
-    mode.add_argument("--write", action="store_true", help="update the page")
+    mode.add_argument("--check", action="store_true", help="fail when a page is stale (the default)")
+    mode.add_argument("--write", action="store_true", help="update the pages")
     args = parser.parse_args(argv)
-    fresh = page(root)
+    stale = {page: text for page, text in pages(root).items() if text != (root / page).read_text(encoding="utf-8")}
     if args.write:
-        (root / PAGE).write_text(fresh, encoding="utf-8")
-        print(f"wrote {PAGE}")
+        for page, text in stale.items():
+            (root / page).write_text(text, encoding="utf-8")
+        print("wrote " + ", ".join(stale) if stale else "every page is current")
         return 0
-    if fresh != (root / PAGE).read_text(encoding="utf-8"):
-        print(f"{PAGE} is stale: run python3 scripts/build_catalog.py --write")
+    if stale:
+        print(f"stale: {', '.join(stale)}. Run python3 scripts/build_catalog.py --write")
         return 1
-    print(f"{PAGE} is current")
+    print("every page is current")
     return 0
 
 

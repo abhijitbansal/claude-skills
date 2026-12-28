@@ -1,4 +1,4 @@
-"""The site stays small, and no address that was ever public goes dead."""
+"""The site lists everything, its own text stays short, and no address that was ever public goes dead."""
 import json
 import re
 from pathlib import Path
@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = ["cache-clock", "core-workflow", "ios-dev", "session-compass", "social-post"]
 SHOWCASE = "features/showcase/cache-clock/"
 MOVED = {
-    "architecture.html": "blob/main/docs/architecture.md",
     "machine-setup.html": "blob/main/USAGE.md",
     "features/mods.html": "session-compass.html",
     "features/portable-artifacts.html": "https://abhijitbansal.github.io/portable-artifacts/",
@@ -23,17 +22,47 @@ RETIRED = ["features/second-wind.html", "features/prompt-craft.html", "features/
 
 
 def words(path):
-    return len(re.sub(r"<[^>]+>", " ", (ROOT / path).read_text(encoding="utf-8").split("<body>")[1]).split())
+    """Words written by hand: the lists between the build markers do not count."""
+    body = (ROOT / path).read_text(encoding="utf-8").split("<body>")[1]
+    body = re.sub(r"<!-- (\S+):start -->.*?<!-- \1:end -->", " ", body, flags=re.S)
+    return len(re.sub(r"<[^>]+>", " ", body).split())
 
 
-def test_the_home_page_stays_short():
-    assert words("site/index.html") <= 250
+def test_the_home_page_text_stays_short():
+    assert words("site/index.html") <= 350
 
 
 @pytest.mark.parametrize("name", PRODUCTS)
-def test_a_product_page_stays_short_and_is_on_the_home_page(name):
+def test_a_product_page_text_stays_short_and_is_on_the_home_page(name):
     assert words(f"docs/features/{name}.html") <= 500
     assert f'href="../docs/features/{name}.html"' in (ROOT / "site/index.html").read_text(encoding="utf-8")
+
+
+def test_the_architecture_diagram_is_drawn_in_the_page():
+    text = (ROOT / "docs/architecture.html").read_text(encoding="utf-8")
+    assert 'class="arch"' in text and "marketplace.json" in text and "mermaid" not in text.lower()
+    assert 'http-equiv="refresh"' not in text
+
+
+def test_each_cache_clock_timeline_has_a_phone_version():
+    text = (ROOT / "docs" / SHOWCASE / "how-it-works.html").read_text(encoding="utf-8")
+    wide, narrow = (re.findall(rf'<svg class="{kind}"[^>]*aria-label="([^"]+)"', text) for kind in ("wide", "narrow"))
+    assert len(wide) == 2 and wide == narrow
+    assert text.count("<svg") == 4, "a drawing without a phone version would be cut off"
+
+
+def test_a_video_on_the_home_page_loads_only_when_scrolled_to():
+    videos = re.findall(r"<video[^>]*>", (ROOT / "site/index.html").read_text(encoding="utf-8"))
+    assert videos
+    for tag in videos:
+        assert " data-src=" in tag and " data-poster=" in tag and not re.search(r"\s(src|poster|autoplay)\b", tag)
+
+
+@pytest.mark.parametrize("page", sorted(p.relative_to(ROOT).as_posix() for p in [ROOT / "site/index.html", *(ROOT / "docs").rglob("*.html")]))
+def test_every_page_with_the_site_style_has_both_themes_and_the_switch(page):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    if "assets/site.css" in text:
+        assert "assets/theme.js" in text and text.count('class="theme"') == 1
 
 
 def test_the_home_page_links_the_catalog():

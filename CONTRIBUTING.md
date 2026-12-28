@@ -31,7 +31,7 @@ any AGENTS.md-aware agent.
 3. Put scripts under the skill's own directory; make them `set -euo pipefail`
    and portable (macOS bash 3.2 + Linux).
 4. Add a row for it in `docs/skills-catalog.md`, then run
-   `python3 scripts/build_catalog.py --write` to rebuild the site's catalog.
+   `python3 scripts/build_catalog.py --write` to rebuild the site's lists.
 
 ## Before opening a PR
 

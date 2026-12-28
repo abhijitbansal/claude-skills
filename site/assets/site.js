@@ -1,4 +1,4 @@
-/* Copy buttons and the catalog's search. Pages read fine without it. */
+/* Theme switch, copy buttons, late video and the catalog's search. Pages read fine without it. */
 (function () {
   'use strict';
   var all = function (selector, from) { return Array.prototype.slice.call((from || document).querySelectorAll(selector)); };
@@ -31,9 +31,44 @@
   window.addEventListener('resize', markWide);
   if (document.fonts) document.fonts.ready.then(markWide);
 
+  // The switch offers the theme that is not showing.
+  var root = document.documentElement, night = window.matchMedia('(prefers-color-scheme: dark)');
+  var toggle = document.querySelector('.theme');
+  function other() {
+    var theme = root.getAttribute('data-theme') || (night.matches ? 'dark' : 'light');
+    return theme === 'dark' ? 'light' : 'dark';
+  }
+  function label() { toggle.setAttribute('aria-label', 'Switch to the ' + other() + ' theme'); }
+  if (toggle) {
+    toggle.hidden = false;
+    label();
+    night.addEventListener('change', label);
+    toggle.addEventListener('click', function () {
+      var theme = other();
+      root.setAttribute('data-theme', theme);
+      try { localStorage.setItem('theme', theme); } catch (e) { /* it lasts for this page only */ }
+      label();
+    });
+  }
+
+  // A video loads, and plays silently, only once it is on screen.
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  all('video[data-src]').forEach(function (video) {
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1].isIntersecting;
+      if (seen && !video.src) {
+        video.poster = video.getAttribute('data-poster');
+        video.src = video.getAttribute('data-src');
+        if (!still) video.play().catch(function () { /* autoplay is blocked: the controls remain */ });
+      } else if (!seen && video.src) {
+        video.pause();
+      }
+    }, { threshold: 0.25 }).observe(video);
+  });
+
   var search = document.getElementById('search');
   if (!search) return;
-  var items = all('.items li'), buttons = all('.filters button'), count = document.querySelector('.count'), kind = 'all';
+  var items = all('.skills li'), buttons = all('.filters button'), count = document.querySelector('.count'), kind = 'all';
   // An item is found by its text, its kind and the plugin it belongs to.
   var texts = items.map(function (item) {
     return [item.closest('.group').querySelector('h2').textContent, item.getAttribute('data-kind'), item.textContent].join(' ').toLowerCase();

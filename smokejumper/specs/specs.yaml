@@ -31,6 +31,12 @@ catalog:
       expect: 'shows "No matches. Try another word or filter."'
   status: approved
 
+architecture:
+  route: /architecture.html
+  purpose: Show how the marketplace, the plugins, the adapters and the setup script connect.
+  sources: [docs/architecture.html, site/assets/**]
+  status: approved
+
 core-workflow:
   route: /features/core-workflow.html
   purpose: Guide to the core-workflow plugin.

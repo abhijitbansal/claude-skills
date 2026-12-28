@@ -31,8 +31,9 @@ is named here on purpose).
   `docs/`/`site/`.
 - **Site** pages (`docs/`, `site/`) follow the per-line copy-button contract in
   `CLAUDE.md`: one button per command, no `#` comments in `data-copy`.
-  Three kinds of page: home (at most 250 words), one page per product (at most
-  500), and the catalog. Longer reference goes in the product's `README.md`. A
+  Home and each plugin's page list every skill (generated, see below); the text
+  around the lists stays short: 350 words on home, 500 on a product page. The
+  catalog searches everything, and `docs/architecture.html` draws the repo. Longer reference goes in the product's `README.md`. A
   page that goes away leaves a redirect or a notice at its old address
   (`tests/pytest/test_site_pages.py` checks both).
   `docs/features/portable-artifacts.html` is a redirect stub to that repo's
@@ -50,10 +51,12 @@ editing a skill for an unrelated reason.
 
 - **One list holds the inventory: `docs/skills-catalog.md`.** Adding, renaming or
   removing a skill, command, agent or hook changes its row there, then
-  `python3 scripts/build_catalog.py --write` rebuilds `docs/catalog.html`. CI
-  fails when something ships without a row, a row has nothing behind it, or the
-  page is stale (`tests/pytest/test_build_catalog.py`). Never edit the generated
-  list in the page. State no skill counts anywhere else. A new
+  `python3 scripts/build_catalog.py --write` rebuilds every list on the site: the
+  catalog, the home page and each plugin's page. `Group` and `Title` are what
+  visitors read, so write them and the last column in plain words. CI
+  fails when something ships without a row, a row has nothing behind it, or a
+  page is stale (`tests/pytest/test_build_catalog.py`). Never edit a list
+  between the `start` and `end` markers. State no skill counts anywhere else. A new
   plugin also needs a page in `docs/features/`, a row on `site/index.html` and a
   `README.md`.
 
@@ -174,7 +177,8 @@ branch, opens a PR, and merges once CI is green and review passes.
   before pushing a change to `site/` or `docs/*.html`, and every time answer the
   anomaly and AI review packs it writes, as `smokejumper/REVIEW.md` says. CI
   (`site-qa.yml`) runs the checks on such PRs, without the AI review. It checks the
-  light theme only, so look at dark by hand. A new page needs an entry in
+  light theme only, so look at dark by hand (the switch is in the top bar). Scroll
+  and 3D effects are CSS only, few, and off for reduced motion. A new page needs an entry in
   `smokejumper/specs/specs.yaml`.
 - **Local gate for the mod** (`session-compass`). CI does not run its
   TypeScript tests or type check, so run before you push, from the repo root:
