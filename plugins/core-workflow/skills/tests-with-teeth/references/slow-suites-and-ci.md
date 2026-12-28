@@ -1,8 +1,3 @@
----
-name: speeding-up-tests-and-ci
-description: "Use when a test suite or CI is too slow, costs too many minutes, or goes red by chance: \"CI takes 30 minutes\", \"speed up the tests\", \"run only what changed\", \"shard the tests\", flaky or hanging tests, pointless or duplicate tests, a required check that never reports. Any language and test tool. Not for writing one good test."
----
-
 # Speeding up tests and CI
 
 Measure, fix the cause, and never let a faster suite catch less. The result is a branch and a report that the owner can check.
