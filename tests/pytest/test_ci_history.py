@@ -1,7 +1,7 @@
 import importlib.util, pathlib, subprocess, sys
 import pytest
 
-P = pathlib.Path(__file__).parents[2] / "plugins/core-workflow/skills/speeding-up-tests-and-ci/scripts/ci_history.py"
+P = pathlib.Path(__file__).parents[2] / "plugins/core-workflow/skills/tests-with-teeth/scripts/ci_history.py"
 spec = importlib.util.spec_from_file_location("ci_history", P)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
