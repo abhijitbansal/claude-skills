@@ -93,9 +93,13 @@ def items(root=ROOT):
 
 def _inline(text):
     text = html.escape(text, quote=False)
-    text = re.sub(r"`(--[^`]+)`", r'<code class="flag">\1</code>', text)   # a flag is not split at its dashes
-    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    spans = re.findall(r"`([^`]+)`", text)
+    text = re.sub(r"`[^`]+`", "\0", text)   # code is set aside, so ** in a path is not read as bold
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    for span in spans:
+        kind = ' class="flag"' if span.startswith("--") else ""   # a flag is not split at its dashes
+        text = text.replace("\0", f"<code{kind}>{span}</code>", 1)
+    return text
 
 
 def _by(found, key):
