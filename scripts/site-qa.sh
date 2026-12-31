@@ -18,7 +18,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SMOKEJUMPER="smokejumper@0.5.0"
+SMOKEJUMPER="smokejumper@0.9.1"
 RUNS=".scratch/smokejumper/runs"
 GROUP="site-qa"   # full runs share a group, so each is compared with the one before it
 smokejumper() { npx -y "${SMOKEJUMPER}" "$@"; }

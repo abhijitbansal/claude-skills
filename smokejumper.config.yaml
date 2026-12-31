@@ -1,7 +1,7 @@
-# yaml-language-server: $schema=https://unpkg.com/smokejumper@0.5.0/config.schema.json
+# yaml-language-server: $schema=https://unpkg.com/smokejumper@0.9.1/config.schema.json
 # Browser QA of the public site (site/ + docs/). Run it with scripts/site-qa.sh, which
 # serves the staged site and sets PREVIEW_URL. Settings not listed are at their default:
-# `npx smokejumper@0.5.0 init --print-config` prints them all.
+# `npx smokejumper@0.9.1 init --print-config` prints them all.
 baseURL: ${PREVIEW_URL:-http://127.0.0.1:8791}
 framework: generic
 runsDir: .scratch/smokejumper/runs
