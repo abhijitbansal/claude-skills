@@ -27,7 +27,7 @@ S
 @test "site-qa runs the pinned CLI against the served site, then stops the server" {
   run "${T}/scripts/site-qa.sh" run --spec catalog
   [ "$status" -eq 0 ]
-  [[ "$output" == *"npx -y smokejumper@0.5.0 run --run-id site-qa-part --spec catalog"* ]]
+  [[ "$output" == *"npx -y smokejumper@0.9.1 run --run-id site-qa-part --spec catalog"* ]]
   [[ "$output" == *"served 200"* ]]
   [ -z "$(find "${T}/.scratch" -name site-preview.pid)" ]
 }
@@ -35,7 +35,7 @@ S
 @test "site-qa crawl passes the served address" {
   run "${T}/scripts/site-qa.sh" crawl
   [ "$status" -eq 0 ]
-  [[ "$output" =~ smokejumper@0.5.0\ crawl\ http://127.0.0.1:[0-9]+ ]]
+  [[ "$output" =~ smokejumper@0.9.1\ crawl\ http://127.0.0.1:[0-9]+ ]]
 }
 
 @test "site-qa hands on the exit code of a failing run and still stops the server" {
@@ -63,8 +63,8 @@ S
 @test "site-qa writes the anomaly and review packs after every run, also a failing one" {
   NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"smokejumper@0.5.0 analyze site-qa"* ]]
-  [[ "$output" == *"smokejumper@0.5.0 review site-qa --no-spec-refresh"* ]]
+  [[ "$output" == *"smokejumper@0.9.1 analyze site-qa"* ]]
+  [[ "$output" == *"smokejumper@0.9.1 review site-qa --no-spec-refresh --level economy"* ]]
   [[ "$output" == *"smokejumper/REVIEW.md"* ]]
 }
 
@@ -72,17 +72,17 @@ S
   SITE_QA_NO_REVIEW=1 run "${T}/scripts/site-qa.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"analyze site-qa --print"* ]]
-  [[ "$output" != *"smokejumper@0.5.0 review"* ]]
+  [[ "$output" != *"smokejumper@0.9.1 review"* ]]
 }
 
 @test "site-qa attach hands every answer of the latest run to smokejumper" {
   runs="${T}/.scratch/smokejumper/runs/site-qa"
   mkdir -p "${runs}/20260101-a/review" "${runs}/20260102-b/review" "${runs}/20260102-b/analysis"
-  touch "${runs}/20260102-b/analysis/answer.json" "${runs}/20260102-b/review/answer.json" "${runs}/20260102-b/review/visual-answer-1.json"
+  touch "${runs}/20260102-b/analysis/answer.json" "${runs}/20260102-b/review/answer.json" "${runs}/20260102-b/review/"{pages-answer-1,pages-answer-2,visual-answer-1}.json
   run "${T}/scripts/site-qa.sh" attach
   [ "$status" -eq 0 ]
   [[ "$output" == *"analyze ${runs}/20260102-b --ingest ${runs}/20260102-b/analysis/answer.json"* ]]
-  [[ "$output" == *"--ingest ${runs}/20260102-b/review/answer.json --ingest ${runs}/20260102-b/review/visual-answer-1.json"* ]]
+  [[ "$output" == *"--ingest ${runs}/20260102-b/review/answer.json --ingest ${runs}/20260102-b/review/pages-answer-1.json --ingest ${runs}/20260102-b/review/pages-answer-2.json --ingest ${runs}/20260102-b/review/visual-answer-1.json"* ]]
 }
 
 @test "site-qa attach says what is missing" {
