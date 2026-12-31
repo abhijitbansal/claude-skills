@@ -64,7 +64,7 @@ S
   NPX_EXIT=1 run "${T}/scripts/site-qa.sh"
   [ "$status" -eq 1 ]
   [[ "$output" == *"smokejumper@0.9.1 analyze site-qa"* ]]
-  [[ "$output" == *"smokejumper@0.9.1 review site-qa --no-spec-refresh"* ]]
+  [[ "$output" == *"smokejumper@0.9.1 review site-qa --no-spec-refresh --level economy"* ]]
   [[ "$output" == *"smokejumper/REVIEW.md"* ]]
 }
 
@@ -78,11 +78,11 @@ S
 @test "site-qa attach hands every answer of the latest run to smokejumper" {
   runs="${T}/.scratch/smokejumper/runs/site-qa"
   mkdir -p "${runs}/20260101-a/review" "${runs}/20260102-b/review" "${runs}/20260102-b/analysis"
-  touch "${runs}/20260102-b/analysis/answer.json" "${runs}/20260102-b/review/answer.json" "${runs}/20260102-b/review/visual-answer-1.json"
+  touch "${runs}/20260102-b/analysis/answer.json" "${runs}/20260102-b/review/answer.json" "${runs}/20260102-b/review/"{pages-answer-1,pages-answer-2,visual-answer-1}.json
   run "${T}/scripts/site-qa.sh" attach
   [ "$status" -eq 0 ]
   [[ "$output" == *"analyze ${runs}/20260102-b --ingest ${runs}/20260102-b/analysis/answer.json"* ]]
-  [[ "$output" == *"--ingest ${runs}/20260102-b/review/answer.json --ingest ${runs}/20260102-b/review/visual-answer-1.json"* ]]
+  [[ "$output" == *"--ingest ${runs}/20260102-b/review/answer.json --ingest ${runs}/20260102-b/review/pages-answer-1.json --ingest ${runs}/20260102-b/review/pages-answer-2.json --ingest ${runs}/20260102-b/review/visual-answer-1.json"* ]]
 }
 
 @test "site-qa attach says what is missing" {

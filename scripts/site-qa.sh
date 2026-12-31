@@ -28,7 +28,7 @@ attach() {
   if [[ -f "${run}/analysis/answer.json" ]]; then
     n=1; smokejumper analyze "${run}" --ingest "${run}/analysis/answer.json" || rc=$?
   fi
-  for f in "${run}"/review/answer.json "${run}"/review/visual-answer-*.json; do
+  for f in "${run}"/review/answer.json "${run}"/review/pages-answer-*.json "${run}"/review/visual-answer-*.json; do
     [[ -f "${f}" ]] && args+=(--ingest "${f}")
   done
   if [[ ${#args[@]} -gt 0 ]]; then n=1; smokejumper review "${run}" "${args[@]}" || rc=$?; fi
@@ -76,7 +76,7 @@ after="$(cat "${latest}" 2>/dev/null || true)"
 if [[ "${status}" -eq 2 || "${after}" == "${before}" ]]; then exit "${status}"; fi   # no new run to review
 if [[ -n "${SITE_QA_NO_REVIEW:-}" ]]; then
   smokejumper analyze "${GROUP}" --print || echo "site-qa: the anomaly scan failed" >&2
-elif smokejumper analyze "${GROUP}" && smokejumper review "${GROUP}" --no-spec-refresh; then
+elif smokejumper analyze "${GROUP}" && smokejumper review "${GROUP}" --no-spec-refresh --level economy; then
   echo "agent: answer both packs above, then run scripts/site-qa.sh attach (smokejumper/REVIEW.md)" >&2
 else
   echo "site-qa: a pack could not be written; the check result stands" >&2
