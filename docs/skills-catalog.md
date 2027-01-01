@@ -92,7 +92,7 @@ The everyday glue, useful in any repo.
 | `/learn` | command | Commands you type | Turn a lesson into a skill | Turns a lesson from this session into a skill and opens a pull request. It extends an existing skill when there is one. |
 | `/cleanup-branches` | command | Commands you type | Delete branches that are merged | Deletes branches whose pull request GitHub shows as merged. Everything else stays. Add `--list` to only look. |
 | `/contribute-skill` | command | Commands you type | Send a new skill back here | Starts a new skill in the plugin you choose, on its own branch. You fill it in, then open the pull request. |
-| `tests-with-teeth` | skill | Everyday work | Fewer tests that catch more | Lists what could break, breaks it on purpose, and keeps only the tests that catch something no other test does. Also finds why a suite or CI is slow or fails by chance. |
+| `tests-with-teeth` | skill | Everyday work | Fewer tests that catch more | Lists what could break, breaks it on purpose, and keeps only the tests that catch something no other test does. Also finds the cause of a test that fails by chance, and why a suite or CI is slow. |
 | `branch-test-checklist` | skill | Everyday work | What a human must still test | Makes an interactive page of what you must still try by hand before merging. Needs `portable-artifacts`; without it you get a plain list. |
 | `dev-tracker-portable` | skill (mined) | Everyday work | Track bugs inside the repo | Keeps features, issues and tasks in a Markdown file in the repo, with an archive. Ask to add, list or fix one. |
 | `learn-lesson` | skill | Everyday work | Save what this session taught you | Writes down the symptom, cause, fix and proof as a skill. Looks for a similar skill first, so there are no copies. |

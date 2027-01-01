@@ -14,7 +14,7 @@ If CI takes a few minutes, say that there is little to gain there. One slow caus
 ## 2. Fix in this order
 
 1. **The cause of slow tests:** what most of them wait for.
-2. **Tests that fail by chance:** find the signal the test should wait for, or control its clock. No retry, no longer limit. Cause not found: write "not known" and what the next failure should record.
+2. **Tests that fail by chance:** find the cause as in section 2 of `flaky-tests.md`. No retry, no longer limit.
 3. **Parallel jobs,** only when the longest job is still too long. Balance them by measured time per file, not by the number of files.
 4. **Only what changed,** only when that is still too slow. See below.
 
