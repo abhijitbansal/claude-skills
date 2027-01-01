@@ -34,7 +34,7 @@ Read the existing tests, then walk the code line by line. Write one line per pla
 - **A limit needs three values:** an ordinary one, the last that works and the first that does not. The ordinary one can be a row that another rule already needs.
 - **Same call, same assertion, other values:** one parametrized test with one row per fault, or a new row in a test that exists.
 - **Let one row catch several faults:** prefer a realistic input (two items, a quantity above one) with the whole result compared, to a bare one with one field compared.
-- A test that waits, or touches time, chance, a process, a port, a folder or a browser: follow section 1 of `references/flaky-tests.md`, so that it is fast and never fails by chance.
+- A test that waits, or depends on time, chance, or something other tests can reach (a port, a shared folder, a process, a browser): follow section 1 of `references/flaky-tests.md`. That makes it fast too.
 - Coverage is a hint about where to look. A test written only to raise it goes.
 
 ## 3. Prove it, test by test
@@ -61,4 +61,4 @@ Report the table with the tests.
 
 - `node --test --test-rerun-failures` (seen in Node 24.7) remembers tests by line number. Add a line above a failing test and it can be reported as passed without running. Run the failing files again instead.
 - Python can run a planted fault from a stale `__pycache__` and call it survived. Set `PYTHONDONTWRITEBYTECODE=1` and plant in a copy without caches; the setting alone does not clear an old one.
-- A mutation run that never gets going can have the wrong test list. StrykerJS first runs every test of its config once: give it only the tests of the mutated code, and leave out tests that read source text, because it rewrites that text.
+- A mutation run that stops at its first step can have the wrong test list. StrykerJS first runs every test of its config once, within a time limit: give it every test that reaches the mutated code and no other, and leave out tests that read source text, because it rewrites that text.
