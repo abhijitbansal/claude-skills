@@ -1,6 +1,6 @@
 ---
 name: tests-with-teeth
-description: "Use when adding tests for a feature, a fix or untested code, when asked for \"good tests\", \"more tests\" or higher coverage, or when a suite is bloated with tests that repeat each other. Also when a test suite or CI is too slow, costs too many minutes, or goes red by chance: \"CI takes 30 minutes\", \"speed up the tests\", \"run only what changed\", \"shard the tests\", flaky or hanging tests, a required check that never reports. Any language and test tool."
+description: "Use when adding tests for a feature, a fix or untested code, when asked for \"good tests\", \"more tests\" or higher coverage, or when a suite is bloated with tests that repeat each other. Also when a test suite or CI is too slow, costs too many minutes, or goes red by chance: \"CI takes 30 minutes\", \"speed up the tests\", \"run only what changed\", \"shard the tests\", flaky or hanging tests, a test that failed once and passed on the rerun, a required check that never reports. Any language and test tool."
 ---
 
 # Tests with teeth
@@ -9,7 +9,8 @@ Every test is the only one that catches some fault. A test that never fails alon
 
 - **Adding tests:** follow this page. Before the code exists, make the fault list from the requirement, and do section 3 once it works.
 - **A suite full of repeats:** plant faults as in section 3, then use the verdict table in `references/slow-suites-and-ci.md` (section 3 there). The owner says yes before anything is deleted.
-- **A slow or flaky suite, or CI:** read `references/slow-suites-and-ci.md` instead.
+- **A test that fails by chance, or failed once:** read section 2 of `references/flaky-tests.md` before you run it again, also when you meet it during other work.
+- **A slow suite, or CI:** read `references/slow-suites-and-ci.md` instead.
 
 ## 1. List the faults
 
@@ -33,7 +34,7 @@ Read the existing tests, then walk the code line by line. Write one line per pla
 - **A limit needs three values:** an ordinary one, the last that works and the first that does not. The ordinary one can be a row that another rule already needs.
 - **Same call, same assertion, other values:** one parametrized test with one row per fault, or a new row in a test that exists.
 - **Let one row catch several faults:** prefer a realistic input (two items, a quantity above one) with the whole result compared, to a bare one with one field compared.
-- A test that depends on today's date or on chance sets the clock or the seed itself.
+- A test that waits, or depends on time, chance, or something other tests can reach (a port, a shared folder, a process, a browser): follow section 1 of `references/flaky-tests.md`. That makes it fast too.
 - Coverage is a hint about where to look. A test written only to raise it goes.
 
 ## 3. Prove it, test by test
@@ -60,3 +61,4 @@ Report the table with the tests.
 
 - `node --test --test-rerun-failures` (seen in Node 24.7) remembers tests by line number. Add a line above a failing test and it can be reported as passed without running. Run the failing files again instead.
 - Python can run a planted fault from a stale `__pycache__` and call it survived. Set `PYTHONDONTWRITEBYTECODE=1` and plant in a copy without caches; the setting alone does not clear an old one.
+- A mutation run that stops at its first step can have the wrong test list. StrykerJS first runs every test of its config once, within a time limit: give it every test that reaches the mutated code and no other, and leave out tests that read source text, because it rewrites that text.
